@@ -46,6 +46,10 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Production build
         run: npm run build
+      - name: Install Cloudflare adapter and Wrangler
+        run: npm run cf:install
+      - name: Build Cloudflare Worker bundle
+        run: npm run cf:build
       - name: Install browser test runner
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - name: Install Chromium

@@ -52,6 +52,18 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - MongoDB connection string
 - Optional: Google OAuth credentials, Gmail SMTP/app password, Cloudinary account, Google Analytics measurement ID
 
+## Cloudflare Workers deployment (no Vercel required)
+
+This project targets Cloudflare Workers through the OpenNext adapter. Cloudflare currently documents Next.js on Workers and MongoDB connections with Node.js compatibility; MongoDB is connected directly over TCP (Hyperdrive does not support MongoDB). The direct connection approach is suitable for low-traffic use and adds connection setup latency. A Durable Object connection broker is a later scale optimization, not required for a portfolio/demo deployment. See the [Cloudflare Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) and [MongoDB integration guide](https://developers.cloudflare.com/workers/databases/third-party-integrations/mongodb/).
+
+1. Create a Cloudflare account and authenticate locally with `npx wrangler login`.
+2. Install the deployment adapter and Wrangler: `npm run cf:install`.
+3. Set Worker secrets (never commit them): `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_BASE_URL`, `EMAIL_USER`, `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as needed. Use `npx wrangler secret put SECRET_NAME` for each configured secret. `NEXT_PUBLIC_BASE_URL` and `NEXTAUTH_URL` must use the final HTTPS Worker/custom-domain origin.
+4. Preview in the Workers runtime with `npm run cf:build` followed by `npm run cf:preview`.
+5. Deploy with `npm run cf:deploy` after verifying secrets, OAuth callback URLs, MongoDB network access, email delivery, and the public domain.
+
+The repository deliberately does not contain Cloudflare account IDs, tokens, database credentials, or deployment secrets. Workers Free has request, CPU and compressed Worker-size limits; check the current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) before launch. A successful local/CI build is not proof that a particular Cloudflare account's free-plan bundle-size limit or runtime quota will be met.
+
 ## Local setup
 
 Install the locked dependency versions:
