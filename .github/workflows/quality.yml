@@ -55,6 +55,8 @@ jobs:
         run: npm run cf:install
       - name: Build Cloudflare Worker bundle
         run: npm run cf:build
+      - name: Validate Cloudflare Worker bundle and report size
+        run: npx wrangler deploy --dry-run
       - name: Install browser test runner
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - name: Install Chromium
