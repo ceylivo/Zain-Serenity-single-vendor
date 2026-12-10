@@ -58,7 +58,7 @@ This project targets Cloudflare Workers through the OpenNext adapter. Cloudflare
 
 1. Create a Cloudflare account and authenticate locally with `npx wrangler login`.
 2. Install the deployment adapter and Wrangler: `npm run cf:install`.
-3. Set Worker secrets (never commit them): `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_BASE_URL`, `EMAIL_USER`, `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as needed. Use `npx wrangler secret put SECRET_NAME` for each configured secret. `NEXT_PUBLIC_BASE_URL` and `NEXTAUTH_URL` must use the final HTTPS Worker/custom-domain origin.
+3. Set Worker secrets (never commit them): `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `EMAIL_USER`, `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as needed. Use `npx wrangler secret put SECRET_NAME` for each configured secret. Set `NEXT_PUBLIC_BASE_URL` (and `NEXT_PUBLIC_GA_ID` if used) in the build environment before `npm run cf:build`, because `NEXT_PUBLIC_*` values are embedded at build time. `NEXTAUTH_URL` must use the final HTTPS Worker/custom-domain origin; configure the matching Google OAuth callback URL.
 4. Preview in the Workers runtime with `npm run cf:build` followed by `npm run cf:preview`.
 5. Deploy with `npm run cf:deploy` after verifying secrets, OAuth callback URLs, MongoDB network access, email delivery, and the public domain.
 
