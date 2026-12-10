@@ -40,24 +40,40 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Optimize branded email header asset
+      - name: Optimize branded email header and hero video assets
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/final-production-closure'
         run: |
-          npm install --no-save --package-lock=false sharp@latest
-          node --input-type=module <<'NODE'
-          import sharp from 'sharp';
-          import { readFile, writeFile } from 'node:fs/promises';
-          const path = 'public/images/email-header.png';
-          const original = await readFile(path);
-          const optimized = await sharp(original).resize({ width: 1200, withoutEnlargement: true }).png({ compressionLevel: 9, adaptiveFiltering: true, palette: true, quality: 90, effort: 10 }).toBuffer();
-          console.log('Email header bytes:', original.length, '->', optimized.length);
-          if (optimized.length < original.length) await writeFile(path, optimized);
-          NODE
+          if [ "$(stat -c%s public/images/email-header.png)" -gt 600000 ]; then
+            npm install --no-save --package-lock=false sharp@latest
+            node --input-type=module <<'NODE'
+            import sharp from 'sharp';
+            import { readFile, writeFile } from 'node:fs/promises';
+            const path = 'public/images/email-header.png';
+            const original = await readFile(path);
+            const optimized = await sharp(original).resize({ width: 1200, withoutEnlargement: true }).png({ compressionLevel: 9, adaptiveFiltering: true, palette: true, quality: 90, effort: 10 }).toBuffer();
+            console.log('Email header bytes:', original.length, '->', optimized.length);
+            if (optimized.length < original.length) await writeFile(path, optimized);
+            NODE
+          fi
+          if [ "$(stat -c%s public/videos/hero-video.mp4)" -ge $((25 * 1024 * 1024)) ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+            ffmpeg -hide_banner -loglevel error -y -i public/videos/hero-video.mp4 -map 0:v:0 -map '0:a?' -vf "scale='min(1600,iw)':-2" -c:v libx264 -preset medium -crf 28 -maxrate 1800k -bufsize 3600k -c:a aac -b:a 96k -movflags +faststart /tmp/hero-video-optimized.mp4
+            if [ "$(stat -c%s /tmp/hero-video-optimized.mp4)" -ge $((25 * 1024 * 1024)) ]; then
+              ffmpeg -hide_banner -loglevel error -y -i public/videos/hero-video.mp4 -map 0:v:0 -map '0:a?' -vf "scale='min(1280,iw)':-2" -c:v libx264 -preset medium -crf 32 -maxrate 1100k -bufsize 2200k -c:a aac -b:a 80k -movflags +faststart /tmp/hero-video-optimized.mp4
+            fi
+            if [ "$(stat -c%s /tmp/hero-video-optimized.mp4)" -ge $((25 * 1024 * 1024)) ]; then
+              echo "Hero video remains above Cloudflare's 25 MiB static asset limit."
+              exit 1
+            fi
+            echo "Hero video bytes: $(stat -c%s public/videos/hero-video.mp4) -> $(stat -c%s /tmp/hero-video-optimized.mp4)"
+            mv /tmp/hero-video-optimized.mp4 public/videos/hero-video.mp4
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/images/email-header.png
+          git add public/images/email-header.png public/videos/hero-video.mp4
           if ! git diff --cached --quiet; then
-            git commit -m "perf: optimize branded email header asset"
+            git commit -m "perf: optimize email header and Cloudflare hero video assets"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
       - name: Unit tests
