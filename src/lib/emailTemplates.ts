@@ -1,11 +1,11 @@
-function escapeHtml(value: string): string {
+export function escapeEmailHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[character] || character);
 }
 
-function escapeAttribute(value: string): string {
-  return escapeHtml(value).replace(/`/g, "&#96;");
+export function escapeEmailAttribute(value: string): string {
+  return escapeEmailHtml(value).replace(/`/g, "&#96;");
 }
 
 function getEmailHeaderImageUrl(): string {
@@ -19,12 +19,12 @@ function getEmailHeaderImageUrl(): string {
 }
 
 export function getEmailWrapper(title: string, content: string): string {
-  const safeTitle = escapeHtml(title);
+  const safeTitle = escapeEmailHtml(title);
   const headerImageUrl = getEmailHeaderImageUrl();
   const headerBackground = headerImageUrl
-    ? `background-color:#0f766e; background-image:url('${escapeAttribute(headerImageUrl)}'); background-position:center; background-size:cover; background-repeat:no-repeat;`
+    ? `background-color:#0f766e; background-image:url('${escapeEmailAttribute(headerImageUrl)}'); background-position:center; background-size:cover; background-repeat:no-repeat;`
     : "background-color:#0f766e;";
-  const headerBackgroundAttribute = headerImageUrl ? ` background="${escapeAttribute(headerImageUrl)}"` : "";
+  const headerBackgroundAttribute = headerImageUrl ? ` background="${escapeEmailAttribute(headerImageUrl)}"` : "";
 
   return `
     <!DOCTYPE html>
@@ -94,7 +94,7 @@ export function getEmailWrapper(title: string, content: string): string {
               <td class="email-header"${headerBackgroundAttribute} align="center" valign="middle" style="${headerBackground} padding:60px 36px 50px;text-align:center;border-bottom:4px solid #f0fdfa;">
                 <!--[if mso]>
                 <v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:580px;height:190px;">
-                  <v:fill type="frame" src="${escapeAttribute(headerImageUrl)}" color="#0f766e" />
+                  <v:fill type="frame" src="${escapeEmailAttribute(headerImageUrl)}" color="#0f766e" />
                   <v:textbox inset="0,0,0,0">
                 <![endif]-->
                 <div style="position:relative;z-index:1;color:#ffffff;">
@@ -121,16 +121,25 @@ export function getEmailWrapper(title: string, content: string): string {
   `;
 }
 
+function safeEmailHref(value: string): string {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:", "mailto:"].includes(url.protocol) ? value : "#";
+  } catch {
+    return value.startsWith("/") ? value : "#";
+  }
+}
+
 export function styledButton(href: string, text: string): string {
-  return `<a href="${escapeAttribute(href)}" class="email-button">${escapeHtml(text)}</a>`;
+  return `<a href="${escapeEmailAttribute(safeEmailHref(href))}" class="email-button">${escapeEmailHtml(text)}</a>`;
 }
 
 export function styledOutlineButton(href: string, text: string): string {
-  return `<a href="${escapeAttribute(href)}" class="email-button-outline">${escapeHtml(text)}</a>`;
+  return `<a href="${escapeEmailAttribute(href)}" class="email-button-outline">${escapeEmailHtml(text)}</a>`;
 }
 
 export function styledHighlightBox(text: string): string {
-  return `<div class="highlight-box"><p>${escapeHtml(text)}</p></div>`;
+  return `<div class="highlight-box"><p>${escapeEmailHtml(text)}</p></div>`;
 }
 
 export function styledDivider(): string {
@@ -141,7 +150,7 @@ export function welcomeNewAccountEmail(name: string, loginUrl: string) {
   return getEmailWrapper(
     "Your Account is Ready!",
     `
-      <p>Hi ${escapeHtml(name)},</p>
+      <p>Hi ${escapeEmailHtml(name)},</p>
       <p>Thank you for joining <strong>Zain’s Serenity</strong>. Your account has been successfully created and verified. You are now ready to explore our peaceful retreat and make bookings.</p>
       ${styledHighlightBox("Start your journey with us – book your first stay today!")}
       ${styledButton(loginUrl, "Go to Your Account")}
@@ -155,7 +164,7 @@ export function welcomeBackEmail(name: string, loginUrl: string) {
   return getEmailWrapper(
     "Welcome Back!",
     `
-      <p>Hi ${escapeHtml(name)},</p>
+      <p>Hi ${escapeEmailHtml(name)},</p>
       <p>We noticed a new sign-in to your <strong>Zain’s Serenity</strong> account. If this was you, you're all set – enjoy exploring our latest offers and managing your bookings.</p>
       ${styledHighlightBox("Glad to have you back!")}
       ${styledButton(loginUrl, "View My Bookings")}
