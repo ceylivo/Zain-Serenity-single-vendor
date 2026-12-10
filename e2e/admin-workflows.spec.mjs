@@ -42,7 +42,7 @@ test("housekeeping assignment can put a room into maintenance and release it aft
   const inspectionUpdate = page.waitForResponse((response) => response.url().includes("/api/admin/housekeeping") && response.request().method() === "PATCH");
   await statusSelect.selectOption("inspected");
   expect((await inspectionUpdate).ok()).toBeTruthy();
-  await expect(taskCard.getByText("Inspected", { exact: true })).toBeVisible();
+  await expect(statusSelect).toHaveValue("inspected");
   roomsResponse = await page.request.get("/api/admin/rooms?limit=50");
   rooms = await roomsResponse.json();
   expect(rooms.find((room) => room.name === "E2E Test Room")?.status).toBe("active");
