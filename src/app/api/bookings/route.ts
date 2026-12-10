@@ -7,6 +7,8 @@ import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
+import PropertySettings from "@/models/PropertySettings";
+import { calculateBookingPrice } from "@/lib/pricing";
 import { isRoomAvailable } from "@/lib/checkAvailability";
 import { parseBookingDate, validateBookingInput } from "@/lib/bookingValidation";
 
@@ -18,11 +20,14 @@ export async function POST(req: Request) {
   try { payload = await req.json(); }
   catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
 
-  const { roomId, checkIn: rawCheckIn, checkOut: rawCheckOut, guests, children = 0, specialRequests = "" } = payload;
+  const { roomId, checkIn: rawCheckIn, checkOut: rawCheckOut, guests, children = 0, specialRequests = "", addOnIds = [] } = payload;
   const errors = validateBookingInput({ checkIn: rawCheckIn, checkOut: rawCheckOut, guests, children });
   if (errors.length) return NextResponse.json({ error: errors.join(" ") }, { status: 400 });
   if (typeof roomId !== "string" || !mongoose.isValidObjectId(roomId)) {
     return NextResponse.json({ error: "A valid room is required." }, { status: 400 });
+  }
+  if (!Array.isArray(addOnIds) || addOnIds.length > 10 || addOnIds.some((id) => typeof id !== "string" || id.length > 64)) {
+    return NextResponse.json({ error: "Choose up to 10 valid optional services." }, { status: 400 });
   }
   if (typeof specialRequests !== "string" || specialRequests.length > 1000) {
     return NextResponse.json({ error: "Special requests must be 1,000 characters or fewer." }, { status: 400 });
@@ -73,16 +78,22 @@ export async function POST(req: Request) {
     const nights = Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000);
     const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
     const nightlyRate = Number(room.price) * (1 - discount / 100);
-    const subtotal = nightlyRate * nights;
-    // Match the 10% tax estimate displayed by the demo checkout.
-    const totalPrice = Number((subtotal + Math.round(subtotal * 0.1)).toFixed(2));
+    const propertySettings = await PropertySettings.findOne({ key: "default" }).lean();
+    const taxRate = Number(propertySettings?.taxRate ?? 10);
+    const currency = String(propertySettings?.currency || "USD").toUpperCase();
+    const availableAddOns = (propertySettings?.addOns || []).filter((item) => item.active);
+    const selectedAddOns = availableAddOns.filter((item) => (addOnIds as string[]).includes(item.id));
+    if (selectedAddOns.length !== new Set(addOnIds as string[]).size) return NextResponse.json({ error: "A selected service is no longer available. Refresh and try again." }, { status: 409 });
+    const price = calculateBookingPrice({ nightlyRate, nights, taxRate, guests: (guests as number) + (children as number), addOns: selectedAddOns.map((item) => ({ id: item.id, name: item.name, price: item.price, pricingType: item.pricingType })) });
+    const subtotal = price.subtotal;
+    const totalPrice = price.total;
     if (!Number.isFinite(totalPrice) || totalPrice <= 0) {
       return NextResponse.json({ error: "The room price is not configured correctly. Please contact the property." }, { status: 422 });
     }
 
     const booking = await Booking.create({
       userId: session.user.id, roomId, checkIn, checkOut, guests: guests as number, children: children as number,
-      totalPrice, specialRequests: specialRequests.trim(),
+      totalPrice, subtotal, taxAmount: price.taxAmount, taxRate, currency, addOns: price.addOns, specialRequests: specialRequests.trim(),
     });
     return NextResponse.json(booking, { status: 201 });
   } catch (error) {
