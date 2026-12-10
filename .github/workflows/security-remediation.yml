@@ -1,0 +1,46 @@
+name: Dependency security remediation
+
+on:
+  push:
+    branches: [feat/portfolio-ready-single-property]
+
+permissions:
+  contents: read
+
+jobs:
+  remediate:
+    if: contains(github.event.head_commit.message, '[security-remediate]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Update known vulnerable direct dependencies
+        run: npm install next@16.5.1 eslint-config-next@16.5.1 nodemailer@10.6.6 --save-exact
+      - name: Apply compatible transitive security updates
+        run: npm audit fix
+      - name: Require no high or critical production advisories
+        run: npm audit --omit=dev --audit-level=high
+      - name: Run unit tests
+        run: npm test
+      - name: Type check
+        run: npm run typecheck
+      - name: Commit verified dependency updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency changes to commit."
+          else
+            git commit -m "chore: remediate vulnerable dependencies"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
