@@ -246,7 +246,7 @@ export default function BookingContent() {
                 <span className="text-sm text-gray-500 ml-2">({roomRating}/5)</span>
               </div>
               <p className="text-teal-600 font-bold text-2xl mt-2">
-                ${money(pricePerNight)}
+                {money(pricePerNight)}
                 <span className="text-sm text-gray-500 font-normal"> / night</span>
               </p>
               <div className="flex flex-wrap gap-3 mt-3">
@@ -384,18 +384,18 @@ export default function BookingContent() {
               className="bg-teal-50/60 backdrop-blur-sm border border-teal-100 rounded-2xl p-5 space-y-3"
             >
               <div className="flex justify-between text-gray-600">
-                <span>${money(pricePerNight)} × {nights} night{nights !== 1 ? "s" : ""}</span>
-                <span>${money(roomSubtotal)}</span>
+                <span>{money(pricePerNight)} × {nights} night{nights !== 1 ? "s" : ""}</span>
+                <span>{money(roomSubtotal)}</span>
               </div>
-              {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>${money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</span></div>)}
+              {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>{money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</span></div>)}
               <div className="flex justify-between text-gray-600">
                 <span>Taxes & fees ({propertySettings.taxRate}%)</span>
-                <span>${money(tax)}</span>
+                <span>{money(tax)}</span>
               </div>
               <hr className="border-teal-200" />
               <div className="flex justify-between font-bold text-lg text-teal-800">
                 <span>Total</span>
-                <span>${money(total)}</span>
+                <span>{money(total)}</span>
               </div>
             </motion.div>
           )}

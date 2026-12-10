@@ -1,13 +1,7 @@
-import { createHash } from "node:crypto";
+import { hashRateLimitKey, getRateLimitWindowStart } from "@/lib/rateLimitPrimitives";
+export { hashRateLimitKey, getRateLimitWindowStart } from "@/lib/rateLimitPrimitives";
 import dbConnect from "@/lib/dbConnect";
 import RateLimitCounter from "@/models/RateLimitCounter";
-
-export function hashRateLimitKey(key: string): string {
-  return createHash("sha256").update(key).digest("hex");
-}
-export function getRateLimitWindowStart(now: number, windowMs: number): Date {
-  return new Date(Math.floor(now / windowMs) * windowMs);
-}
 
 /**
  * MongoDB-backed fixed-window limiter shared by every application instance.

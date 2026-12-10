@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getRateLimitWindowStart, hashRateLimitKey } from "../src/lib/rateLimiter.ts";
+import { getRateLimitWindowStart, hashRateLimitKey } from "../src/lib/rateLimitPrimitives.ts";
 
 test("rate-limit windows align to fixed UTC epoch boundaries", () => {
   assert.equal(getRateLimitWindowStart(125_999, 60_000).getTime(), 120_000);
