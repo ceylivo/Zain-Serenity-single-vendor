@@ -105,7 +105,7 @@ Open http://localhost:3000.
 ## Important implementation notes
 
 - Booking totals are calculated from the room's server-side rate; browser-supplied totals are ignored.
-- Availability currently uses a read-before-write check. It does **not** guarantee atomic inventory reservation under simultaneous requests. A real deployment needs a MongoDB-topology-compatible transaction/locking strategy and concurrency tests.
+- Booking creation now takes a short-lived, atomic per-room MongoDB lease before checking overlaps and inserting a reservation. The lease is released after the request and expires automatically after two minutes if the process stops unexpectedly. Add concurrency tests and consider a transaction/renewable lock before handling high-volume production inventory.
 - The in-memory rate limiter is process-local. It is not a substitute for shared-store or edge/WAF rate limiting in a horizontally scaled deployment.
 - Optional integrations require their corresponding environment variables.
 - Never present demo content as real property marketing or imply that this fictional property exists.

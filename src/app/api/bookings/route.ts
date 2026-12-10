@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
@@ -32,27 +33,53 @@ export async function POST(req: Request) {
   if (!checkIn || !checkOut) return NextResponse.json({ error: "Invalid booking dates." }, { status: 400 });
 
   await dbConnect();
-  const room = await Room.findOne({ _id: roomId, status: "active" }).select("price discount capacity").lean();
-  if (!room) return NextResponse.json({ error: "This room is unavailable for booking." }, { status: 404 });
+  // Serialize booking creation per room with a short lease. The atomic update is
+  // performed by MongoDB, so simultaneous application instances cannot both own it.
+  const lockToken = randomUUID();
+  const room = await Room.findOneAndUpdate(
+    {
+      _id: roomId,
+      status: "active",
+      $or: [
+        { bookingLockUntil: { $lt: new Date() } },
+        { bookingLockUntil: { $exists: false } },
+      ],
+    },
+    {
+      $set: {
+        bookingLockToken: lockToken,
+        bookingLockUntil: new Date(Date.now() + 120_000),
+      },
+    },
+    { new: true }
+  ).select("price discount capacity").lean();
 
-  if ((guests as number) + (children as number) > room.capacity) {
-    return NextResponse.json({ error: `This room accommodates up to ${room.capacity} guests.` }, { status: 400 });
-  }
-  if (!(await isRoomAvailable(roomId, checkIn, checkOut))) {
-    return NextResponse.json({ error: "Room not available for selected dates." }, { status: 409 });
-  }
-
-  const nights = Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000);
-  const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
-  const nightlyRate = Number(room.price) * (1 - discount / 100);
-  const subtotal = nightlyRate * nights;
-  // Match the 10% tax estimate displayed by the demo checkout.
-  const totalPrice = Number((subtotal + Math.round(subtotal * 0.1)).toFixed(2));
-  if (!Number.isFinite(totalPrice) || totalPrice <= 0) {
-    return NextResponse.json({ error: "The room price is not configured correctly. Please contact the property." }, { status: 422 });
+  if (!room) {
+    const activeRoom = await Room.exists({ _id: roomId, status: "active" });
+    return NextResponse.json(
+      { error: activeRoom ? "A booking request for this room is already being processed. Please retry shortly." : "This room is unavailable for booking." },
+      { status: activeRoom ? 409 : 404 }
+    );
   }
 
   try {
+    if ((guests as number) + (children as number) > room.capacity) {
+      return NextResponse.json({ error: `This room accommodates up to ${room.capacity} guests.` }, { status: 400 });
+    }
+    if (!(await isRoomAvailable(roomId, checkIn, checkOut))) {
+      return NextResponse.json({ error: "Room not available for selected dates." }, { status: 409 });
+    }
+
+    const nights = Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000);
+    const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
+    const nightlyRate = Number(room.price) * (1 - discount / 100);
+    const subtotal = nightlyRate * nights;
+    // Match the 10% tax estimate displayed by the demo checkout.
+    const totalPrice = Number((subtotal + Math.round(subtotal * 0.1)).toFixed(2));
+    if (!Number.isFinite(totalPrice) || totalPrice <= 0) {
+      return NextResponse.json({ error: "The room price is not configured correctly. Please contact the property." }, { status: 422 });
+    }
+
     const booking = await Booking.create({
       userId: session.user.id, roomId, checkIn, checkOut, guests, children,
       totalPrice, specialRequests: specialRequests.trim(),
@@ -61,6 +88,11 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Booking creation failed:", error);
     return NextResponse.json({ error: "Unable to create booking right now." }, { status: 500 });
+  } finally {
+    await Room.updateOne(
+      { _id: roomId, bookingLockToken: lockToken },
+      { $unset: { bookingLockToken: 1, bookingLockUntil: 1 } }
+    );
   }
 }
 

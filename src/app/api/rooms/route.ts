@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       },
     },
     { $addFields: { rating: { $round: [{ $ifNull: [{ $arrayElemAt: ["$reviewStats.average", 0] }, 0] }, 1] } } },
-    { $project: { reviewStats: 0 } },
+    { $project: { reviewStats: 0, bookingLockToken: 0, bookingLockUntil: 0 } },
     { $sort: { status: 1, isFeatured: -1, isNewRoom: -1, rating: -1, createdAt: -1 } },
     { $skip: (page - 1) * limit },
     { $limit: limit },
