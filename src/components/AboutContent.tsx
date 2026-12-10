@@ -128,7 +128,7 @@ const storyChapters = [
     title: "The First Stone",
     paragraphs: [
       `Returning to the city, Zain sold his startup – a small web design firm he had built during college – and poured every rupee into the dream. With the help of local fishermen and artisans from the nearby village, he spent two years carving a narrow road through the cliffs. The first structure they raised was a simple bamboo pavilion named <strong>“Sunrise Hut”</strong> – a single room with woven palm‑leaf walls and a bed that faced the sea. There was no electricity; candles lit the dinners, and rainwater was collected in ceramic jars. Yet the first guests, who stumbled upon the place by word of mouth, described it as “the closest thing to paradise.”`,
-      `“I didn’t want to compete with nature. I wanted to become part of it.” — Zain Shah, Founder`,
+      `“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)`,
       `Word spread quickly among eco‑tourists and honeymooners. Soon, Zain was hosting storytellers, marine biologists, and yoga retreats. Each guest left a small stone on the beach, which eventually became the foundation for the second villa.`,
     ],
   },
