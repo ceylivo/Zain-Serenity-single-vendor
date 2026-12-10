@@ -44,6 +44,9 @@ jobs:
         run: npm test
       - name: Type check
         run: npm run typecheck
+      - name: ESLint audit (non-blocking baseline)
+        run: npm run lint
+        continue-on-error: true
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
       - name: Production build
