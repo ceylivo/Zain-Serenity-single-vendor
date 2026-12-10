@@ -96,7 +96,9 @@ export async function PATCH(
       });
       const price = updatedBooking.totalPrice;
       const mainPhoto = room?.images?.[0] && /^https:\/\//i.test(room.images[0]) ? room.images[0] : null;
-      const amenities: string[] = room?.amenities || [];\n      const safeRoomName = escapeEmailHtml(roomName);\n      const safeGuestName = escapeEmailHtml(user.name || "Guest");
+      const amenities: string[] = room?.amenities || [];
+      const safeRoomName = escapeEmailHtml(roomName);
+      const safeGuestName = escapeEmailHtml(user.name || "Guest");
 
       // --- Build amenities HTML (polished badges + text) ---
       let amenitiesHtml = "";
