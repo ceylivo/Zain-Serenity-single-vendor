@@ -168,12 +168,12 @@ export async function PATCH(
         subject = "Booking Cancelled – Zain's Serenity";
         title = "Booking Cancellation";
         message = `
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${user.name || "Guest"},</p>
+          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
           <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">We're sorry to inform you that your booking at <strong>Zain's Serenity</strong> has been cancelled.</p>
           <table cellpadding="0" cellspacing="0" style="width:100%; margin:12px 0; border-collapse:collapse; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937; width:40%;">Room</td>
-              <td style="color:#4b5563;">${roomName}</td>
+              <td style="color:#4b5563;">${safeRoomName}</td>
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-in</td>
