@@ -96,7 +96,8 @@ export default function BookingContent() {
   const addOnTotal = selectedAddOns.reduce((sum, item) => sum + item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1), 0);
   const subtotal = roomSubtotal + addOnTotal;
   const tax = Math.round(subtotal * propertySettings.taxRate) / 100;
-  const total = subtotal + tax;
+  const total = Math.round((subtotal + tax + Number.EPSILON) * 100) / 100;
+  const money = (amount: number) => `${propertySettings.currency} ${amount.toFixed(2)}`;
 
   // GA4 Tracking: begin_checkout on page load
   useEffect(() => {
@@ -245,7 +246,7 @@ export default function BookingContent() {
                 <span className="text-sm text-gray-500 ml-2">({roomRating}/5)</span>
               </div>
               <p className="text-teal-600 font-bold text-2xl mt-2">
-                ${pricePerNight}
+                ${money(pricePerNight)}
                 <span className="text-sm text-gray-500 font-normal"> / night</span>
               </p>
               <div className="flex flex-wrap gap-3 mt-3">
@@ -384,17 +385,17 @@ export default function BookingContent() {
             >
               <div className="flex justify-between text-gray-600">
                 <span>${pricePerNight} × {nights} night{nights !== 1 ? "s" : ""}</span>
-                <span>${roomSubtotal}</span>
+                <span>${money(roomSubtotal)}</span>
               </div>
-              {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>${(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1)).toFixed(2)}</span></div>)}
+              {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>${money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</span></div>)}
               <div className="flex justify-between text-gray-600">
                 <span>Taxes & fees ({propertySettings.taxRate}%)</span>
-                <span>${tax}</span>
+                <span>${money(tax)}</span>
               </div>
               <hr className="border-teal-200" />
               <div className="flex justify-between font-bold text-lg text-teal-800">
                 <span>Total</span>
-                <span>${total}</span>
+                <span>${money(total)}</span>
               </div>
             </motion.div>
           )}

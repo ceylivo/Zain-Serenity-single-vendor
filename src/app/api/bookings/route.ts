@@ -11,10 +11,15 @@ import PropertySettings from "@/models/PropertySettings";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { isRoomAvailable } from "@/lib/checkAvailability";
 import { parseBookingDate, validateBookingInput } from "@/lib/bookingValidation";
+import { rateLimit } from "@/lib/rateLimiter";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!(await rateLimit(`booking:${session.user.id}:${clientIp}`, 10, 10 * 60_000)).ok) {
+    return NextResponse.json({ error: "Too many booking attempts. Please wait before trying again." }, { status: 429 });
+  }
 
   let payload: Record<string, unknown>;
   try { payload = await req.json(); }
