@@ -41,7 +41,7 @@ function GitHubIcon({ size = 18, className = "" }: { size?: number; className?: 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "{property.tagline}", description: "{property.description}", address: "{property.address.split(",").slice(0, 2).join(",")}, {property.address.split(",").slice(2).join(",").trim()}", contactPhone: "{property.contactPhone}", contactEmail: "{property.contactEmail}" });
+  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com" });
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { once: true, margin: "-50px" });
@@ -84,13 +84,13 @@ export default function Footer() {
         {/* Brand */}
         <motion.div custom={0} variants={columnVariants}>
           <h4 className="text-2xl font-bold bg-gradient-to-r from-teal-700 to-emerald-700 bg-clip-text text-transparent mb-3">
-            Zain’s Serenity
+            {property.propertyName}
           </h4>
           <p className="text-gray-600 text-sm leading-relaxed">
-            A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.
+            {property.description}
           </p>
           <p className="text-gray-500 text-xs mt-3 italic">
-            Where the ocean meets timeless elegance.
+            {property.tagline}
           </p>
         </motion.div>
 
@@ -127,25 +127,19 @@ export default function Footer() {
               className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
               whileHover={{ x: 4 }}
             >
-              <MapPin size={16} className="text-teal-600" /> Coastal Road, Crystal Cove
+              <MapPin size={16} className="text-teal-600" /> {property.address}
             </motion.p>
             <motion.p
               className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
               whileHover={{ x: 4 }}
             >
-              <MapPin size={16} className="text-teal-600 invisible" /> Grand Gaube, Mauritius
+              <Phone size={16} className="text-teal-600" /> {property.contactPhone}
             </motion.p>
             <motion.p
               className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
               whileHover={{ x: 4 }}
             >
-              <Phone size={16} className="text-teal-600" /> +230 5 204 9191
-            </motion.p>
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <Mail size={16} className="text-teal-600" /> reservations@zainsserenity.com
+              <Mail size={16} className="text-teal-600" /> {property.contactEmail}
             </motion.p>
           </div>
         </motion.div>
@@ -219,7 +213,7 @@ export default function Footer() {
       >
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
           <p className="text-center md:text-left">
-            &copy; {new Date().getFullYear()} Zain’s Serenity. All rights reserved.
+            &copy; {new Date().getFullYear()} {property.propertyName}. All rights reserved.
           </p>
           <div className="flex items-center gap-3 text-gray-500">
             <Terminal size={16} className="text-teal-600" />

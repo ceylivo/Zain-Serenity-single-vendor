@@ -25,7 +25,7 @@ export async function PATCH(request: Request) {
   const arrivalInstructions = body.arrivalInstructions, cancellationPolicy = body.cancellationPolicy;
   const addOns = body.addOns;
   const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
-  if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !String.raw`/^([^\s@]+)@([^\s@]+)\.([^\s@]+)$/`.slice(1,-1)) || contactEmail.length > 254 ||
+  if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) || contactEmail.length > 254 ||
       !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) ||
       typeof checkInTime !== "string" || !timePattern.test(checkInTime) ||
       typeof checkOutTime !== "string" || !timePattern.test(checkOutTime) ||
