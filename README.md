@@ -26,7 +26,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Responsive landing page, property story, gallery, and contact form.
 - Room catalogue and detail pages with galleries, amenities, ratings, and optional 3D room viewer.
 - Date-based room search and reservation requests, with server-priced optional services such as breakfast, parking, and airport transfers.
-- Guest cancellation requests with an admin review and approval workflow.
+- Guest cancellation requests with admin review, atomic approval/decline, and optional guest/property email notifications.
 - Email/password authentication, email verification, Google OAuth, and password reset.
 - Guest booking history, verified-stay room reviews, and printable booking vouchers for confirmed reservations.
 
@@ -34,7 +34,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
 - Property settings for tax rate, currency, check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services.
-- Booking status management, guest/user administration, and a housekeeping task board for cleaning, inspection, and maintenance status.
+- Booking status management, guest/user administration, and a housekeeping task board with assignees, optional SMTP dispatch, and room availability blocking during maintenance.
 - Google Analytics 4 integration when configured.
 
 ## Technology
@@ -118,13 +118,13 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | Run TypeScript without emitting files |
 | `npm test` | Run the Node.js unit tests |
 | `npm run build` | Create a production build |
-| `npm start` | Serve the production build |
+| `npm start` | Serve the production build |\n| `npm run cf:install` | Install the Cloudflare OpenNext adapter and Wrangler without changing the lockfile |\n| `npm run cf:build` | Build the Cloudflare Worker bundle |\n| `npm run cf:preview` | Preview in the Workers runtime |\n| `npm run cf:deploy` | Deploy to Cloudflare Workers |
 
 ## CI checks
 
 The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
 
-The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, and branded email rendering/escaping. Browser smoke tests cover core public routes and protected booking APIs; authenticated admin workflows still require acceptance testing in the target environment.
+The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes, anonymous booking protection, admin sign-in, property-settings edits, housekeeping maintenance availability, and cancellation approval. OAuth, SMTP delivery, Cloudinary uploads, and the final custom-domain deployment still require environment-specific acceptance tests.
 
 ## Before adapting this for a real property
 
