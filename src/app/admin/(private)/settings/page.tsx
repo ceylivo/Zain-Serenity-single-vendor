@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Plus, Save, Trash2, Settings2 } from "lucide-react";
 
 type AddOn = { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean };
-type Settings = { taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: AddOn[] };
-const initial: Settings = { taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] };
+type Settings = { propertyName: string; tagline: string; description: string; address: string; contactPhone: string; contactEmail: string; taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: AddOn[] };
+const initial: Settings = { propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] };
 const field = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100";
 export default function PropertySettingsPage() {
   const [settings, setSettings] = useState<Settings>(initial);
@@ -33,6 +33,18 @@ export default function PropertySettingsPage() {
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
     <form onSubmit={save} className="space-y-6">
+      <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="font-semibold text-slate-900">Property profile & contact</h2><p className="mt-1 text-sm text-slate-500">These details are shown in the public-site footer and contact area.</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-medium text-slate-700">Property name<input className={field} maxLength={80} required value={settings.propertyName} onChange={(e) => update("propertyName", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700">Tagline<input className={field} maxLength={140} value={settings.tagline} onChange={(e) => update("tagline", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700">Contact email<input className={field} type="email" maxLength={254} value={settings.contactEmail} onChange={(e) => update("contactEmail", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700">Contact phone<input className={field} maxLength={50} value={settings.contactPhone} onChange={(e) => update("contactPhone", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700 sm:col-span-2">Property description<textarea className={field} rows={3} maxLength={500} value={settings.description} onChange={(e) => update("description", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700 sm:col-span-2">Address<input className={field} maxLength={240} value={settings.address} onChange={(e) => update("address", e.target.value)}/></label>
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6"><h2 className="font-semibold text-slate-900">Pricing & tax</h2><p className="mt-1 text-sm text-slate-500">The server recalculates every reservation using these values.</p><div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium text-slate-700">Tax / fee rate (%)<input className={field} type="number" min="0" max="100" step="0.01" value={settings.taxRate} onChange={(e) => update("taxRate", Number(e.target.value))}/></label>
         <label className="text-sm font-medium text-slate-700">Currency (ISO 4217)<input className={field} maxLength={3} value={settings.currency} onChange={(e) => update("currency", e.target.value.toUpperCase())}/></label>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Send, Terminal } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion"; // ✅ Variants import karo
 import { useRef } from "react";
 
@@ -41,6 +41,8 @@ function GitHubIcon({ size = 18, className = "" }: { size?: number; className?: 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "{property.tagline}", description: "{property.description}", address: "{property.address.split(",").slice(0, 2).join(",")}, {property.address.split(",").slice(2).join(",").trim()}", contactPhone: "{property.contactPhone}", contactEmail: "{property.contactEmail}" });
+  useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { once: true, margin: "-50px" });
 

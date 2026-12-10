@@ -13,13 +13,20 @@ export async function PATCH(request: Request) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
+  const propertyName = typeof body.propertyName === "string" ? body.propertyName.trim() : "";
+  const tagline = typeof body.tagline === "string" ? body.tagline.trim() : "";
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const address = typeof body.address === "string" ? body.address.trim() : "";
+  const contactPhone = typeof body.contactPhone === "string" ? body.contactPhone.trim() : "";
+  const contactEmail = typeof body.contactEmail === "string" ? body.contactEmail.trim().toLowerCase() : "";
   const taxRate = Number(body.taxRate);
   const currency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
   const checkInTime = body.checkInTime, checkOutTime = body.checkOutTime;
   const arrivalInstructions = body.arrivalInstructions, cancellationPolicy = body.cancellationPolicy;
   const addOns = body.addOns;
   const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
-  if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) ||
+  if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !String.raw`/^([^\s@]+)@([^\s@]+)\.([^\s@]+)$/`.slice(1,-1)) || contactEmail.length > 254 ||
+      !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) ||
       typeof checkInTime !== "string" || !timePattern.test(checkInTime) ||
       typeof checkOutTime !== "string" || !timePattern.test(checkOutTime) ||
       typeof arrivalInstructions !== "string" || arrivalInstructions.length > 2000 ||
@@ -48,7 +55,7 @@ export async function PATCH(request: Request) {
   await dbConnect();
   const settings = await PropertySettings.findOneAndUpdate(
     { key: "default" },
-    { $set: { taxRate, currency, checkInTime, checkOutTime, arrivalInstructions, cancellationPolicy, addOns: normalizedAddOns } },
+    { $set: { propertyName, tagline, description, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, arrivalInstructions, cancellationPolicy, addOns: normalizedAddOns } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).select("-_id -key -__v").lean();
   return NextResponse.json(settings);

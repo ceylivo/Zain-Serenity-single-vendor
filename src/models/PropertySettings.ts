@@ -6,7 +6,8 @@ export interface IPropertyAddOn {
   pricingType: AddOnPricingType; active: boolean;
 }
 export interface IPropertySettings extends Document {
-  key: string; taxRate: number; currency: string; checkInTime: string; checkOutTime: string;
+  key: string; propertyName: string; tagline: string; description: string; address: string; contactPhone: string; contactEmail: string;
+  taxRate: number; currency: string; checkInTime: string; checkOutTime: string;
   arrivalInstructions: string; cancellationPolicy: string; addOns: IPropertyAddOn[]; updatedAt: Date;
 }
 const AddOnSchema = new Schema<IPropertyAddOn>({
@@ -19,6 +20,12 @@ const AddOnSchema = new Schema<IPropertyAddOn>({
 }, { _id: false });
 const PropertySettingsSchema = new Schema<IPropertySettings>({
   key: { type: String, default: "default", unique: true, immutable: true },
+  propertyName: { type: String, default: "Zain’s Serenity", maxlength: 80 },
+  tagline: { type: String, default: "Where the ocean meets timeless elegance.", maxlength: 140 },
+  description: { type: String, default: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", maxlength: 500 },
+  address: { type: String, default: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", maxlength: 240 },
+  contactPhone: { type: String, default: "+230 5 204 9191", maxlength: 50 },
+  contactEmail: { type: String, default: "reservations@zainsserenity.com", maxlength: 254 },
   taxRate: { type: Number, min: 0, max: 100, default: 10 },
   currency: { type: String, uppercase: true, minlength: 3, maxlength: 3, default: "USD" },
   checkInTime: { type: String, default: "15:00", match: /^([01]\d|2[0-3]):[0-5]\d$/ },
