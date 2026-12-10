@@ -45,7 +45,9 @@ export async function POST(req: Request) {
   const nights = Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000);
   const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const nightlyRate = Number(room.price) * (1 - discount / 100);
-  const totalPrice = Number((nightlyRate * nights).toFixed(2));
+  const subtotal = nightlyRate * nights;
+  // Match the 10% tax estimate displayed by the demo checkout.
+  const totalPrice = Number((subtotal + Math.round(subtotal * 0.1)).toFixed(2));
   if (!Number.isFinite(totalPrice) || totalPrice <= 0) {
     return NextResponse.json({ error: "The room price is not configured correctly. Please contact the property." }, { status: 422 });
   }
