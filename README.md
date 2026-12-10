@@ -52,17 +52,17 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - MongoDB connection string
 - Optional: Google OAuth credentials, Gmail SMTP/app password, Cloudinary account, Google Analytics measurement ID
 
-## Cloudflare Workers deployment (no Vercel required)
+## Vercel deployment
 
-This project targets Cloudflare Workers through the OpenNext adapter. Cloudflare currently documents Next.js on Workers and MongoDB connections with Node.js compatibility; MongoDB is connected directly over TCP (Hyperdrive does not support MongoDB). The direct connection approach is suitable for low-traffic use and adds connection setup latency. A Durable Object connection broker is a later scale optimization, not required for a portfolio/demo deployment. See the [Cloudflare Next.js guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) and [MongoDB integration guide](https://developers.cloudflare.com/workers/databases/third-party-integrations/mongodb/).
+This repository remains a standard Next.js application for deployment on **Vercel with the Node.js runtime**. No Cloudflare adapter, Worker runtime, or alternate hosting platform is required.
 
-1. Create a Cloudflare account and authenticate locally with `npx wrangler login`.
-2. Install the deployment adapter and Wrangler: `npm run cf:install`.
-3. Set Worker secrets (never commit them): `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `EMAIL_USER`, `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as needed. Use `npx wrangler secret put SECRET_NAME` for each configured secret. Set `NEXT_PUBLIC_BASE_URL` (and `NEXT_PUBLIC_GA_ID` if used) in the build environment before `npm run cf:build`, because `NEXT_PUBLIC_*` values are embedded at build time. `NEXTAUTH_URL` must use the final HTTPS Worker/custom-domain origin; configure the matching Google OAuth callback URL.
-4. Preview in the Workers runtime with `npm run cf:build` followed by `npm run cf:preview`.
-5. Deploy with `npm run cf:deploy` after verifying secrets, OAuth callback URLs, MongoDB network access, email delivery, and the public domain.
+1. Import this GitHub repository into Vercel and keep the detected Next.js framework settings.
+2. Use the repository's Node.js-compatible Next.js build: `npm run build`. Do not override the output directory or add a custom server.
+3. Configure the production environment variables listed below in Vercel Project Settings. At minimum, configure `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `NEXT_PUBLIC_BASE_URL`; configure Google OAuth, SMTP, Cloudinary, and analytics values only when those integrations are enabled.
+4. Set `NEXTAUTH_URL` and `NEXT_PUBLIC_BASE_URL` to the final HTTPS deployment domain, and add the matching Google OAuth callback URL if Google sign-in is enabled.
+5. Deploy through Vercel's normal Git integration. Preview deployments can use separate preview environment variables and a non-production database.
 
-The repository deliberately does not contain Cloudflare account IDs, tokens, database credentials, or deployment secrets. Workers Free has request, CPU and compressed Worker-size limits; check the current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) before launch. A successful local/CI build is not proof that a particular Cloudflare account's free-plan bundle-size limit or runtime quota will be met.
+The application uses MongoDB through Mongoose. Ensure the MongoDB provider allows connections from the deployed application and use a dedicated production database. Never commit credentials or copy production secrets into preview environments.
 
 ## Local setup
 
@@ -118,13 +118,13 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | Run TypeScript without emitting files |
 | `npm test` | Run the Node.js unit tests |
 | `npm run build` | Create a production build |
-| `npm start` | Serve the production build |\n| `npm run cf:install` | Install the Cloudflare OpenNext adapter and Wrangler without changing the lockfile |\n| `npm run cf:build` | Build the Cloudflare Worker bundle |\n| `npm run cf:preview` | Preview in the Workers runtime |\n| `npm run cf:deploy` | Deploy to Cloudflare Workers |
+| `npm start` | Serve the production build |
 
 ## CI checks
 
 The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
 
-The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes, anonymous booking protection, admin sign-in, property-settings edits, housekeeping maintenance availability, and cancellation approval. OAuth, SMTP delivery, Cloudinary uploads, and the final custom-domain deployment still require environment-specific acceptance tests.
+The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes, anonymous booking protection, admin sign-in, property-settings edits, housekeeping maintenance availability, and cancellation approval. OAuth, SMTP delivery, Cloudinary uploads, and the final Vercel deployment still require environment-specific acceptance tests.
 
 ## Before adapting this for a real property
 
