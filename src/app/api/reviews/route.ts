@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   if (!eligibleStay) return NextResponse.json({ error: "A review can be submitted after a completed confirmed stay." }, { status: 403 });
 
   try {
-    const review = await Review.create({ userId: session.user.id, roomId, rating, comment: comment.trim() });
+    const review = await Review.create({ userId: session.user.id, roomId, rating: rating as number, comment: comment.trim() });
     return NextResponse.json(review, { status: 201 });
   } catch (error) {
     if ((error as { code?: number }).code === 11000) {

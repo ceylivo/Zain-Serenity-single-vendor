@@ -81,7 +81,7 @@ export async function POST(req: Request) {
     }
 
     const booking = await Booking.create({
-      userId: session.user.id, roomId, checkIn, checkOut, guests, children,
+      userId: session.user.id, roomId, checkIn, checkOut, guests: guests as number, children: children as number,
       totalPrice, specialRequests: specialRequests.trim(),
     });
     return NextResponse.json(booking, { status: 201 });
