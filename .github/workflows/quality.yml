@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -40,6 +40,26 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Optimize branded email header asset
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/final-production-closure'
+        run: |
+          npm install --no-save --package-lock=false sharp@latest
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import { readFile, writeFile } from 'node:fs/promises';
+          const path = 'public/images/email-header.png';
+          const original = await readFile(path);
+          const optimized = await sharp(original).resize({ width: 1200, withoutEnlargement: true }).png({ compressionLevel: 9, adaptiveFiltering: true, palette: true, quality: 90, effort: 10 }).toBuffer();
+          console.log('Email header bytes:', original.length, '->', optimized.length);
+          if (optimized.length < original.length) await writeFile(path, optimized);
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/images/email-header.png
+          if ! git diff --cached --quiet; then
+            git commit -m "perf: optimize branded email header asset"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Unit tests
         run: npm test
       - name: Type check
