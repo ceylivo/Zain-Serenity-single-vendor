@@ -99,5 +99,15 @@ export async function PATCH(request: Request) {
   }
   const task = await HousekeepingTask.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!task) return NextResponse.json({ error: "Housekeeping task not found." }, { status: 404 });
+
+  // Keep a room unavailable until every maintenance task for it has been inspected.
+  // The first maintenance task records whether the room was active before the block.
+  if (status === "inspected" && currentTask.status === "maintenance") {
+    const otherMaintenance = await HousekeepingTask.exists({ roomId: currentTask.roomId, status: "maintenance", _id: { $ne: id } });
+    if (!otherMaintenance) {
+      const wasPreviouslyActive = task.roomWasActive || await HousekeepingTask.exists({ roomId: currentTask.roomId, status: "inspected", roomWasActive: true });
+      if (wasPreviouslyActive) await Room.updateOne({ _id: currentTask.roomId, status: "maintenance" }, { $set: { status: "active" } });
+    }
+  }
   return NextResponse.json({ ...task, roomName: room?.name || "Deleted room" });
 }
