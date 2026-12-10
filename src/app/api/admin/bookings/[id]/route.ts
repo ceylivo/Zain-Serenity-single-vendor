@@ -186,7 +186,7 @@ export async function PATCH(
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">$${price}</td>
+              <td style="color:#0d9488; font-weight:700; font-size:16px;">${currency} ${price}</td>
             </tr>
           </table>
           <p style="font-size:15px; color:#374151; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">If you have any questions or would like to rebook, please feel free to contact us.</p>
