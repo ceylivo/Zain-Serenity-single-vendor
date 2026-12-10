@@ -88,6 +88,7 @@ Open http://localhost:3000.
 | `npm run dev` | Start the development server |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run TypeScript without emitting files |
+| `npm test` | Run booking validation and auth-token unit tests |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
 

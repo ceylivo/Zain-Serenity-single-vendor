@@ -51,7 +51,7 @@ const heroPhases = [
     heading: "The First Stone",
     sub: "From bamboo pavilion to a dream",
     quote:
-      "“I didn’t want to compete with nature. I wanted to become part of it.” — Zain Shah",
+      "“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)",
     image: "/images/about/first-stone.jpg",
   },
   {
@@ -118,7 +118,7 @@ const storyChapters = [
     chapterImage: "/images/about/discovery.jpg",
     title: "The Discovery",
     paragraphs: [
-      `It was the summer of 2009. <strong>Zain Shah</strong>, fresh out of university with a degree in architecture and a heart full of wanderlust, set out on a solo backpacking trip along the unexplored coastline of what is now called <strong>Crystal Cove</strong>. Armed with a sketchbook and an old compass, he trekked through dense mangroves, crossed hidden waterfalls, and finally emerged onto a crescent‑shaped beach that seemed untouched by time. Turquoise waves whispered against volcanic rock; palm trees swayed as if guarding a secret. In that instant, Zain felt a calling – not just to build a hotel, but to create a sanctuary where nature, culture, and luxury could coexist.`,
+      `The concept for this sample property begins with a familiar hospitality ambition: to create a calm retreat where thoughtful architecture, local character, and considered service feel connected. The fictional Crystal Cove setting gives the design team a visual language of turquoise water, tropical greenery, and natural textures. In this illustrative story, the brief is not to compete with nature, but to design a guest experience that feels in harmony with it.`,
       `For three days he camped under the stars, sketching plans on the sand. The cove had no road, no electricity, no name – only the rhythm of the ocean. But Zain saw what others couldn’t: an entrance framed by natural coral cliffs, a shallow lagoon perfect for snorkeling, and a gentle slope where the sun set directly over the horizon. He promised himself that one day he would return and build a home that honoured the land.`,
     ],
   },
