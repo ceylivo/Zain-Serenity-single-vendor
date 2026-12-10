@@ -1,6 +1,8 @@
 import { getServerSession } from "next-auth";
+import mongoose from "mongoose";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import PrintButton from "@/components/PrintButton";
 import dbConnect from "@/lib/dbConnect";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Booking from "@/models/Booking";
@@ -22,6 +24,7 @@ export default async function BookingVoucherPage({
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) notFound();
   const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) notFound();
   await dbConnect();
 
   const booking = await Booking.findOne({ _id: id, userId: session.user.id }).lean();
@@ -38,7 +41,7 @@ export default async function BookingVoucherPage({
     <main className="min-h-screen bg-stone-100 px-4 py-10 print:bg-white print:p-0">
       <div className="mx-auto mb-5 flex max-w-3xl items-center justify-between print:hidden">
         <Link href="/my-bookings" className="text-sm font-medium text-teal-800 hover:underline">← Back to my bookings</Link>
-        <button type="button" onClick={() => window.print()} className="rounded-full bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-900">Download / Print voucher</button>
+        <PrintButton />
       </div>
       <article className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-xl print:rounded-none print:shadow-none">
         <header className="bg-gradient-to-r from-teal-950 via-teal-800 to-emerald-700 px-8 py-10 text-white sm:px-12">
