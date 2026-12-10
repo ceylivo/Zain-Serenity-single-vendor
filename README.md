@@ -108,6 +108,7 @@ Open http://localhost:3000.
 - Booking totals are calculated from the room's server-side rate; browser-supplied totals are ignored.
 - Booking creation now takes a short-lived, atomic per-room MongoDB lease before checking overlaps and inserting a reservation. The lease is released after the request and expires automatically after two minutes if the process stops unexpectedly. Add concurrency tests and consider a transaction/renewable lock before handling high-volume production inventory.
 - The in-memory rate limiter is process-local. It is not a substitute for shared-store or edge/WAF rate limiting in a horizontally scaled deployment.
+- `.npmrc` enables legacy peer resolution because NextAuth v4 advertises Nodemailer 7 as an optional peer for its unused Email provider; this app uses Credentials/Google providers and calls Nodemailer 10 directly for SMTP.
 - Optional integrations require their corresponding environment variables.
 - Never present demo content as real property marketing or imply that this fictional property exists.
 
