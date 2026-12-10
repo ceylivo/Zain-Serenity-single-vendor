@@ -1,10 +1,22 @@
 # Zain's Serenity — Hospitality Website Demo
 
-> **Portfolio project / demonstration template.** Zain's Serenity is a fictional sample property used to demonstrate a single-property hospitality website and booking-management experience. It is not an operating hotel, resort, or guesthouse. The destination, history, awards, facilities, reviews, prices, and guest-facing claims are illustrative placeholders. Replace them with verified client information before using this code for a real business.
+[![Quality checks](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/workflows/quality.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-A full-stack single-property hospitality website built with Next.js App Router, React, TypeScript, MongoDB, and Mongoose. It includes a public guest experience and an administration area for managing rooms, bookings, users, and gallery content.
+> **Portfolio project / demonstration template.** Zain's Serenity is a fictional sample property used to demonstrate a single-property hospitality website and booking-management experience. It is not an operating hotel, resort, or guesthouse. Property history, awards, facilities, reviews, prices, location details, and guest-facing claims are illustrative placeholders and must be replaced with verified client information before real-world use.
 
-## Scope
+## Repository
+
+- **Maintained portfolio repository:** [ceylivo/Zain-Serenity-single-vendor](https://github.com/ceylivo/Zain-Serenity-single-vendor)
+- **Original upstream project:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
+- **Default branch in this repository:** `main`
+
+Clone this repository (not the upstream repository) to work with the portfolio-ready single-property version:
+
+```bash
+git clone https://github.com/ceylivo/Zain-Serenity-single-vendor.git
+cd Zain-Serenity-single-vendor
+```
 
 This is a **single-property client-demo / portfolio template**, not a multi-tenant SaaS product. Each client deployment is intended for one property with its own branding, content, environment, and database.
 
@@ -33,17 +45,17 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 
 ## Requirements
 
-- Node.js 20.9 or newer (recommended for Next.js 16)
+- Node.js 20.9 or newer (CI uses Node.js 22)
 - npm
 - MongoDB connection string
 - Optional: Google OAuth credentials, Gmail SMTP/app password, Cloudinary account, Google Analytics measurement ID
 
 ## Local setup
 
+Install the locked dependency versions:
+
 ```bash
-git clone https://github.com/ceylivo/Zain-Serenity-single-vendor.git
-cd Zain-Serenity-single-vendor
-npm install
+npm ci
 ```
 
 Create `.env.local` in the project root:
@@ -73,13 +85,15 @@ NEXT_PUBLIC_GA_ID=
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
-Generate a strong secret with `openssl rand -base64 32`. Never commit real credentials. Start the app:
+Generate a strong secret with `openssl rand -base64 32`. Never commit real credentials.
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
@@ -88,9 +102,15 @@ Open http://localhost:3000.
 | `npm run dev` | Start the development server |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run TypeScript without emitting files |
-| `npm test` | Run booking validation and auth-token unit tests |
+| `npm test` | Run the Node.js unit tests |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
+
+## CI checks
+
+The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
+
+The current automated suite covers booking-input/date validation and authentication-token hashing. Browser-level end-to-end testing of complete guest/admin journeys is still required before a real deployment.
 
 ## Before adapting this for a real property
 
@@ -100,13 +120,13 @@ Open http://localhost:3000.
 4. Configure an administrator account securely; never expose admin credentials or seed passwords in source control.
 5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. The current demo checkout applies a fixed 10% tax estimate; replace it with the property's actual tax and fee rules. The unique review index may require deduplicating existing duplicate user/room reviews before first deployment.
 6. Configure production rate limiting at the hosting/network layer. The included in-process limiter is best-effort and is not distributed across serverless instances.
-7. Run lint, typecheck, production build, and end-to-end booking/authentication tests in the target environment.
+7. Run lint, typecheck, unit tests, production build, and end-to-end booking/authentication tests in the target environment.
 8. Add backups, monitoring, error reporting, privacy/cookie notices, retention rules, and an incident process.
 
 ## Important implementation notes
 
 - Booking totals are calculated from the room's server-side rate; browser-supplied totals are ignored.
-- Booking creation now takes a short-lived, atomic per-room MongoDB lease before checking overlaps and inserting a reservation. The lease is released after the request and expires automatically after two minutes if the process stops unexpectedly. Add concurrency tests and consider a transaction/renewable lock before handling high-volume production inventory.
+- Booking creation takes a short-lived, atomic per-room MongoDB lease before checking overlaps and inserting a reservation. The lease is released after the request and expires automatically after two minutes if the process stops unexpectedly. This reduces ordinary simultaneous booking races, but it is not a substitute for a durable inventory/transaction design under high concurrency.
 - The in-memory rate limiter is process-local. It is not a substitute for shared-store or edge/WAF rate limiting in a horizontally scaled deployment.
 - `.npmrc` enables legacy peer resolution because NextAuth v4 advertises Nodemailer 7 as an optional peer for its unused Email provider; this app uses Credentials/Google providers and calls Nodemailer 10 directly for SMTP.
 - Optional integrations require their corresponding environment variables.
@@ -118,4 +138,4 @@ MIT. See [LICENSE](./LICENSE).
 
 ## Credits
 
-Created as a software development portfolio project by Zain Shah. The property and all operational details shown in the demo are illustrative content only.
+Created as a software development portfolio project. The property and all operational details shown in the demo are illustrative content only.
