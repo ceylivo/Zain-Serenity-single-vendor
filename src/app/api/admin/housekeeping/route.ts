@@ -94,9 +94,6 @@ export async function PATCH(request: Request) {
     updates.roomWasActive = true;
     await Room.updateOne({ _id: currentTask.roomId, status: "active" }, { $set: { status: "maintenance" } });
   }
-  if (status === "inspected" && currentTask.status === "maintenance" && currentTask.roomWasActive) {
-    await Room.updateOne({ _id: currentTask.roomId, status: "maintenance" }, { $set: { status: "active" } });
-  }
   const task = await HousekeepingTask.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!task) return NextResponse.json({ error: "Housekeeping task not found." }, { status: 404 });
 
