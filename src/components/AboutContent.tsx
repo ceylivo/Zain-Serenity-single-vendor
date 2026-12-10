@@ -660,18 +660,25 @@ function FinalQuote() {
           “This place is not just my life’s work; it’s a love letter to the sea, the mountains, and every
           traveller who dares to dream. Welcome to our home.”
         </p>
-        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">— Zain Shah</p>
+        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">— Sample brand statement</p>
       </RevealSection>
     </div>
   );
 }
 
 /* ────────────────────────────────────
-   Main About Page – unchanged
+   Main About Page — illustrative demo content
    ──────────────────────────────────── */
 export default function AboutContent() {
   return (
     <main className="bg-white overflow-x-hidden">
+      <section role="note" aria-label="Portfolio demonstration disclaimer" className="mx-auto w-full max-w-7xl px-4 pt-8">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-950">
+          <strong className="block mb-1">Portfolio demonstration — fictional property</strong>
+          Zain’s Serenity is a fictional sample property created to demonstrate a hospitality website. The destination, timeline, facilities, awards, staff, guest experiences, quotations, and operational claims on this page are illustrative placeholders, not factual claims about a real hotel or resort. Replace them with verified property information before client launch.
+        </div>
+      </section>
+      
       <HeroCarousel />
       <VerticalTimeline />
       <StoryChapters />

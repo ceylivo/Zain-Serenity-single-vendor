@@ -97,7 +97,7 @@ Open http://localhost:3000.
 2. Replace sample testimonials only with reviews collected with the property's consent.
 3. Configure a dedicated production MongoDB database, NextAuth secret, OAuth application, email sender, Cloudinary account, and canonical public URL.
 4. Configure an administrator account securely; never expose admin credentials or seed passwords in source control.
-5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. The current demo checkout applies a fixed 10% tax estimate; replace it with the property's actual tax and fee rules.
+5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. The current demo checkout applies a fixed 10% tax estimate; replace it with the property's actual tax and fee rules. The unique review index may require deduplicating existing duplicate user/room reviews before first deployment.
 6. Configure production rate limiting at the hosting/network layer. The included in-process limiter is best-effort and is not distributed across serverless instances.
 7. Run lint, typecheck, production build, and end-to-end booking/authentication tests in the target environment.
 8. Add backups, monitoring, error reporting, privacy/cookie notices, retention rules, and an incident process.

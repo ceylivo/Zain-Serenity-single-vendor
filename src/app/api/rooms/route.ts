@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   }
 
   await dbConnect();
-  const filter: Record<string, unknown> = { status: { $in: ["active", "maintenance"] } };
+  const filter: Record<string, any> = { status: { $in: ["active", "maintenance"] } };
   if (featured === "true") filter.isFeatured = true;
   if (checkIn && checkOut) {
     const overlappingRoomIds = await Booking.find({
