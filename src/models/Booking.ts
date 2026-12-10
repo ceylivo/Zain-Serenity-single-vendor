@@ -14,6 +14,7 @@ export interface IBooking extends Document {
   currency?: string;
   addOns?: { id: string; name: string; price: number; pricingType: string; quantity: number; total: number }[];
   specialRequests?: string;  // 🆕 optional text
+  cancellationRequest?: { status: "pending" | "approved" | "rejected"; reason: string; requestedAt: Date; reviewedAt?: Date; reviewedBy?: string };
   status: "pending" | "confirmed" | "cancelled";
   createdAt: Date;
 }
@@ -32,6 +33,7 @@ const BookingSchema = new Schema<IBooking>({
   currency: { type: String, default: "USD", uppercase: true, maxlength: 3 },
   addOns: [{ _id: false, id: String, name: String, price: Number, pricingType: String, quantity: Number, total: Number }],
   specialRequests: { type: String, default: "" },        // added
+  cancellationRequest: { status: { type: String, enum: ["pending", "approved", "rejected"] }, reason: { type: String, maxlength: 500 }, requestedAt: Date, reviewedAt: Date, reviewedBy: String },
   status: { type: String, enum: ["pending", "confirmed", "cancelled"], default: "pending" },
 }, { timestamps: true });
 
