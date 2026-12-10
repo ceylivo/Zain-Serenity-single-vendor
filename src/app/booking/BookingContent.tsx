@@ -384,7 +384,7 @@ export default function BookingContent() {
               className="bg-teal-50/60 backdrop-blur-sm border border-teal-100 rounded-2xl p-5 space-y-3"
             >
               <div className="flex justify-between text-gray-600">
-                <span>${pricePerNight} × {nights} night{nights !== 1 ? "s" : ""}</span>
+                <span>${money(pricePerNight)} × {nights} night{nights !== 1 ? "s" : ""}</span>
                 <span>${money(roomSubtotal)}</span>
               </div>
               {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>${money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</span></div>)}

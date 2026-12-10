@@ -27,7 +27,7 @@ export async function PATCH(request: Request) {
       !Array.isArray(addOns) || addOns.length > 20) {
     return NextResponse.json({ error: "Review tax, currency, times, instructions, policy and up to 20 add-on services." }, { status: 400 });
   }
-  const normalizedAddOns: { id: string; name: string; description: string; price: number; pricingType: string; active: boolean }[] = [];
+  const normalizedAddOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] = [];
   const ids = new Set<string>();
   for (const item of addOns) {
     if (!item || typeof item !== "object") return NextResponse.json({ error: "Invalid add-on entry." }, { status: 400 });
@@ -43,7 +43,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Each add-on needs a unique ID, name, valid price, pricing rule and active state." }, { status: 400 });
     }
     ids.add(id);
-    normalizedAddOns.push({ id, name, description, price, pricingType: String(pricingType), active: addon.active });
+    normalizedAddOns.push({ id, name, description, price, pricingType: pricingType as "per_booking" | "per_night" | "per_guest_per_night", active: addon.active });
   }
   await dbConnect();
   const settings = await PropertySettings.findOneAndUpdate(

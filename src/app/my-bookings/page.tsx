@@ -25,6 +25,7 @@ interface Booking {
   children?: number;
   specialRequests?: string;
   totalPrice: number;
+  currency?: string;
   status: string;
   createdAt: string;
   cancellationRequest?: { status: "pending" | "approved" | "rejected"; reason: string; requestedAt: string };
@@ -208,7 +209,7 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <DollarSign size={16} className="text-teal-500" />
                           <span className="font-bold text-teal-700">
-                            ${booking.totalPrice}
+                            ${booking.currency || "USD"} ${booking.totalPrice.toFixed(2)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
