@@ -95,6 +95,7 @@ export async function PATCH(
         weekday: "long", year: "numeric", month: "long", day: "numeric",
       });
       const price = updatedBooking.totalPrice;
+      const currency = updatedBooking.currency || "USD";
       const mainPhoto = room?.images?.[0] && /^https:\/\//i.test(room.images[0]) ? room.images[0] : null;
       const amenities: string[] = room?.amenities || [];
       const safeRoomName = escapeEmailHtml(roomName);
@@ -157,7 +158,7 @@ export async function PATCH(
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">$${price}</td>
+              <td style="color:#0d9488; font-weight:700; font-size:16px;">${currency} ${price}</td>
             </tr>
           </table>
           ${amenitiesHtml}
