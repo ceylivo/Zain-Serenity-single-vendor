@@ -28,7 +28,7 @@ export async function GET() {
     Room.countDocuments({ isNewRoom: true }),
     Room.find({ status: "active" }).select("_id").lean(),
     HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } }),
-    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: OCCUPANCY_STATUSES } }),
+    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: ["pending", "confirmed", "checked_in"] as any } }),
     Booking.aggregate([{ $match: { status: { $in: REVENUE_STATUSES } } }, { $group: { _id: "$roomId", revenue: { $sum: "$totalPrice" } } }]),
   ]);
 
