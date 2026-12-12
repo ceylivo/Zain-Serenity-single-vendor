@@ -10,6 +10,8 @@ import nodemailer from "nodemailer";
 import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEmailAttribute } from "@/lib/emailTemplates";
 import AdminAuditLog from "@/models/AdminAuditLog";
 import HousekeepingTask from "@/models/HousekeepingTask";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
