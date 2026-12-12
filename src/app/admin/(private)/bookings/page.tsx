@@ -47,6 +47,8 @@ export default function AdminBookings() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch bookings
+  const exportBookings = () => { window.location.href = "/api/admin/bookings/export"; };
+
   const fetchBookings = async () => {
     setRefreshing(true);
     try {

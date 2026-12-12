@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
+import Booking from "@/models/Booking";
+import mongoose from "mongoose";
+import AdminAuditLog from "@/models/AdminAuditLog";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
@@ -38,12 +41,17 @@ export async function PUT(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const data = await req.json();
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid room ID." }, { status: 400 });
+  let data: Record<string, unknown>;
+  try { data = await req.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
   await dbConnect();
 
   try {
-    const room = await Room.findByIdAndUpdate(id, data, { new: true });
+    const allowed = ["name", "description", "price", "image", "images", "capacity", "amenities", "status", "isFeatured", "isNewRoom", "view", "roomType", "bedType", "size", "discount"];
+    const safeUpdate = Object.fromEntries(Object.entries(data).filter(([key]) => allowed.includes(key)));
+    const room = await Room.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true });
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
+    await AdminAuditLog.create({ actorId: (await getServerSession(authOptions))?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room details updated" });
     return NextResponse.json(room);
   } catch (error) {
     return NextResponse.json({ error: "Failed to update room" }, { status: 400 });
@@ -59,12 +67,22 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid room ID." }, { status: 400 });
   await dbConnect();
 
   try {
-    const room = await Room.findByIdAndDelete(id);
+    const room = await Room.findById(id);
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
-    return NextResponse.json({ success: true });
+    const hasHistory = await Booking.exists({ roomId: id });
+    if (hasHistory) {
+      room.status = "inactive";
+      await room.save();
+    } else {
+      await Room.deleteOne({ _id: id });
+    }
+    const actor = await getServerSession(authOptions);
+    await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: hasHistory ? "room.archived" : "room.deleted", entityType: "room", entityId: id, summary: hasHistory ? "Room archived to preserve reservation history" : "Room deleted" });
+    return NextResponse.json({ success: true, archived: Boolean(hasHistory) });
   } catch (error) {
     return NextResponse.json({ error: "Failed to delete room" }, { status: 500 });
   }
@@ -79,7 +97,13 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const { status, isFeatured, isNewRoom } = await req.json(); // ✅ renamed
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid room ID." }, { status: 400 });
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
+  const { status, isFeatured, isNewRoom } = body;
+  if (status !== undefined && !["active", "inactive", "maintenance"].includes(String(status))) return NextResponse.json({ error: "Invalid room status." }, { status: 400 });
+  if (isFeatured !== undefined && typeof isFeatured !== "boolean") return NextResponse.json({ error: "Featured must be a boolean." }, { status: 400 });
+  if (isNewRoom !== undefined && typeof isNewRoom !== "boolean") return NextResponse.json({ error: "New room flag must be a boolean." }, { status: 400 });
   await dbConnect();
 
   const updateFields: any = {};
@@ -88,7 +112,11 @@ export async function PATCH(
   if (isNewRoom !== undefined) updateFields.isNewRoom = isNewRoom; // ✅ renamed
 
   try {
-    const room = await Room.findByIdAndUpdate(id, updateFields, { new: true });
+    if (!Object.keys(updateFields).length) return NextResponse.json({ error: "No changes supplied." }, { status: 400 });
+    const room = await Room.findByIdAndUpdate(id, { $set: updateFields }, { new: true, runValidators: true });
+    if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
+    const actor = await getServerSession(authOptions);
+    await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room status or presentation flags updated", metadata: updateFields });
     return NextResponse.json(room);
   } catch {
     return NextResponse.json({ error: "Update failed" }, { status: 400 });
