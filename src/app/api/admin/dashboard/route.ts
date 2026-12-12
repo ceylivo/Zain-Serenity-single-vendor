@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const customStart = searchParams.get("start");
   const customEnd = searchParams.get("end");
   if (range === "custom") {
-    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
     if (!customStart || !customEnd || !datePattern.test(customStart) || !datePattern.test(customEnd)) {
       return NextResponse.json({ error: "Custom reports require valid start and end dates." }, { status: 400 });
     }
@@ -78,7 +78,7 @@ export async function GET(req: Request) {
   } else if (range === "custom") {
     const start = customStart ? new Date(customStart) : new Date(0);
     const end = customEnd ? new Date(customEnd) : now;
-    end.setHours(23, 59, 59, 999);
+    end.setUTCHours(23, 59, 59, 999);
     revenueData = await buildRevenueData(start, end);
   } else {
     // default 7 days
