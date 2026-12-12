@@ -60,6 +60,9 @@ const StatCard = ({
 
 export default function AdminUsers() {
   const [users, setUsers] = useState<UserType[]>([]);
+  const [usersPage, setUsersPage] = useState(1);
+  const [usersPages, setUsersPages] = useState(1);
+  const [usersTotal, setUsersTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -77,9 +80,12 @@ export default function AdminUsers() {
   const fetchUsers = async () => {
     setRefreshing(true);
     try {
-      const res = await fetch("/api/admin/users");
+      const res = await fetch(`/api/admin/users?page=${usersPage}&limit=50`, { cache: "no-store" });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to load users.");
       setUsers(Array.isArray(data) ? data : Array.isArray(data.users) ? data.users : []);
+      setUsersPages(data.pagination?.pages || 1);
+      setUsersTotal(data.pagination?.total || 0);
       setLoading(false);
     } catch (err) {
       console.error(err);
@@ -91,11 +97,13 @@ export default function AdminUsers() {
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [usersPage]);
+
+  useEffect(() => { setUsersPage(1); }, [search, roleFilter, verifiedFilter]);
 
   // Stats computed from users
   const stats = useMemo(() => {
-    const total = users.length;
+    const total = usersTotal;
     const admins = users.filter((u) => u.role === "admin").length;
     const customers = users.filter((u) => u.role === "customer").length;
     const verified = users.filter((u) => u.isVerified).length;
@@ -108,7 +116,7 @@ export default function AdminUsers() {
     ).length;
 
     return { total, admins, customers, verified, unverified, newThisMonth };
-  }, [users]);
+  }, [users, usersTotal]);
 
   // Filtered users
   const filteredUsers = useMemo(() => {
@@ -696,6 +704,8 @@ export default function AdminUsers() {
             </div>
           )}
         </div>
+
+        {usersPages > 1 && <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row"><p className="text-xs text-slate-500">Page {usersPage} of {usersPages} · {usersTotal} users</p><div className="flex gap-2"><button type="button" disabled={usersPage <= 1} onClick={() => setUsersPage(page => Math.max(1, page - 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">Previous</button><button type="button" disabled={usersPage >= usersPages} onClick={() => setUsersPage(page => Math.min(usersPages, page + 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">Next</button></div></div>}
 
         {/* Delete Confirmation Modal */}
         <AnimatePresence>
