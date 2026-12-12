@@ -5,6 +5,8 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import Review from "@/models/Review";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -21,8 +23,15 @@ export async function POST(req: Request) {
   }
 
   await dbConnect();
+  const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const { start: propertyToday } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
   const eligibleStay = await Booking.findOne({
-    userId: session.user.id, roomId, status: "confirmed", checkOut: { $lte: new Date() },
+    userId: session.user.id,
+    roomId,
+    $or: [
+      { status: "checked_out" },
+      { status: "confirmed", checkOut: { $lt: propertyToday } },
+    ],
   }).select("_id").lean();
   if (!eligibleStay) return NextResponse.json({ error: "A review can be submitted after a completed confirmed stay." }, { status: 403 });
 

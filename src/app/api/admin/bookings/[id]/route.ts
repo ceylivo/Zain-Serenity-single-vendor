@@ -81,6 +81,11 @@ export async function PATCH(
     const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
     if (new Date(beforeBooking.checkIn).getTime() >= todayStart.getTime()) return NextResponse.json({ error: "A no-show can only be recorded after the scheduled arrival date." }, { status: 409 });
   }
+  if (status === "checked_out") {
+    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+    const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
+    if (new Date(beforeBooking.checkOut).getTime() > todayStart.getTime()) return NextResponse.json({ error: "Check-out cannot be completed before the scheduled departure date." }, { status: 409 });
+  }
   if (status === "checked_in") {
     const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
     const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
