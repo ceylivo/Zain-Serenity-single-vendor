@@ -34,7 +34,9 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
 - Property settings for tax rate, currency, check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services.
-- Booking status management, guest/user administration, and a housekeeping task board with assignees, optional SMTP dispatch, and room availability blocking during maintenance.
+- Booking lifecycle management (pending expiry, confirmation, check-in, check-out and no-show), CSV exports, guest/user administration, and housekeeping with due dates, assignees, overdue visibility and maintenance availability blocking.
+- Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration, and an administrative activity history.
+- Editable homepage hero and About introduction/timeline, property-local time-zone settings, and a guided demo workspace with an optional read-only switch.
 - Google Analytics 4 integration when configured.
 
 ## Technology
@@ -72,7 +74,7 @@ Install the locked dependency versions:
 npm ci
 ```
 
-Create `.env.local` in the project root:
+Copy `.env.example` to `.env.local` in the project root and fill in the required values:
 
 ```env
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
@@ -97,9 +99,21 @@ NEXT_PUBLIC_GA_ID=
 
 # Public origin used in email links
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
+
+# Optional initial administrator bootstrap
+BOOTSTRAP_ADMIN_NAME=
+BOOTSTRAP_ADMIN_EMAIL=
+BOOTSTRAP_ADMIN_PASSWORD=
+
+# Optional read-only client demonstration mode
+DEMO_READ_ONLY=false
 ```
 
 Generate a strong secret with `openssl rand -base64 32`. Never commit real credentials.
+
+For a fresh demo database, run `npm run seed:demo`. This seeds fictional sample rooms and property settings only when the corresponding collections are empty. Create the first administrator once with `npm run create-admin`; the script refuses to run if an administrator already exists. Remove the bootstrap credentials from your environment after setup.
+
+Set `DEMO_READ_ONLY=true` in the deployment environment to block all mutating `/api/admin/*` requests while presenting the demo. This does not disable guest reservation requests.
 
 Start the development server:
 
@@ -119,6 +133,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm test` | Run the Node.js unit tests |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
+| `npm run seed:demo` | Insert fictional starter rooms and property settings into an empty database |
+| `npm run create-admin` | Create the first administrator once using bootstrap environment values |
 
 ## CI checks
 

@@ -8,7 +8,7 @@ import User from "@/models/User";
 import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import PropertySettings from "@/models/PropertySettings";
-import { getPropertyDateBounds } from "@/lib/propertyTime";
+import { getPropertyDateBounds, getPropertyDateKey } from "@/lib/propertyTime";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -40,6 +40,9 @@ export async function GET(req: Request) {
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
   const timezone = propertySettings?.timezone || "UTC";
   const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
+  const todayKey = getPropertyDateKey(now, timezone);
+  const propertyYear = Number(todayKey.slice(0, 4));
+  const propertyMonth = todayKey.slice(0, 7);
 
   // Load all rooms once for reuse
   const allRooms = await Room.find().lean();
@@ -68,13 +71,14 @@ export async function GET(req: Request) {
   if (range === "all") {
     revenueData = await buildRevenueData(new Date(0));
   } else if (range === "thisYear") {
-    revenueData = await buildRevenueData(new Date(now.getFullYear(), 0, 1));
+    revenueData = await buildRevenueData(new Date(propertyYear + "-01-01T00:00:00.000Z"));
   } else if (range === "lastYear") {
-    const start = new Date(now.getFullYear() - 1, 0, 1);
-    const end = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59);
+    const lastYear = propertyYear - 1;
+    const start = new Date(lastYear + "-01-01T00:00:00.000Z");
+    const end = new Date(lastYear + "-12-31T23:59:59.999Z");
     revenueData = await buildRevenueData(start, end);
   } else if (range === "thisMonth") {
-    revenueData = await buildRevenueData(new Date(now.getFullYear(), now.getMonth(), 1));
+    revenueData = await buildRevenueData(new Date(propertyMonth + "-01T00:00:00.000Z"));
   } else if (range === "custom") {
     const start = customStart ? new Date(customStart) : new Date(0);
     const end = customEnd ? new Date(customEnd) : now;
@@ -82,9 +86,7 @@ export async function GET(req: Request) {
     revenueData = await buildRevenueData(start, end);
   } else {
     // default 7 days
-    const start = new Date(now);
-    start.setDate(now.getDate() - 6);
-    start.setHours(0, 0, 0, 0);
+    const start = new Date(todayStart.getTime() - 6 * 86_400_000);
     revenueData = await buildRevenueData(start);
   }
 
