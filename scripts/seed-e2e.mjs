@@ -14,10 +14,14 @@ try {
   const adminId = new mongoose.Types.ObjectId("650000000000000000000001");
   const roomId = new mongoose.Types.ObjectId("650000000000000000000002");
   const bookingId = new mongoose.Types.ObjectId("650000000000000000000003");
+  const readinessRoomId = new mongoose.Types.ObjectId("650000000000000000000005");
+  const readinessBookingId = new mongoose.Types.ObjectId("650000000000000000000006");
   const passwordHash = await bcrypt.hash(password, 10);
   await db.collection("users").updateOne({ _id: adminId }, { $set: { name: "E2E Admin", email, passwordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: roomId }, { $set: { name: "E2E Test Room", description: "Isolated browser-test room.", price: 120, image: "https://example.com/e2e-room.jpg", images: [], capacity: 3, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: true, view: "", rating: 0, roomType: "suite", bedType: "queen", size: "300 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("bookings").updateOne({ _id: bookingId }, { $set: { userId: adminId.toString(), roomId: roomId.toString(), checkIn: new Date(Date.now() + 30 * 86_400_000), checkOut: new Date(Date.now() + 31 * 86_400_000), guests: 2, children: 0, totalPrice: 240, subtotal: 240, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", cancellationRequest: { status: "pending", reason: "E2E cancellation workflow verification", requestedAt: now }, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("rooms").updateOne({ _id: readinessRoomId }, { $set: { name: "E2E Readiness Room", description: "Room for check-in readiness workflow tests.", price: 140, image: "https://example.com/e2e-readiness-room.jpg", images: [], capacity: 2, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: false, view: "", rating: 0, roomType: "standard", bedType: "queen", size: "250 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("bookings").updateOne({ _id: readinessBookingId }, { $set: { userId: adminId.toString(), roomId: readinessRoomId.toString(), checkIn: new Date(Date.now() + 35 * 86_400_000), checkOut: new Date(Date.now() + 36 * 86_400_000), guests: 1, children: 0, totalPrice: 140, subtotal: 140, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
 } finally {
   await mongoose.disconnect();
 }

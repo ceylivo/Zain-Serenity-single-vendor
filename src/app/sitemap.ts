@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-const routes = ["/", "/about", "/rooms", "/gallery", "/contact", "/privacy", "/terms", "/cookie-preferences"];
+const routes = ["/", "/about", "/rooms", "/gallery", "/contact", "/privacy", "/terms"];
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000";
   const now = new Date();

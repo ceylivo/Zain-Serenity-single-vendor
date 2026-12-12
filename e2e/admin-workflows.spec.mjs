@@ -57,3 +57,36 @@ test("admin can approve a guest cancellation request and close it from the queue
   const response = await page.request.get("/api/admin/cancellations");
   expect(await response.json()).toEqual([]);
 });
+
+test("check-in requires a ready room and checkout automatically creates a turnover task", async ({ page }) => {
+  await signInAsAdmin(page);
+  const roomId = "650000000000000000000005";
+  const bookingId = "650000000000000000000006";
+  const taskResponse = await page.request.post("/api/admin/housekeeping", {
+    data: { roomId, notes: "Readiness gate E2E cleaning", dueAt: new Date(Date.now() + 60 * 60 * 1000).toISOString() },
+  });
+  expect(taskResponse.status()).toBe(201);
+  const task = await taskResponse.json();
+
+  const blockedCheckIn = await page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_in" } });
+  expect(blockedCheckIn.status()).toBe(409);
+
+  const inspection = await page.request.patch("/api/admin/housekeeping", { data: { id: task._id, status: "inspected" } });
+  expect(inspection.ok()).toBeTruthy();
+  const checkIn = await page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_in" } });
+  expect(checkIn.ok()).toBeTruthy();
+
+  const checkOut = await page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } });
+  expect(checkOut.ok()).toBeTruthy();
+  const tasksResponse = await page.request.get("/api/admin/housekeeping");
+  const tasks = await tasksResponse.json();
+  const turnoverTask = tasks.find((item) => item.roomId === roomId && item.notes.includes("Post-checkout room turnover"));
+  expect(turnoverTask).toBeTruthy();
+  expect(turnoverTask.status).toBe("needs_cleaning");
+  const turnoverInspection = await page.request.patch("/api/admin/housekeeping", { data: { id: turnoverTask._id, status: "inspected" } });
+  expect(turnoverInspection.ok()).toBeTruthy();
+
+  const roomsResponse = await page.request.get("/api/admin/rooms?limit=50");
+  const rooms = await roomsResponse.json();
+  expect(rooms.find((room) => room._id === roomId)?.status).toBe("active");
+});

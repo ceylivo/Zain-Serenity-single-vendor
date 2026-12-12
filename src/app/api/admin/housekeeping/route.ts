@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       notificationSent = true;
     } catch (error) { console.error("Housekeeping assignment email failed:", error); }
   }
-  return NextResponse.json({ ...task.toObject(), roomName, notificationSent }, { status: 201 });
+  return NextResponse.json({ ...task.toObject(), roomName, notificationSent }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(request: Request) {
