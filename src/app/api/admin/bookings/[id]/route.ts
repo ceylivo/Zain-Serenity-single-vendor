@@ -74,6 +74,9 @@ export async function PATCH(
   const beforeBooking = await Booking.findById(id).select("status roomId checkIn").lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
   if (status === "checked_in") {
+    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+    const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
+    if (new Date(beforeBooking.checkIn).getTime() > todayStart.getTime()) return NextResponse.json({ error: "Check-in cannot be completed before the scheduled arrival date." }, { status: 409 });
     const roomState = await Room.findById(beforeBooking.roomId).select("status").lean();
     const openTask = await HousekeepingTask.exists({ roomId: beforeBooking.roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
     if (!roomState || roomState.status !== "active" || openTask) return NextResponse.json({ error: "Room is not ready for check-in. Complete housekeeping and maintenance first." }, { status: 409 });
