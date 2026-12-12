@@ -2,6 +2,7 @@
 import { useSession } from "next-auth/react";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { formatStayDate } from "@/lib/formatStayDate";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,

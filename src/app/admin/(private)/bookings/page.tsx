@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { formatStayDate } from "@/lib/formatStayDate";
 import {
   Search,
   ChevronDown,
