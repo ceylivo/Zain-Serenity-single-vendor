@@ -3,6 +3,8 @@ import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import HousekeepingTask from "@/models/HousekeepingTask";
 
+export const dynamic = "force-dynamic";
+
 const routes = ["/", "/about", "/rooms", "/gallery", "/contact", "/privacy", "/terms"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
