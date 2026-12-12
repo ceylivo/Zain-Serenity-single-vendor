@@ -737,7 +737,7 @@ export default function AdminBookings() {
                               : "bg-amber-100 text-amber-700"
                           }`}
                         >
-                          {b.status}
+                          {b.status.replaceAll("_", " ")}
                         </span>
                       </div>
                       <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
@@ -750,7 +750,7 @@ export default function AdminBookings() {
                     </div>
                     <div className="flex items-center gap-4 mt-2 sm:mt-0">
                       <span className="text-cyan-700 font-bold text-lg sm:text-xl">
-                        ${b.totalPrice}
+                        {formatBookingCurrency(b.totalPrice, b.currency || "USD")}
                       </span>
                       <motion.div
                         animate={{ rotate: expandedId === b._id ? 180 : 0 }}

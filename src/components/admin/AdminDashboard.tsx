@@ -359,7 +359,7 @@ export default function AdminDashboard() {
                   [{ key: "room", label: "Room" }, { key: "revenue", label: "Revenue" }],
                   Object.entries(totalRevenueBreakdownAll).map(([room, rev]) => ({
                     room,
-                    revenue: `$${rev}`,
+                    revenue: formatCurrency(rev, data.currency || "USD"),
                   }))
                 )
               }
