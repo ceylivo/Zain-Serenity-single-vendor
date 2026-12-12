@@ -7,7 +7,7 @@ export interface IPropertyAddOn {
 }
 export interface IPropertySettings extends Document {
   key: string; propertyName: string; tagline: string; description: string; heroTitle: string; heroDescription: string; address: string; contactPhone: string; contactEmail: string;
-  taxRate: number; currency: string; checkInTime: string; checkOutTime: string;
+  taxRate: number; currency: string; timezone: string; checkInTime: string; checkOutTime: string;
   arrivalInstructions: string; cancellationPolicy: string; aboutTitle: string; aboutIntroduction: string; aboutMilestones: { year: string; event: string }[]; addOns: IPropertyAddOn[]; updatedAt: Date;
 }
 const AddOnSchema = new Schema<IPropertyAddOn>({
@@ -30,6 +30,7 @@ const PropertySettingsSchema = new Schema<IPropertySettings>({
   contactEmail: { type: String, default: "reservations@zainsserenity.com", maxlength: 254 },
   taxRate: { type: Number, min: 0, max: 100, default: 10 },
   currency: { type: String, uppercase: true, minlength: 3, maxlength: 3, default: "USD" },
+  timezone: { type: String, default: "Indian/Mauritius", maxlength: 80 },
   checkInTime: { type: String, default: "15:00", match: /^([01]\d|2[0-3]):[0-5]\d$/ },
   checkOutTime: { type: String, default: "11:00", match: /^([01]\d|2[0-3]):[0-5]\d$/ },
   arrivalInstructions: { type: String, default: "", maxlength: 2000 },

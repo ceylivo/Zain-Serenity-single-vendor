@@ -5,6 +5,8 @@ import dbConnect from "@/lib/dbConnect";
 import PropertySettings from "@/models/PropertySettings";
 import AdminAuditLog from "@/models/AdminAuditLog";
 
+function isValidTimeZone(value: string) { try { new Intl.DateTimeFormat("en-US", { timeZone: value }); return true; } catch { return false; } }
+
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
   return session?.user?.role === "admin" ? session : null;
@@ -24,6 +26,7 @@ export async function PATCH(request: Request) {
   const contactEmail = typeof body.contactEmail === "string" ? body.contactEmail.trim().toLowerCase() : "";
   const taxRate = Number(body.taxRate);
   const currency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
+  const timezone = typeof body.timezone === "string" ? body.timezone.trim() : "";
   const checkInTime = body.checkInTime, checkOutTime = body.checkOutTime;
   const arrivalInstructions = body.arrivalInstructions, cancellationPolicy = body.cancellationPolicy;
   const addOns = body.addOns;
@@ -32,7 +35,7 @@ export async function PATCH(request: Request) {
   const aboutMilestones = body.aboutMilestones;
   const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
   if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || !heroTitle || heroTitle.length > 100 || heroDescription.length > 240 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) || contactEmail.length > 254 ||
-      !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) ||
+      !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) || !timezone || timezone.length > 80 || !isValidTimeZone(timezone) ||
       typeof checkInTime !== "string" || !timePattern.test(checkInTime) ||
       typeof checkOutTime !== "string" || !timePattern.test(checkOutTime) ||
       typeof arrivalInstructions !== "string" || arrivalInstructions.length > 2000 ||
@@ -71,9 +74,9 @@ export async function PATCH(request: Request) {
   await dbConnect();
   const settings = await PropertySettings.findOneAndUpdate(
     { key: "default" },
-    {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, arrivalInstructions, cancellationPolicy, aboutTitle, aboutIntroduction, aboutMilestones: normalizedMilestones, addOns: normalizedAddOns } },
+    {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, timezone, arrivalInstructions, cancellationPolicy, aboutTitle, aboutIntroduction, aboutMilestones: normalizedMilestones, addOns: normalizedAddOns } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).select("-_id -key -__v").lean();
-  await AdminAuditLog.create({ actorId: session.user.id, action: "property.settings_updated", entityType: "property_settings", entityId: "default", summary: "Property settings updated", metadata: { currency, taxRate } });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "property.settings_updated", entityType: "property_settings", entityId: "default", summary: "Property settings updated", metadata: { currency, taxRate, timezone } });
   return NextResponse.json(settings);
 }

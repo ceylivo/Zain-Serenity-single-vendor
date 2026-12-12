@@ -6,6 +6,8 @@ import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds, getPropertyDateKey } from "@/lib/propertyTime";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -28,29 +30,27 @@ export async function GET() {
   }, {} as Record<string, number>);
 
   // Revenue last 7 days
-  const today = new Date();
-  const sevenDaysAgo = new Date(today);
-  sevenDaysAgo.setDate(today.getDate() - 6);
-  sevenDaysAgo.setHours(0, 0, 0, 0);
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const timezone = propertySettings?.timezone || "UTC";
+  const now = new Date();
+  const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
+  const sevenDaysAgo = new Date(todayStart.getTime() - 6 * 86_400_000);
   const bookingsLast7Days = await Booking.find({
     createdAt: { $gte: sevenDaysAgo },
     status: { $in: ["confirmed", "checked_in", "checked_out"] },
   }).lean();
   const revenueByDay: { date: string; total: number }[] = [];
   for (let i = 6; i >= 0; i--) {
-    const day = new Date(today);
-    day.setDate(today.getDate() - i);
-    const dayStr = day.toISOString().split("T")[0];
+    const day = new Date(todayStart.getTime() - i * 86_400_000);
+    const dayStr = day.toISOString().slice(0, 10);
     const dayBookings = bookingsLast7Days.filter((b) => {
       const created = new Date(b.createdAt);
-      return created.toISOString().split("T")[0] === dayStr;
+      return getPropertyDateKey(created, timezone) === dayStr;
     });
     const dayTotal = dayBookings.reduce((sum, b) => sum + b.totalPrice, 0);
     revenueByDay.push({ date: dayStr, total: dayTotal });
   }
 
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
   const upcomingCheckins = await Booking.countDocuments({
     checkIn: { $gte: todayStart },
     status: "confirmed",

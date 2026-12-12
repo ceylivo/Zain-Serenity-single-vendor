@@ -4,6 +4,8 @@ import Review from "@/models/Review";
 import User from "@/models/User";
 import Booking from "@/models/Booking";
 import mongoose from "mongoose";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 import RoomDetailContent from "@/components/RoomDetailContent";
 
 async function getRoom(id: string) {
@@ -44,8 +46,8 @@ async function getReviews(roomId: string) {
 
 async function getUpcomingBookings(roomId: string) {
   await dbConnect();
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
+  const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const { start: today } = getPropertyDateBounds(new Date(), settings?.timezone || "UTC");
   const bookings = await Booking.find({
     roomId,
     checkOut: { $gte: today },

@@ -7,6 +7,8 @@ import Room from "@/models/Room";
 import User from "@/models/User";
 import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -35,8 +37,9 @@ export async function GET(req: Request) {
   await expireStalePendingBookings();
 
   const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const timezone = propertySettings?.timezone || "UTC";
+  const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
 
   // Load all rooms once for reuse
   const allRooms = await Room.find().lean();
@@ -54,7 +57,7 @@ export async function GET(req: Request) {
 
     const dailyTotals = await Booking.aggregate([
       { $match: filter },
-      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } }, total: { $sum: "$totalPrice" } } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone } }, total: { $sum: "$totalPrice" } } },
       { $sort: { _id: 1 } },
     ]);
     return dailyTotals.map((item) => ({ date: item._id as string, total: item.total as number }));
