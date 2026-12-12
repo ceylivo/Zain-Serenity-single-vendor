@@ -45,9 +45,27 @@ export default function ReviewModerationPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(pagination.page, status, appliedQuery, controller.signal);
+    async function fetchReviews() {
+      try {
+        const params = new URLSearchParams({ page: String(pagination.page), limit: "30", status });
+        if (appliedQuery) params.set("q", appliedQuery);
+        const response = await fetch("/api/admin/reviews?" + params.toString(), { cache: "no-store", signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to load reviews.");
+        if (controller.signal.aborted) return;
+        setError("");
+        setReviews(data.reviews || []);
+        setPagination(data.pagination || { page: pagination.page, limit: 30, total: 0, pages: 0, hasNext: false, hasPrevious: false });
+      } catch (cause) {
+        if (controller.signal.aborted || (cause instanceof Error && cause.name === "AbortError")) return;
+        setError(cause instanceof Error ? cause.message : "Unable to load reviews.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void fetchReviews();
     return () => controller.abort();
-  }, [load, pagination.page, status, appliedQuery]);
+  }, [pagination.page, status, appliedQuery]);
 
   async function moderate(id: string, nextStatus: "approved" | "rejected") {
     setBusy(id);
