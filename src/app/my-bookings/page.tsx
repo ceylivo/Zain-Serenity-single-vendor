@@ -83,10 +83,27 @@ export default function MyBookingsPage() {
       router.push("/login");
       return;
     }
-    if (status === "authenticated") {
-      fetchBookings();
+    if (status !== "authenticated") return;
+    const controller = new AbortController();
+    async function loadInitialBookings() {
+      setRefreshing(true);
+      try {
+        const response = await fetch("/api/bookings", { cache: "no-store", signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to load bookings.");
+        if (!controller.signal.aborted) setBookings(Array.isArray(data) ? data : []);
+      } catch {
+        if (!controller.signal.aborted) setBookings([]);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
     }
-  }, [status, router, fetchBookings]);
+    void loadInitialBookings();
+    return () => controller.abort();
+  }, [status, router]);
 
   // Derived filtered list (immediate, no extra state)
   const filteredBookings = useMemo(() => {
