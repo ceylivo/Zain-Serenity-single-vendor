@@ -17,8 +17,14 @@ try {
   const readinessRoomId = new mongoose.Types.ObjectId("650000000000000000000005");
   const readinessBookingId = new mongoose.Types.ObjectId("650000000000000000000006");
   const moderationReviewId = new mongoose.Types.ObjectId("650000000000000000000007");
-  const readinessCheckIn = new Date(now); readinessCheckIn.setUTCHours(0, 0, 0, 0); readinessCheckIn.setUTCDate(readinessCheckIn.getUTCDate() - 1);
-  const readinessCheckOut = new Date(now); readinessCheckOut.setUTCHours(0, 0, 0, 0);
+  const propertySettings = await db.collection("propertysettings").findOne({ key: "default" });
+  const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
+  const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone: propertyTimezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const datePart = (type) => dateParts.find((part) => part.type === type)?.value || "";
+  const propertyDateKey = datePart("year") + "-" + datePart("month") + "-" + datePart("day");
+  const readinessCheckOut = new Date(propertyDateKey + "T00:00:00.000Z");
+  const readinessCheckIn = new Date(readinessCheckOut);
+  readinessCheckIn.setUTCDate(readinessCheckIn.getUTCDate() - 1);
   const passwordHash = await bcrypt.hash(password, 10);
   await db.collection("users").updateOne({ _id: adminId }, { $set: { name: "E2E Admin", email, passwordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: roomId }, { $set: { name: "E2E Test Room", description: "Isolated browser-test room.", price: 120, image: "https://example.com/e2e-room.jpg", images: [], capacity: 3, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: true, view: "", rating: 0, roomType: "suite", bedType: "queen", size: "300 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
