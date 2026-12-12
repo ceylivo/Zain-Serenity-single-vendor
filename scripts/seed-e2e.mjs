@@ -16,6 +16,7 @@ try {
   const bookingId = new mongoose.Types.ObjectId("650000000000000000000003");
   const readinessRoomId = new mongoose.Types.ObjectId("650000000000000000000005");
   const readinessBookingId = new mongoose.Types.ObjectId("650000000000000000000006");
+  const moderationReviewId = new mongoose.Types.ObjectId("650000000000000000000007");
   const readinessCheckIn = new Date(now); readinessCheckIn.setUTCHours(0, 0, 0, 0);
   const readinessCheckOut = new Date(readinessCheckIn); readinessCheckOut.setUTCDate(readinessCheckOut.getUTCDate() + 1);
   const passwordHash = await bcrypt.hash(password, 10);
@@ -24,6 +25,7 @@ try {
   await db.collection("bookings").updateOne({ _id: bookingId }, { $set: { userId: adminId.toString(), roomId: roomId.toString(), checkIn: new Date(Date.now() + 30 * 86_400_000), checkOut: new Date(Date.now() + 31 * 86_400_000), guests: 2, children: 0, totalPrice: 240, subtotal: 240, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", cancellationRequest: { status: "pending", reason: "E2E cancellation workflow verification", requestedAt: now }, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: readinessRoomId }, { $set: { name: "E2E Readiness Room", description: "Room for check-in readiness workflow tests.", price: 140, image: "https://example.com/e2e-readiness-room.jpg", images: [], capacity: 2, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: false, view: "", rating: 0, roomType: "standard", bedType: "queen", size: "250 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("bookings").updateOne({ _id: readinessBookingId }, { $set: { userId: adminId.toString(), roomId: readinessRoomId.toString(), checkIn: readinessCheckIn, checkOut: readinessCheckOut, guests: 1, children: 0, totalPrice: 140, subtotal: 140, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("reviews").updateOne({ _id: moderationReviewId }, { $set: { userId: adminId, roomId: readinessRoomId.toString(), rating: 5, comment: "E2E moderation verification", moderationStatus: "pending", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
 } finally {
   await mongoose.disconnect();
 }

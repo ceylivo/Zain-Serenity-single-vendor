@@ -50,7 +50,7 @@ export async function GET(req: Request) {
         from: "reviews",
         let: { roomId: { $toString: "$_id" } },
         pipeline: [
-          { $match: { $and: [{ $expr: { $eq: ["$roomId", "$roomId"] } }, { $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] }] } },
+          { $match: { $and: [{ $expr: { $eq: ["$roomId", "$$roomId"] } }, { $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] }] } },
           { $group: { _id: null, average: { $avg: "$rating" } } },
         ],
         as: "reviewStats",

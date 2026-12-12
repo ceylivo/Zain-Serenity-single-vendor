@@ -48,6 +48,22 @@ test("housekeeping assignment can put a room into maintenance and release it aft
   expect(rooms.find((room) => room.name === "E2E Test Room")?.status).toBe("active");
 });
 
+test("admin can approve and reject guest reviews before public display", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto("/admin/reviews");
+  const review = page.locator("article").filter({ hasText: "E2E moderation verification" });
+  await expect(review).toBeVisible();
+  await review.getByRole("button", { name: /approve & publish/i }).click();
+  await expect(page.getByRole("status")).toContainText("Review approved and published.");
+  await page.getByLabel("Review status").selectOption("approved");
+  const publishedReview = page.locator("article").filter({ hasText: "E2E moderation verification" });
+  await expect(publishedReview).toBeVisible();
+  await publishedReview.getByRole("button", { name: /^reject$/i }).click();
+  await expect(page.getByRole("status")).toContainText("Review rejected and hidden.");
+  await page.goto("/rooms/650000000000000000000005");
+  await expect(page.getByText("E2E moderation verification")).toHaveCount(0);
+});
+
 test("admin can approve a guest cancellation request and close it from the queue", async ({ page }) => {
   await signInAsAdmin(page);
   await page.goto("/admin/cancellations");
