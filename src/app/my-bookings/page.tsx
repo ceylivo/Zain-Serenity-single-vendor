@@ -34,7 +34,7 @@ interface Booking {
 }
 
 export default function MyBookingsPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ export default function MyBookingsPage() {
       const list = Array.isArray(data) ? data : [];
       setBookings(list);
       setLoading(false);
-    } catch (err) {
+    } catch {
       setLoading(false);
     } finally {
       setRefreshing(false);
