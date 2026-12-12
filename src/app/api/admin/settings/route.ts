@@ -27,6 +27,9 @@ export async function PATCH(request: Request) {
   const checkInTime = body.checkInTime, checkOutTime = body.checkOutTime;
   const arrivalInstructions = body.arrivalInstructions, cancellationPolicy = body.cancellationPolicy;
   const addOns = body.addOns;
+  const aboutTitle = typeof body.aboutTitle === "string" ? body.aboutTitle.trim() : "";
+  const aboutIntroduction = typeof body.aboutIntroduction === "string" ? body.aboutIntroduction.trim() : "";
+  const aboutMilestones = body.aboutMilestones;
   const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
   if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || !heroTitle || heroTitle.length > 100 || heroDescription.length > 240 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) || contactEmail.length > 254 ||
       !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) ||
@@ -34,6 +37,7 @@ export async function PATCH(request: Request) {
       typeof checkOutTime !== "string" || !timePattern.test(checkOutTime) ||
       typeof arrivalInstructions !== "string" || arrivalInstructions.length > 2000 ||
       typeof cancellationPolicy !== "string" || cancellationPolicy.length > 1000 ||
+      !aboutTitle || aboutTitle.length > 100 || aboutIntroduction.length > 1200 || !Array.isArray(aboutMilestones) || aboutMilestones.length > 15 ||
       !Array.isArray(addOns) || addOns.length > 20) {
     return NextResponse.json({ error: "Review tax, currency, times, instructions, policy and up to 20 add-on services." }, { status: 400 });
   }
@@ -55,10 +59,19 @@ export async function PATCH(request: Request) {
     ids.add(id);
     normalizedAddOns.push({ id, name, description, price, pricingType: pricingType as "per_booking" | "per_night" | "per_guest_per_night", active: addon.active });
   }
+  const normalizedMilestones: { year: string; event: string }[] = [];
+  for (const item of aboutMilestones) {
+    if (!item || typeof item !== "object") return NextResponse.json({ error: "Invalid About timeline entry." }, { status: 400 });
+    const milestone = item as Record<string, unknown>;
+    const year = typeof milestone.year === "string" ? milestone.year.trim() : "";
+    const event = typeof milestone.event === "string" ? milestone.event.trim() : "";
+    if (!year || year.length > 12 || !event || event.length > 240) return NextResponse.json({ error: "Each timeline item needs a year and a description under 240 characters." }, { status: 400 });
+    normalizedMilestones.push({ year, event });
+  }
   await dbConnect();
   const settings = await PropertySettings.findOneAndUpdate(
     { key: "default" },
-    {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, arrivalInstructions, cancellationPolicy, addOns: normalizedAddOns } },
+    {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, arrivalInstructions, cancellationPolicy, aboutTitle, aboutIntroduction, aboutMilestones: normalizedMilestones, addOns: normalizedAddOns } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).select("-_id -key -__v").lean();
   await AdminAuditLog.create({ actorId: session.user.id, action: "property.settings_updated", entityType: "property_settings", entityId: "default", summary: "Property settings updated", metadata: { currency, taxRate } });

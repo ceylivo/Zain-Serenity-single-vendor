@@ -352,10 +352,12 @@ function HeroCarousel() {
 /* ────────────────────────────────────
    2) Milestones – modern horizontal scroll (mobile no buttons, PC with improved buttons)
    ──────────────────────────────────── */
-function VerticalTimeline() {
+function VerticalTimeline({ items }: { items?: { year: string; event: string }[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const timelineItems = items?.length ? items.map((item, index) => ({ ...milestones[index % milestones.length], ...item })) : milestones;
 
   const updateScrollState = useCallback(() => {
     const el = containerRef.current;
@@ -425,7 +427,7 @@ function VerticalTimeline() {
             ref={containerRef}
             className="flex overflow-x-auto overflow-y-hidden gap-4 md:gap-6 snap-x snap-mandatory scrollbar-hide scroll-smooth pb-6 md:pb-8 px-4 md:px-12"
           >
-            {milestones.map((m, i) => {
+            {timelineItems.map((m, i) => {
               const Icon = m.icon;
               return (
                 <motion.div
@@ -670,6 +672,8 @@ function FinalQuote() {
    Main About Page — illustrative demo content
    ──────────────────────────────────── */
 export default function AboutContent() {
+  const [editableContent, setEditableContent] = useState<{ aboutTitle?: string; aboutIntroduction?: string; aboutMilestones?: { year: string; event: string }[] }>({});
+  useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(r => r.ok ? r.json() : null).then(data => { if (data) setEditableContent(data); }).catch(() => undefined); return () => controller.abort(); }, []);
   return (
     <main className="bg-white overflow-x-hidden">
       <section role="note" aria-label="Portfolio demonstration disclaimer" className="mx-auto w-full max-w-7xl px-4 pt-8">
@@ -680,7 +684,8 @@ export default function AboutContent() {
       </section>
       
       <HeroCarousel />
-      <VerticalTimeline />
+      <section className="mx-auto max-w-5xl px-5 py-14 text-center"><p className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-700">The property story</p><h2 className="mt-3 text-3xl font-bold text-slate-900">{editableContent.aboutTitle || "A story shaped by the sea"}</h2><p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{editableContent.aboutIntroduction || "This single-property hospitality experience is shaped around thoughtful design, warm service and a strong connection to its surroundings."}</p></section>
+      <VerticalTimeline items={editableContent.aboutMilestones} />
       <StoryChapters />
       <ValuesSection />
       <HighlightsSection />

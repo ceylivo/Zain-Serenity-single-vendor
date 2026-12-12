@@ -8,7 +8,7 @@ export interface IPropertyAddOn {
 export interface IPropertySettings extends Document {
   key: string; propertyName: string; tagline: string; description: string; heroTitle: string; heroDescription: string; address: string; contactPhone: string; contactEmail: string;
   taxRate: number; currency: string; checkInTime: string; checkOutTime: string;
-  arrivalInstructions: string; cancellationPolicy: string; addOns: IPropertyAddOn[]; updatedAt: Date;
+  arrivalInstructions: string; cancellationPolicy: string; aboutTitle: string; aboutIntroduction: string; aboutMilestones: { year: string; event: string }[]; addOns: IPropertyAddOn[]; updatedAt: Date;
 }
 const AddOnSchema = new Schema<IPropertyAddOn>({
   id: { type: String, required: true },
@@ -34,6 +34,9 @@ const PropertySettingsSchema = new Schema<IPropertySettings>({
   checkOutTime: { type: String, default: "11:00", match: /^([01]\d|2[0-3]):[0-5]\d$/ },
   arrivalInstructions: { type: String, default: "", maxlength: 2000 },
   cancellationPolicy: { type: String, default: "Free cancellation up to 48 hours before check-in.", maxlength: 1000 },
+  aboutTitle: { type: String, default: "A story shaped by the sea", maxlength: 100 },
+  aboutIntroduction: { type: String, default: "This single-property hospitality experience is shaped around thoughtful design, warm service and a strong connection to its surroundings.", maxlength: 1200 },
+  aboutMilestones: { type: [{ year: { type: String, required: true, maxlength: 12 }, event: { type: String, required: true, maxlength: 240 } }], default: [] },
   addOns: { type: [AddOnSchema], default: [] },
 }, { timestamps: true });
 const PropertySettings: Model<IPropertySettings> = mongoose.models.PropertySettings || mongoose.model<IPropertySettings>("PropertySettings", PropertySettingsSchema);
