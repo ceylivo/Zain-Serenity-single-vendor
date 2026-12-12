@@ -52,7 +52,7 @@ export async function PUT(
     const room = await Room.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true });
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
     await AdminAuditLog.create({ actorId: (await getServerSession(authOptions))?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room details updated" });
-    return NextResponse.json(room);
+    return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return NextResponse.json({ error: "Failed to update room" }, { status: 400 });
   }

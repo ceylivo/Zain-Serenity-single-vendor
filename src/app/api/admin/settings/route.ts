@@ -78,5 +78,5 @@ export async function PATCH(request: Request) {
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).select("-_id -key -__v").lean();
   await AdminAuditLog.create({ actorId: session.user.id, action: "property.settings_updated", entityType: "property_settings", entityId: "default", summary: "Property settings updated", metadata: { currency, taxRate, timezone } });
-  return NextResponse.json(settings);
+  return NextResponse.json(settings, { headers: { "Cache-Control": "private, no-store" } });
 }

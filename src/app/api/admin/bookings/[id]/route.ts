@@ -227,5 +227,5 @@ export async function PATCH(
     console.error("Failed to send booking status email:", emailError);
   }
 
-  return NextResponse.json(updatedBooking);
+  return NextResponse.json(updatedBooking, { headers: { "Cache-Control": "private, no-store" } });
 }

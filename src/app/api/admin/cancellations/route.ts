@@ -58,5 +58,5 @@ export async function PATCH(request: Request) {
       }
     } catch (error) { console.error("Cancellation decision email failed:", error); }
   }
-  return NextResponse.json({ success: true, booking });
+  return NextResponse.json({ success: true, booking }, { headers: { "Cache-Control": "private, no-store" } });
 }

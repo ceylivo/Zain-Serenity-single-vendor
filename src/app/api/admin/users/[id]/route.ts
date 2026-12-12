@@ -56,5 +56,5 @@ export async function DELETE(
   const user = await User.findByIdAndDelete(id).select("_id").lean();
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
   await AdminAuditLog.create({ actorId: session.user.id, action: "user.deleted", entityType: "user", entityId: id, summary: "User account deleted" });
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
 }

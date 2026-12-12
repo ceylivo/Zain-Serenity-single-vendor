@@ -108,5 +108,5 @@ export async function PATCH(request: Request) {
       if (wasPreviouslyActive) await Room.updateOne({ _id: currentTask.roomId, status: "maintenance" }, { $set: { status: "active" } });
     }
   }
-  return NextResponse.json({ ...task, roomName: room?.name || "Deleted room" });
+  return NextResponse.json({ ...task, roomName: room?.name || "Deleted room" }, { headers: { "Cache-Control": "private, no-store" } });
 }
