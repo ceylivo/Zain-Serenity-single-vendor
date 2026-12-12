@@ -71,7 +71,7 @@ export async function PATCH(
     confirmed: ["pending"], cancelled: ["pending", "confirmed"],
     checked_in: ["confirmed"], checked_out: ["checked_in"], no_show: ["confirmed"],
   };
-  const beforeBooking = await Booking.findById(id).select("status roomId").lean();
+  const beforeBooking = await Booking.findById(id).select("status roomId checkIn").lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
   if (status === "checked_in") {
     const roomState = await Room.findById(beforeBooking.roomId).select("status").lean();
