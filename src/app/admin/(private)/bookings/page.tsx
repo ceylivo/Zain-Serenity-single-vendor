@@ -14,6 +14,14 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+function formatBookingCurrency(amount: number, currency = "USD") {
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
+  catch { return `${currency} ${amount.toFixed(2)}`; }
+}
+function formatStayDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
+}
+
 interface Booking {
   _id: string;
   roomName?: string;
@@ -21,6 +29,7 @@ interface Booking {
   checkIn: string;
   checkOut: string;
   totalPrice: number;
+  currency?: string;
   status: string;
   guests: number;
   children?: number;
@@ -735,8 +744,8 @@ export default function AdminBookings() {
                         {b.userEmail || "—"}
                       </p>
                       <p className="text-xs sm:text-sm text-slate-500">
-                        {new Date(b.checkIn).toLocaleDateString()} →{" "}
-                        {new Date(b.checkOut).toLocaleDateString()}
+                        {formatStayDate(b.checkIn)} →{" "}
+                        {formatStayDate(b.checkOut)}
                       </p>
                     </div>
                     <div className="flex items-center gap-4 mt-2 sm:mt-0">

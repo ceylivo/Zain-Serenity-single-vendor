@@ -350,6 +350,7 @@ export async function GET(req: Request) {
     todayReviews: todayReviewsList.length,
     totalBookings,
     totalRevenue,
+    currency: propertySettings?.currency || "USD",
     statusCounts,
     totalRooms,
     activeRooms,

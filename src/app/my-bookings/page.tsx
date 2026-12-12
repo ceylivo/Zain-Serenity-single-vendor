@@ -15,6 +15,11 @@ import {
   Ticket,
 } from "lucide-react";
 
+function formatBookingCurrency(amount: number, currency = "USD") {
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
+  catch { return `${currency} ${amount.toFixed(2)}`; }
+}
+
 interface Booking {
   _id: string;
   roomId: string;
@@ -213,7 +218,7 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <DollarSign size={16} className="text-teal-500" />
                           <span className="font-bold text-teal-700">
-                            ${booking.currency || "USD"} ${booking.totalPrice.toFixed(2)}
+                            {formatBookingCurrency(booking.totalPrice, booking.currency || "USD")}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
