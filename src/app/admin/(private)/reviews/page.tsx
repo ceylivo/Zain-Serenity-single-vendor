@@ -26,14 +26,13 @@ export default function ReviewModerationPage() {
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async (page: number, filter: string, search: string, signal?: AbortSignal) => {
-    setLoading(true);
-    setError("");
     try {
       const params = new URLSearchParams({ page: String(page), limit: "30", status: filter });
       if (search) params.set("q", search);
       const response = await fetch("/api/admin/reviews?" + params.toString(), { cache: "no-store", signal });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to load reviews.");
+      setError("");
       setReviews(data.reviews || []);
       setPagination(data.pagination || { page, limit: 30, total: 0, pages: 0, hasNext: false, hasPrevious: false });
     } catch (cause) {
@@ -63,6 +62,7 @@ export default function ReviewModerationPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to update review.");
       setNotice(nextStatus === "approved" ? "Review approved and published." : "Review rejected and hidden.");
+      setLoading(true);
       await load(pagination.page, status, appliedQuery);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to update review.");
@@ -73,6 +73,8 @@ export default function ReviewModerationPage() {
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setLoading(true);
+    setError("");
     setPagination((current) => ({ ...current, page: 1 }));
     setAppliedQuery(query.trim());
   }
@@ -87,7 +89,7 @@ export default function ReviewModerationPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="sr-only" htmlFor="review-status">Review status</label>
-        <select id="review-status" value={status} onChange={(event) => { setStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700">
+        <select id="review-status" value={status} onChange={(event) => { setLoading(true); setError(""); setStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700">
           <option value="pending">Pending approval</option>
           <option value="approved">Published</option>
           <option value="rejected">Rejected</option>
@@ -136,8 +138,8 @@ export default function ReviewModerationPage() {
         <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
           <p className="text-xs text-slate-500">Page {pagination.page} of {Math.max(1, pagination.pages)}</p>
           <div className="flex gap-2">
-            <button type="button" disabled={!pagination.hasPrevious || loading} onClick={() => setPagination((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Previous</button>
-            <button type="button" disabled={!pagination.hasNext || loading} onClick={() => setPagination((current) => ({ ...current, page: current.page + 1 }))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Next</button>
+            <button type="button" disabled={!pagination.hasPrevious || loading} onClick={() => { setLoading(true); setPagination((current) => ({ ...current, page: Math.max(1, current.page - 1) })); }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Previous</button>
+            <button type="button" disabled={!pagination.hasNext || loading} onClick={() => { setLoading(true); setPagination((current) => ({ ...current, page: current.page + 1 })); }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Next</button>
           </div>
         </div>
       </section>

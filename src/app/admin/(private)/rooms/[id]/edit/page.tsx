@@ -150,7 +150,7 @@ export default function EditRoom() {
     setUploading(true);
     setError("");
 
-    let finalImages = [...existingImages];
+    const finalImages = [...existingImages];
 
     if (newFiles.length > 0) {
       for (const file of newFiles) {
