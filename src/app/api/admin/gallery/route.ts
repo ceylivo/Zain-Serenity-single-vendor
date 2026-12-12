@@ -35,10 +35,12 @@ export async function POST(req: Request) {
   const rawCaption = formData.get("caption");
   const rawCategory = formData.get("category");
   const caption = typeof rawCaption === "string" ? rawCaption.trim() : "";
-  const category = typeof rawCategory === "string" && rawCategory ? rawCategory : "other";
+  const categoryValue = typeof rawCategory === "string" && rawCategory ? rawCategory : "other";
   if (!(file instanceof File) || file.size <= 0 || file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "Choose an image up to 5 MB." }, { status: 400 });
   if (caption.length > 180) return NextResponse.json({ error: "Captions must be 180 characters or fewer." }, { status: 400 });
-  if (!ALLOWED_CATEGORIES.includes(category as IGalleryImage["category"])) return NextResponse.json({ error: "Choose a valid gallery category." }, { status: 400 });
+  if (!ALLOWED_CATEGORIES.includes(categoryValue as IGalleryImage["category"])) return NextResponse.json({ error: "Choose a valid gallery category." }, { status: 400 });
+  const category = categoryValue as IGalleryImage["category"];
+  const actorId = session.user.id;
   const signatureCheck = signatures[file.type];
   if (!signatureCheck) return NextResponse.json({ error: "Only JPEG, PNG and WebP images are supported." }, { status: 415 });
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -54,9 +56,9 @@ export async function POST(req: Request) {
       }).end(buffer);
     });
     publicId = result.public_id;
-    const image = await GalleryImage.create({ url: result.secure_url, publicId, caption, category, uploadedBy: session.user.id });
+    const image = await GalleryImage.create({ url: result.secure_url, publicId, caption, category, uploadedBy: actorId });
     imageId = image._id.toString();
-    await AdminAuditLog.create({ actorId: session.user.id, action: "gallery.image_uploaded", entityType: "gallery_image", entityId: imageId, summary: "Gallery image uploaded", metadata: { category, publicId } });
+    await AdminAuditLog.create({ actorId, action: "gallery.image_uploaded", entityType: "gallery_image", entityId: imageId, summary: "Gallery image uploaded", metadata: { category, publicId } });
     return NextResponse.json(image, { status: 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (imageId) { try { await GalleryImage.deleteOne({ _id: imageId }); } catch (cleanupError) { console.error("Gallery record rollback failed:", cleanupError); } }
