@@ -27,7 +27,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Date-based room search and reservation requests, with server-priced optional services such as breakfast, parking, and airport transfers.
 - Guest cancellation requests with admin review, atomic approval/decline, and optional guest/property email notifications.
 - Email/password authentication, email verification, Google OAuth, and password reset.
-- Guest booking history, verified-stay room reviews, and printable booking vouchers for confirmed reservations.
+- Guest booking history, verified-stay room reviews with admin moderation before public display, and printable booking vouchers for confirmed reservations.
 
 ### Property administration
 - Admin dashboard with booking and room insights.
