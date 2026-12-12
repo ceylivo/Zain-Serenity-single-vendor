@@ -44,6 +44,22 @@ export default function MyBookingsPage() {
   const [cancellationReason, setCancellationReason] = useState("");
   const [cancellationBusy, setCancellationBusy] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
+  const [propertyTodayKey, setPropertyTodayKey] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/property-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => {
+        if (!active) return;
+        const timezone = settings?.timezone || "Indian/Mauritius";
+        const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+        const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
+        setPropertyTodayKey(part("year") + "-" + part("month") + "-" + part("day"));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   // Fetch bookings from API
   const fetchBookings = useCallback(async () => {
@@ -251,7 +267,7 @@ export default function MyBookingsPage() {
                       >{booking.status}</motion.span>
                       {booking.cancellationRequest?.status === "pending" && <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Cancellation pending</span>}
                       {booking.cancellationRequest?.status === "rejected" && <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">Request declined</span>}
-                      {(booking.status === "confirmed" || booking.status === "pending") && new Date(booking.checkIn) > new Date() && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="rounded-full border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Request cancellation</button>}
+                      {(booking.status === "confirmed" || booking.status === "pending") && propertyTodayKey && new Date(booking.checkIn).toISOString().slice(0, 10) > propertyTodayKey && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="rounded-full border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Request cancellation</button>}
                     </div>
                     {cancellationId === booking._id && <div className="mt-4 space-y-2 rounded-xl border border-rose-100 bg-rose-50/50 p-4">
                       <label className="block text-xs font-semibold text-slate-700">Reason for cancellation request<textarea rows={2} maxLength={500} value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Please tell us why you need to cancel." className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-cyan-500"/></label>
