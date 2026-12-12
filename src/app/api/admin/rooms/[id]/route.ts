@@ -117,7 +117,7 @@ export async function PATCH(
     if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
     const actor = await getServerSession(authOptions);
     await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room status or presentation flags updated", metadata: updateFields });
-    return NextResponse.json(room);
+    return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Update failed" }, { status: 400 });
   }
