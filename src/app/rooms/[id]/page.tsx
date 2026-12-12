@@ -3,9 +3,11 @@ import Room from "@/models/Room";
 import Review from "@/models/Review";
 import User from "@/models/User";
 import Booking from "@/models/Booking";
+import mongoose from "mongoose";
 import RoomDetailContent from "@/components/RoomDetailContent";
 
 async function getRoom(id: string) {
+  if (!mongoose.isValidObjectId(id)) return null;
   await dbConnect();
   const room = await Room.findOne({ _id: id, status: "active" })
     .select("name description price image images capacity amenities isFeatured isNewRoom view rating roomType bedType size discount")

@@ -499,6 +499,10 @@ export default function AdminBookings() {
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="checked_in">Checked in</option>
+                <option value="checked_out">Checked out</option>
+                <option value="no_show">No-show</option>
+                <option value="expired">Expired</option>
               </select>
             </div>
 
@@ -787,7 +791,7 @@ export default function AdminBookings() {
                           </div>
                         </div>
 
-                        {b.status === "pending" && (
+                        {(b.status === "pending" || b.status === "confirmed" || b.status === "checked_in") && (
                           <div className="flex gap-2 pt-2">
                             <motion.button
                               whileHover={{ scale: 1.02 }}
@@ -800,7 +804,7 @@ export default function AdminBookings() {
                             >
                               Confirm
                             </motion.button>
-                            <motion.button
+                            {b.status === "pending" && <motion.button
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.98 }}
                               onClick={(e) => {
@@ -810,7 +814,12 @@ export default function AdminBookings() {
                               className="bg-rose-500 hover:bg-rose-600 text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-md active:bg-rose-700"
                             >
                               Cancel
-                            </motion.button>
+                            </motion.button>}
+                            {b.status === "confirmed" && <>
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_in"); }} className="rounded-xl bg-cyan-700 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-cyan-800">Check in</motion.button>
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "no_show"); }} className="rounded-xl bg-slate-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-slate-700">Mark no-show</motion.button>
+                            </>}
+                            {b.status === "checked_in" && <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_out"); }} className="rounded-xl bg-cyan-700 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-cyan-800">Check out</motion.button>}
                           </div>
                         )}
                       </motion.div>

@@ -116,6 +116,9 @@ export default function Footer() {
               { href: "/gallery", label: "Gallery" },
               { href: "/about", label: "Our Story" },
               { href: "/contact", label: "Contact" },
+              { href: "/privacy", label: "Privacy" },
+              { href: "/terms", label: "Terms" },
+              { href: "/cookie-preferences", label: "Cookie preferences" },
             ].map((link) => (
               <li key={link.href}>
                 <Link
