@@ -12,6 +12,7 @@ import AdminAuditLog from "@/models/AdminAuditLog";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
+import { formatCurrency } from "@/lib/formatCurrency";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -126,6 +127,7 @@ export async function PATCH(
       });
       const price = updatedBooking.totalPrice;
       const currency = updatedBooking.currency || "USD";
+      const formattedPrice = formatCurrency(price, currency);
       const mainPhoto = room?.images?.[0] && /^https:\/\//i.test(room.images[0]) ? room.images[0] : null;
       const amenities: string[] = room?.amenities || [];
       const safeRoomName = escapeEmailHtml(roomName);
@@ -188,7 +190,7 @@ export async function PATCH(
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">${currency} ${price}</td>
+              <td style="color:#0d9488; font-weight:700; font-size:16px;">${formattedPrice}</td>
             </tr>
           </table>
           ${amenitiesHtml}
