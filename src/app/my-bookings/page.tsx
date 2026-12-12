@@ -121,6 +121,10 @@ export default function MyBookingsPage() {
                 <option value="confirmed">Confirmed</option>
                 <option value="cancelled">Cancelled</option>
                 <option value="pending">Pending</option>
+                <option value="checked_in">Checked in</option>
+                <option value="checked_out">Checked out</option>
+                <option value="no_show">No-show</option>
+                <option value="expired">Expired</option>
               </select>
             </div>
 
@@ -232,7 +236,7 @@ export default function MyBookingsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      {booking.status === "confirmed" && (
+                      {["confirmed", "checked_in", "checked_out"].includes(booking.status) && (
                         <a href={`/my-bookings/${booking._id}/voucher`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
                           <Ticket size={14} /> Voucher
                         </a>
@@ -240,7 +244,7 @@ export default function MyBookingsPage() {
                       <motion.span
                         whileHover={{ scale: 1.05 }}
                         className={`px-4 py-2 rounded-full text-xs font-bold capitalize tracking-wide ${
-                          booking.status === "confirmed" ? "bg-green-100 text-green-700" : booking.status === "cancelled" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
+                          ["confirmed", "checked_in", "checked_out"].includes(booking.status) ? "bg-green-100 text-green-700" : ["cancelled", "no_show", "expired"].includes(booking.status) ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
                         }`}
                       >{booking.status}</motion.span>
                       {booking.cancellationRequest?.status === "pending" && <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Cancellation pending</span>}

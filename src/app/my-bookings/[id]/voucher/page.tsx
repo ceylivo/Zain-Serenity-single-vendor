@@ -28,7 +28,7 @@ export default async function BookingVoucherPage({
   await dbConnect();
 
   const booking = await Booking.findOne({ _id: id, userId: session.user.id }).lean();
-  if (!booking || booking.status !== "confirmed") notFound();
+  if (!booking || !["confirmed", "checked_in", "checked_out"].includes(booking.status)) notFound();
   const room = await Room.findById(booking.roomId).select("name image").lean();
   if (!room) notFound();
 
@@ -45,7 +45,7 @@ export default async function BookingVoucherPage({
       </div>
       <article className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-xl print:rounded-none print:shadow-none">
         <header className="bg-gradient-to-r from-teal-950 via-teal-800 to-emerald-700 px-8 py-10 text-white sm:px-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-100">Confirmed reservation</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-100">Reservation voucher</p>
           <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Zain's Serenity</h1>
           <p className="mt-2 text-sm text-teal-100">Guest booking voucher · Demonstration property</p>
         </header>

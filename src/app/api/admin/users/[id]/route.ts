@@ -22,7 +22,11 @@ export async function PATCH(
   if (body.role !== undefined && !["admin", "customer"].includes(String(body.role))) return NextResponse.json({ error: "Invalid role." }, { status: 400 });
   if (body.isVerified !== undefined && typeof body.isVerified !== "boolean") return NextResponse.json({ error: "Verification state must be a boolean." }, { status: 400 });
   if (id === session.user.id && body.role === "customer") return NextResponse.json({ error: "You cannot remove your own administrator access." }, { status: 409 });
+  if (id === session.user.id && body.isVerified === false) return NextResponse.json({ error: "You cannot revoke verification on your active administrator account." }, { status: 409 });
   await dbConnect();
+  const existingUser = await User.findById(id).select("role").lean();
+  if (!existingUser) return NextResponse.json({ error: "User not found." }, { status: 404 });
+  if (existingUser.role === "admin" && body.role === "customer" && await User.countDocuments({ role: "admin" }) <= 1) return NextResponse.json({ error: "The last administrator cannot be demoted." }, { status: 409 });
   const update: Record<string, unknown> = {};
   if (body.role !== undefined) update.role = body.role;
   if (body.isVerified !== undefined) update.isVerified = body.isVerified;
@@ -46,6 +50,9 @@ export async function DELETE(
   if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
   if (id === session.user.id) return NextResponse.json({ error: "You cannot delete your own account." }, { status: 409 });
   await dbConnect();
+  const existingUser = await User.findById(id).select("role").lean();
+  if (!existingUser) return NextResponse.json({ error: "User not found." }, { status: 404 });
+  if (existingUser.role === "admin" && await User.countDocuments({ role: "admin" }) <= 1) return NextResponse.json({ error: "The last administrator cannot be deleted." }, { status: 409 });
   const user = await User.findByIdAndDelete(id).select("_id").lean();
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
   await AdminAuditLog.create({ actorId: session.user.id, action: "user.deleted", entityType: "user", entityId: id, summary: "User account deleted" });
