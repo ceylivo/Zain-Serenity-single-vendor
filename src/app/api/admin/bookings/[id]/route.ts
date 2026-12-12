@@ -72,11 +72,15 @@ export async function PATCH(
   };
   const beforeBooking = await Booking.findById(id).select("status").lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
-  const updatedBooking = await Booking.findOneAndUpdate(
-    { _id: id, status: { $in: allowedFrom[String(status)] } },
-    { $set: { status, ...(status === "checked_in" ? { checkedInAt: new Date() } : {}), ...(status === "checked_out" ? { checkedOutAt: new Date() } : {}), ...(status === "no_show" ? { noShowAt: new Date() } : {}) } },
-    { new: true, runValidators: true }
+  const updateFields: Record<string, unknown> = { status };
+  if (status === "checked_in") updateFields.checkedInAt = new Date();
+  if (status === "checked_out") updateFields.checkedOutAt = new Date();
+  if (status === "no_show") updateFields.noShowAt = new Date();
+  const updateResult = await Booking.collection.updateOne(
+    { _id: new mongoose.Types.ObjectId(id), status: { $in: allowedFrom[status] } } as any,
+    { $set: updateFields as any },
   );
+  const updatedBooking = updateResult.matchedCount ? await Booking.findById(id) : null;
   if (!updatedBooking) {
     const exists = await Booking.exists({ _id: id });
     return NextResponse.json(
