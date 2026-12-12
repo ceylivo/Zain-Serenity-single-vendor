@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   // ---------- REVENUE DATA (Solid) ----------
   const buildRevenueData = async (startDate: Date, endDate?: Date) => {
     const filter: any = {
-      status: { $ne: "cancelled" },
+      status: { $in: ["confirmed", "checked_in", "checked_out"] },
       createdAt: { $gte: startDate },
     };
     if (endDate) {
@@ -74,7 +74,7 @@ export async function GET(req: Request) {
   // ---------- TODAY CHECK-INS & REVENUE (FIXED) ----------
   const todayCheckinsList = await Booking.find({
     checkIn: { $gte: todayStart, $lt: todayEnd },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .sort({ checkIn: 1 })
     .lean();
@@ -166,9 +166,11 @@ export async function GET(req: Request) {
     status: { $ne: "cancelled" },
   }).distinct("roomId");
 
-  const occupiedCount = overlapping.length;
-  const availableRooms = totalRooms - occupiedCount;
-  const occupancyRate = totalRooms > 0 ? Math.round((occupiedCount / totalRooms) * 100) : 0;
+  const eligibleRoomIds = new Set(allRooms.filter((room) => room.status === "active").map((room) => room._id.toString()));
+  const occupiedActiveRooms = overlapping.filter((id) => eligibleRoomIds.has(String(id)));
+  const occupiedCount = occupiedActiveRooms.length;
+  const availableRooms = Math.max(0, activeRooms - occupiedCount);
+  const occupancyRate = activeRooms > 0 ? Math.round((occupiedCount / activeRooms) * 100) : 0;
 
   // ---------- PENDING BOOKINGS ----------
   const pendingBookingsList = await Booking.find({ status: "pending" })

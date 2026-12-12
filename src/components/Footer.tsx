@@ -41,16 +41,29 @@ function GitHubIcon({ size = 18, className = "" }: { size?: number; className?: 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [newsletterBusy, setNewsletterBusy] = useState(false);
   const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com" });
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { once: true, margin: "-50px" });
 
-  const handleNewsletter = (e: React.FormEvent) => {
+  const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubscribed(true);
-    setTimeout(() => setSubscribed(false), 3000);
-    setEmail("");
+    if (newsletterBusy) return;
+    setNewsletterBusy(true);
+    setNewsletterMessage("");
+    try {
+      const response = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to subscribe right now.");
+      setSubscribed(true);
+      setNewsletterMessage(data.message || "You are subscribed.");
+      setEmail("");
+    } catch (error) {
+      setSubscribed(false);
+      setNewsletterMessage(error instanceof Error ? error.message : "Unable to subscribe right now.");
+    } finally { setNewsletterBusy(false); }
   };
 
   // ✅ Staggered fade‑in for columns – ab type-safe hai
@@ -162,7 +175,7 @@ export default function Footer() {
               type="submit"
               className="bg-teal-600 hover:bg-teal-700 text-white p-2 rounded-xl transition shadow relative overflow-hidden"
             >
-              <Send size={16} />
+              {newsletterBusy ? <span className="text-xs">…</span> : <Send size={16} />}
               <motion.div
                 className="absolute inset-0 bg-white/20 rounded-xl"
                 initial={{ scale: 0, opacity: 0 }}
@@ -171,14 +184,16 @@ export default function Footer() {
               />
             </motion.button>
           </form>
-          {subscribed && (
+          {newsletterMessage && (
             <motion.p
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="text-xs text-teal-600 mb-2"
+              role="status"
+              aria-live="polite"
+              className={`text-xs mb-2 ${subscribed ? "text-teal-600" : "text-rose-600"}`}
             >
-              🎉 Subscribed!
+              {newsletterMessage}
             </motion.p>
           )}
 
