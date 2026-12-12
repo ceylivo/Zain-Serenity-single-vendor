@@ -111,7 +111,7 @@ DEMO_READ_ONLY=false
 
 Generate a strong secret with `openssl rand -base64 32`. Never commit real credentials.
 
-For a fresh demo database, run `npm run seed:demo`. This seeds fictional sample rooms and property settings only when the corresponding collections are empty. Create the first administrator once with `npm run create-admin`; the script refuses to run if an administrator already exists. Remove the bootstrap credentials from your environment after setup.
+For a fresh demo database, run `npm run seed:demo`. This seeds fictional sample rooms, property settings, a confirmed booking with a sample cancellation request, a housekeeping task and a contact enquiry only when the corresponding collections are empty. No reusable demo password is created. Create the first administrator once with `npm run create-admin`; the script refuses to run if an administrator already exists. Remove the bootstrap credentials from your environment after setup.
 
 Set both `DEMO_READ_ONLY=true` and `NEXT_PUBLIC_DEMO_READ_ONLY=true` in the deployment environment to block all mutating `/api/admin/*` requests and show a read-only banner while presenting the demo. This does not disable guest reservation requests.
 
@@ -135,7 +135,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm test` | Run the Node.js unit tests |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
-| `npm run seed:demo` | Insert fictional starter rooms and property settings into an empty database |
+| `npm run seed:demo` | Insert fictional starter rooms, a sample reservation, housekeeping task and enquiry into empty collections |
 | `npm run create-admin` | Create the first administrator once using bootstrap environment values |
 
 ## CI checks
