@@ -11,7 +11,7 @@ import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEm
 import AdminAuditLog from "@/models/AdminAuditLog";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import PropertySettings from "@/models/PropertySettings";
-import { getPropertyDateBounds } from "@/lib/propertyTime";
+import { getPropertyDateBounds, getPropertyLocalDateTime } from "@/lib/propertyTime";
 import { formatCurrency } from "@/lib/formatCurrency";
 
 // ---------- Refined Professional Badge System ----------
@@ -76,23 +76,37 @@ export async function PATCH(
   };
   const beforeBooking = await Booking.findById(id).select("status roomId checkIn checkOut").lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
-  if (status === "no_show") {
-    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-    const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
-    if (new Date(beforeBooking.checkIn).getTime() >= todayStart.getTime()) return NextResponse.json({ error: "A no-show can only be recorded after the scheduled arrival date." }, { status: 409 });
-  }
-  if (status === "checked_out") {
-    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-    const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
-    if (new Date(beforeBooking.checkOut).getTime() > todayStart.getTime()) return NextResponse.json({ error: "Check-out cannot be completed before the scheduled departure date." }, { status: 409 });
-  }
-  if (status === "checked_in") {
-    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-    const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
-    if (new Date(beforeBooking.checkIn).getTime() > todayStart.getTime()) return NextResponse.json({ error: "Check-in cannot be completed before the scheduled arrival date." }, { status: 409 });
-    const roomState = await Room.findById(beforeBooking.roomId).select("status").lean();
-    const openTask = await HousekeepingTask.exists({ roomId: beforeBooking.roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
-    if (!roomState || roomState.status !== "active" || openTask) return NextResponse.json({ error: "Room is not ready for check-in. Complete housekeeping and maintenance first." }, { status: 409 });
+  if (status === "no_show" || status === "checked_in" || status === "checked_out") {
+    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone checkInTime checkOutTime").lean();
+    const timezone = settings?.timezone || "Indian/Mauritius";
+    const now = new Date();
+    if (status === "no_show") {
+      const { start: todayStart } = getPropertyDateBounds(now, timezone);
+      if (new Date(beforeBooking.checkIn).getTime() >= todayStart.getTime()) {
+        return NextResponse.json({ error: "A no-show can only be recorded after the scheduled arrival date." }, { status: 409 });
+      }
+    }
+    if (status === "checked_out") {
+      const departureDate = new Date(beforeBooking.checkOut).toISOString().slice(0, 10);
+      let checkoutInstant: Date;
+      try { checkoutInstant = getPropertyLocalDateTime(departureDate, settings?.checkOutTime || "11:00", timezone); }
+      catch { return NextResponse.json({ error: "The property's configured check-out time is invalid for its time zone." }, { status: 409 }); }
+      if (now.getTime() < checkoutInstant.getTime()) {
+        return NextResponse.json({ error: "Check-out cannot be completed before the property's scheduled check-out time." }, { status: 409 });
+      }
+    }
+    if (status === "checked_in") {
+      const arrivalDate = new Date(beforeBooking.checkIn).toISOString().slice(0, 10);
+      let checkinInstant: Date;
+      try { checkinInstant = getPropertyLocalDateTime(arrivalDate, settings?.checkInTime || "15:00", timezone); }
+      catch { return NextResponse.json({ error: "The property's configured check-in time is invalid for its time zone." }, { status: 409 }); }
+      if (now.getTime() < checkinInstant.getTime()) {
+        return NextResponse.json({ error: "Check-in cannot be completed before the property's scheduled check-in time." }, { status: 409 });
+      }
+      const roomState = await Room.findById(beforeBooking.roomId).select("status").lean();
+      const openTask = await HousekeepingTask.exists({ roomId: beforeBooking.roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+      if (!roomState || roomState.status !== "active" || openTask) return NextResponse.json({ error: "Room is not ready for check-in. Complete housekeeping and maintenance first." }, { status: 409 });
+    }
   }
   const updateFields: Record<string, unknown> = { status };
   if (status === "checked_in") updateFields.checkedInAt = new Date();
