@@ -18,6 +18,18 @@ export async function GET(req: Request) {
   const range = searchParams.get("range") || "7d";
   const customStart = searchParams.get("start");
   const customEnd = searchParams.get("end");
+  if (range === "custom") {
+    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+    if (!customStart || !customEnd || !datePattern.test(customStart) || !datePattern.test(customEnd)) {
+      return NextResponse.json({ error: "Custom reports require valid start and end dates." }, { status: 400 });
+    }
+    const startCheck = new Date(customStart + "T00:00:00.000Z");
+    const endCheck = new Date(customEnd + "T00:00:00.000Z");
+    if (!Number.isFinite(startCheck.getTime()) || !Number.isFinite(endCheck.getTime()) || startCheck > endCheck ||
+        startCheck.toISOString().slice(0, 10) !== customStart || endCheck.toISOString().slice(0, 10) !== customEnd) {
+      return NextResponse.json({ error: "Custom report start date must be on or before its valid end date." }, { status: 400 });
+    }
+  }
 
   await dbConnect();
   await expireStalePendingBookings();

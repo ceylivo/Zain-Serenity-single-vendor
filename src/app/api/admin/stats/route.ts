@@ -57,12 +57,14 @@ export async function GET() {
   });
 
   const totalRooms = await Room.countDocuments({ status: "active" });
+  const activeRoomIds = await Room.distinct("_id", { status: "active" });
+  const activeRoomIdSet = new Set(activeRoomIds.map((id) => String(id)));
   const bookedRoomIds = await Booking.distinct("roomId", {
     checkIn: { $lt: new Date(todayStart.getTime() + 86400000) },
     checkOut: { $gt: todayStart },
     status: { $in: ["confirmed", "checked_in"] },
   });
-  const occupiedRooms = bookedRoomIds.length;
+  const occupiedRooms = bookedRoomIds.filter((id) => activeRoomIdSet.has(String(id))).length;
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
 
   // Room‑wise revenue (last 30 days)

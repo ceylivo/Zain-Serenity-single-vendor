@@ -80,7 +80,11 @@ export default function AdminUsers() {
   const fetchUsers = async () => {
     setRefreshing(true);
     try {
-      const res = await fetch(`/api/admin/users?page=${usersPage}&limit=50`, { cache: "no-store" });
+      const params = new URLSearchParams({ page: String(usersPage), limit: "50" });
+      if (search.trim()) params.set("q", search.trim());
+      if (roleFilter !== "all") params.set("role", roleFilter);
+      if (verifiedFilter !== "all") params.set("verified", String(verifiedFilter === "verified"));
+      const res = await fetch(`/api/admin/users?${params.toString()}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Unable to load users.");
       setUsers(Array.isArray(data) ? data : Array.isArray(data.users) ? data.users : []);
@@ -97,7 +101,7 @@ export default function AdminUsers() {
 
   useEffect(() => {
     fetchUsers();
-  }, [usersPage]);
+  }, [usersPage, search, roleFilter, verifiedFilter]);
 
   useEffect(() => { setUsersPage(1); }, [search, roleFilter, verifiedFilter]);
 
