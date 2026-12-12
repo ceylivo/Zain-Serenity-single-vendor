@@ -135,7 +135,7 @@ export async function GET() {
       ...booking,
       roomName: roomMap.get(booking.roomId) || "Deleted Room",
       userEmail: userMap.get(booking.userId) || "Unknown User",
-    })));
+    })), { headers: { "Cache-Control": "private, no-store" } });
   }
 
   const userBookings = await Booking.find({ userId: session.user.id }).sort({ createdAt: -1 }).limit(100).lean();
@@ -144,5 +144,5 @@ export async function GET() {
   const roomMap = new Map(rooms.map((room) => [room._id.toString(), room.name]));
   return NextResponse.json(userBookings.map((booking) => ({
     ...booking, roomName: roomMap.get(booking.roomId) || "Deleted Room",
-  })));
+  })), { headers: { "Cache-Control": "private, no-store" } });
 }

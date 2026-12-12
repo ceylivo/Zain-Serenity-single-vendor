@@ -373,5 +373,5 @@ export async function GET(req: Request) {
     totalRevenueBreakdownAll, // ⬅️ Added for Total Revenue modal
     totalReviewsCount: totalReviews,
     allReviewsList: allReviewsPopulated,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

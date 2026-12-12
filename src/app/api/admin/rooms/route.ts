@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     .limit(limit)
     .lean();
 
-  return NextResponse.json(rooms);
+  return NextResponse.json(rooms, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(req: Request) {

@@ -117,5 +117,5 @@ export async function GET() {
     occupancyRate,
     roomRevenue,
     roomRating,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -24,7 +24,7 @@ export async function GET() {
   ]);
   const roomMap = new Map(rooms.map((item) => [item._id.toString(), item.name]));
   const userMap = new Map(users.map((item) => [item._id.toString(), { name: item.name, email: item.email }]));
-  return NextResponse.json(bookings.map((item) => ({ ...item, roomName: roomMap.get(item.roomId) || "Deleted room", guest: userMap.get(item.userId) || null })));
+  return NextResponse.json(bookings.map((item) => ({ ...item, roomName: roomMap.get(item.roomId) || "Deleted room", guest: userMap.get(item.userId) || null })), { headers: { "Cache-Control": "private, no-store" } });
 }
 export async function PATCH(request: Request) {
   const session = await requireAdmin();

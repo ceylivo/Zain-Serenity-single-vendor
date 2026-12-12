@@ -25,7 +25,7 @@ export async function GET() {
   return NextResponse.json(tasks.map((task) => ({
     ...task,
     roomName: roomNames.get(task.roomId) || "Deleted room",
-  })));
+  })), { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
