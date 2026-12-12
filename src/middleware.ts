@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // Keep middleware Edge-compatible. MongoDB-backed rate limiting runs in Node.js route handlers.
-export function middleware(_request: NextRequest) {
+export function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/api/admin/") && ["POST", "PUT", "PATCH", "DELETE"].includes(request.method) && process.env.DEMO_READ_ONLY === "true") {
     return NextResponse.json({ error: "This demonstration workspace is read-only. Disable DEMO_READ_ONLY to allow administrative changes." }, { status: 403 });
   }

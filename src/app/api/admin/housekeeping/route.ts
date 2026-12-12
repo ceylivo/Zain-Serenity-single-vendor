@@ -6,6 +6,7 @@ import dbConnect from "@/lib/dbConnect";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import Room from "@/models/Room";
 import nodemailer from "nodemailer";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
   if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
 
   const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning" });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.task_created", entityType: "housekeeping_task", entityId: task._id.toString(), summary: "Housekeeping task created", metadata: { roomId, assignedToName, dueAt } });
   const roomName = (await Room.findById(roomId).select("name").lean())?.name || "Room";
   let notificationSent = false;
   if (assignedToEmail && process.env.EMAIL_USER && process.env.EMAIL_PASS) {

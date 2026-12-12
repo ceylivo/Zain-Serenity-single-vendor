@@ -23,7 +23,7 @@ export async function GET() {
   ]);
   const roomMap = new Map(rooms.map((room) => [room._id.toString(), room.name]));
   const userMap = new Map(users.map((user) => [user._id.toString(), user]));
-  const rows = [["Booking ID","Guest","Email","Room","Check-in","Check-out","Guests","Children","Status","Total","Currency","Created at"]];
+  const rows: unknown[][] = [["Booking ID","Guest","Email","Room","Check-in","Check-out","Guests","Children","Status","Total","Currency","Created at"]];
   for (const booking of bookings) {
     const guest = userMap.get(booking.userId);
     rows.push([booking._id.toString(), guest?.name || "", guest?.email || "", roomMap.get(booking.roomId) || "Deleted room", booking.checkIn, booking.checkOut, booking.guests, booking.children || 0, booking.status, booking.totalPrice, booking.currency || "USD", booking.createdAt]);

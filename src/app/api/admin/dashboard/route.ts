@@ -6,6 +6,7 @@ import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import Review from "@/models/Review";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -19,6 +20,7 @@ export async function GET(req: Request) {
   const customEnd = searchParams.get("end");
 
   await dbConnect();
+  await expireStalePendingBookings();
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());

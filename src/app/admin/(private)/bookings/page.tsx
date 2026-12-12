@@ -721,9 +721,9 @@ export default function AdminBookings() {
                         </h3>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold capitalize ${
-                            b.status === "confirmed"
+                            ["confirmed", "checked_in", "checked_out"].includes(b.status)
                               ? "bg-emerald-100 text-emerald-700"
-                              : b.status === "cancelled"
+                              : ["cancelled", "no_show", "expired"].includes(b.status)
                               ? "bg-rose-100 text-rose-700"
                               : "bg-amber-100 text-amber-700"
                           }`}

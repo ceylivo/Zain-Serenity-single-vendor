@@ -13,6 +13,7 @@ import { isRoomAvailable } from "@/lib/checkAvailability";
 import { parseBookingDate, validateBookingInput } from "@/lib/bookingValidation";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -118,6 +119,7 @@ export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   await dbConnect();
+  await expireStalePendingBookings();
 
   if (session.user.role === "admin") {
     const allBookings = await Booking.find({}).sort({ createdAt: -1 }).limit(500).lean();

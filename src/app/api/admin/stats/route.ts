@@ -5,6 +5,7 @@ import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import Review from "@/models/Review";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -13,6 +14,7 @@ export async function GET() {
   }
 
   await dbConnect();
+  await expireStalePendingBookings();
 
   // Base stats
   const allBookings = await Booking.find({}).lean();

@@ -7,6 +7,7 @@ import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import nodemailer from "nodemailer";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -46,6 +47,7 @@ export async function PATCH(request: Request) {
     { $set: set }, { new: true, runValidators: true },
   );
   if (!booking) return NextResponse.json({ error: "Request was already reviewed or booking no longer eligible." }, { status: 409 });
+  await AdminAuditLog.create({ actorId: session.user.id, action: approved ? "booking.cancellation_approved" : "booking.cancellation_rejected", entityType: "booking", entityId: body.id, summary: approved ? "Guest cancellation request approved" : "Guest cancellation request rejected" });
   if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
     try {
       const user = await User.findById(booking.userId).select("name email").lean();
