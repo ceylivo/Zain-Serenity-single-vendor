@@ -8,6 +8,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import nodemailer from "nodemailer";
 import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEmailAttribute } from "@/lib/emailTemplates";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -58,15 +59,19 @@ export async function PATCH(
   try { payload = await req.json(); }
   catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
   const status = payload.status;
-  if (!mongoose.isValidObjectId(id) || (status !== "confirmed" && status !== "cancelled")) {
+  if (!mongoose.isValidObjectId(id) || !["confirmed", "cancelled", "checked_in", "checked_out", "no_show"].includes(String(status))) {
     return NextResponse.json({ error: "Invalid booking ID or status." }, { status: 400 });
   }
 
   await dbConnect();
   // Atomic compare-and-set prevents two admins finalizing the same pending booking.
+  const allowedFrom: Record<string, string[]> = {
+    confirmed: ["pending"], cancelled: ["pending", "confirmed"],
+    checked_in: ["confirmed"], checked_out: ["checked_in"], no_show: ["confirmed"],
+  };
   const updatedBooking = await Booking.findOneAndUpdate(
-    { _id: id, status: "pending" },
-    { $set: { status } },
+    { _id: id, status: { $in: allowedFrom[String(status)] } },
+    { $set: { status, ...(status === "checked_in" ? { checkedInAt: new Date() } : {}), ...(status === "checked_out" ? { checkedOutAt: new Date() } : {}), ...(status === "no_show" ? { noShowAt: new Date() } : {}) }, $unset: status === "confirmed" ? { expiresAt: 1 } : {} },
     { new: true, runValidators: true }
   );
   if (!updatedBooking) {
@@ -76,6 +81,8 @@ export async function PATCH(
       { status: exists ? 409 : 404 }
     );
   }
+
+  await AdminAuditLog.create({ actorId: session.user.id, action: "booking.status_changed", entityType: "booking", entityId: id, summary: `Booking status changed to ${status}`, metadata: { previousStatus: "pending", status } });
 
   // Send email notification
   try {

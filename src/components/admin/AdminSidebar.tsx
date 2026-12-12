@@ -19,6 +19,7 @@ import {
   ClipboardCheck,
   Settings,
   CalendarX,
+  Inbox,
 } from "lucide-react";
 
 const navItems = [
@@ -28,6 +29,7 @@ const navItems = [
   { href: "/admin/housekeeping", label: "Housekeeping", icon: ClipboardCheck },
   { href: "/admin/settings", label: "Property Settings", icon: Settings },
   { href: "/admin/cancellations", label: "Cancellation Requests", icon: CalendarX },
+  { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/rooms/new", label: "Add Room", icon: PlusCircle },

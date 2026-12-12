@@ -4,6 +4,7 @@ import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import Booking from "@/models/Booking";
 import { parseBookingDate } from "@/lib/bookingValidation";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -26,6 +27,7 @@ export async function GET(req: Request) {
   }
 
   await dbConnect();
+  await expireStalePendingBookings();
   const filter: Record<string, any> = { status: "active" };
   if (featured === "true") filter.isFeatured = true;
   if (checkIn && checkOut) {

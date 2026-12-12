@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import PropertySettings from "@/models/PropertySettings";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -60,5 +61,6 @@ export async function PATCH(request: Request) {
     {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, arrivalInstructions, cancellationPolicy, addOns: normalizedAddOns } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).select("-_id -key -__v").lean();
+  await AdminAuditLog.create({ actorId: session.user.id, action: "property.settings_updated", entityType: "property_settings", entityId: "default", summary: "Property settings updated", metadata: { currency, taxRate } });
   return NextResponse.json(settings);
 }

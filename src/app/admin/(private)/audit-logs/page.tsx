@@ -1,0 +1,10 @@
+"use client";
+import { useEffect, useState } from "react";
+type Log = { _id: string; action: string; entityType: string; entityId: string; summary: string; createdAt: string; actor?: { name?: string; email?: string } | null };
+export default function AuditPage() {
+  const [logs, setLogs] = useState<Log[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => { fetch("/api/admin/audit-logs?limit=50", { cache: "no-store" }).then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.error || "Unable to load audit history."); setLogs(data.logs || []); }).catch(e => setError(e instanceof Error ? e.message : "Unable to load audit history.")).finally(() => setLoading(false)); }, []);
+  return <div className="mx-auto max-w-6xl space-y-6"><header><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700">Security & accountability</p><h1 className="mt-2 text-3xl font-semibold text-slate-900">Activity history</h1><p className="mt-2 text-sm text-slate-500">A chronological record of sensitive administrative changes.</p></header>{error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}<section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">{loading ? <p className="p-8 text-center text-sm text-slate-500">Loading activity…</p> : logs.length ? <div className="divide-y divide-slate-100">{logs.map(log => <article key={log._id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-medium text-slate-900">{log.summary}</p><p className="mt-1 text-xs text-slate-500">{log.actor?.name || log.actor?.email || "Administrator"} · {log.action} · {log.entityType} #{log.entityId}</p></div><time className="shrink-0 text-xs text-slate-500">{new Date(log.createdAt).toLocaleString()}</time></article>)}</div> : <p className="p-8 text-center text-sm text-slate-500">No recorded admin activity yet. New supported changes will appear here.</p>}</section></div>;
+}

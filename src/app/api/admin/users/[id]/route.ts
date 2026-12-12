@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 export async function PATCH(
   req: Request,
@@ -29,6 +30,7 @@ export async function PATCH(
     .select("_id name email role isVerified lastLogin createdAt updatedAt")
     .lean();
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "user.updated", entityType: "user", entityId: id, summary: "User account updated", metadata: update });
   return NextResponse.json(user, { headers: { "Cache-Control": "private, no-store" } });
 }
 
@@ -46,5 +48,6 @@ export async function DELETE(
   await dbConnect();
   const user = await User.findByIdAndDelete(id).select("_id").lean();
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "user.deleted", entityType: "user", entityId: id, summary: "User account deleted" });
   return NextResponse.json({ success: true });
 }
