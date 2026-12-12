@@ -48,6 +48,10 @@ const itemVariants: Variants = {
 };
 
 // ---------- Main Dashboard Component ----------
+function formatStayDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
+}
+
 function formatCurrency(value: number, currency = "USD") {
   try { return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
   catch { return `${currency} ${value.toFixed(2)}`; }
@@ -217,7 +221,7 @@ export default function AdminDashboard() {
                   data.todayCheckinsList.map((b) => ({
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
-                    checkIn: new Date(b.checkIn).toLocaleString(),
+                    checkIn: formatStayDate(b.checkIn),
                     status: <StatusBadge status={b.status} />,
                   }))
                 )
@@ -241,7 +245,7 @@ export default function AdminDashboard() {
                   data.todayCheckoutsList.map((b) => ({
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
-                    checkOut: new Date(b.checkOut).toLocaleString(),
+                    checkOut: formatStayDate(b.checkOut),
                     status: <StatusBadge status={b.status} />,
                   }))
                 )
@@ -312,7 +316,7 @@ export default function AdminDashboard() {
                   data.pendingBookingsList.map((b) => ({
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
-                    dates: `${new Date(b.checkIn).toLocaleDateString()} - ${new Date(b.checkOut).toLocaleDateString()}`,
+                    dates: `${formatStayDate(b.checkIn)} - ${formatStayDate(b.checkOut)}`,
                     price: formatCurrency(b.totalPrice, b.currency || data.currency || "USD"),
                     status: <StatusBadge status={b.status} />,
                   }))
