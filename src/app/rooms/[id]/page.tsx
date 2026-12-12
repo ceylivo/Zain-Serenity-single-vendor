@@ -4,6 +4,7 @@ import Review from "@/models/Review";
 import User from "@/models/User";
 import Booking from "@/models/Booking";
 import mongoose from "mongoose";
+import type { Metadata } from "next";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
@@ -63,6 +64,20 @@ async function getUpcomingBookings(roomId: string, timezone: string) {
     checkOut: booking.checkOut.toISOString(),
     status: booking.status,
   }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const room = await getRoom(id);
+  if (!room) return { title: "Room unavailable" };
+  const settings = await PropertySettings.findOne({ key: "default" }).select("propertyName").lean();
+  const propertyName = settings?.propertyName || "Zain’s Serenity";
+  const image = room.images?.[0] || room.image;
+  return {
+    title: `${room.name} | ${propertyName}`,
+    description: String(room.description || "Explore this room and check availability.").slice(0, 160),
+    openGraph: { title: `${room.name} | ${propertyName}`, description: String(room.description || "").slice(0, 160), ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function RoomDetailPage({
