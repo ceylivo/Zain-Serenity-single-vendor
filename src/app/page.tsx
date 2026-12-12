@@ -1,6 +1,7 @@
 import ScrollReveal from "@/components/ScrollReveal";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
+import HousekeepingTask from "@/models/HousekeepingTask";
 import Link from "next/link";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import RoomCard from "@/components/RoomCard";
@@ -21,6 +22,7 @@ interface RoomData {
   _id: string;
   name: string;
   price: number;
+  discount?: number;
   image: string;
   isNew?: boolean;
   isFeatured?: boolean;
@@ -31,9 +33,11 @@ export default async function HomePage() {
   let rooms: RoomData[] = [];
   try {
     await dbConnect();
+    const blockedRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
     const rawRooms = await Room.find({
       status: "active",
       isFeatured: true,
+      _id: { $nin: blockedRoomIds },
     })
       .sort({ createdAt: -1 }) // optional, latest first
       .lean();
@@ -42,6 +46,7 @@ export default async function HomePage() {
       _id: room._id.toString(),
       name: room.name,
       price: room.price,
+      discount: room.discount || 0,
       image: room.image,
       isNew: room.isNewRoom,
       isFeatured: room.isFeatured,
