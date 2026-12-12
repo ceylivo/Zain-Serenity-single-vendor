@@ -295,9 +295,9 @@ export default function ReviewCarousel() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className={`${playfair.className} text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-800 mb-4 leading-tight`}
           >
-            What Our{" "}
+            What{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-600">
-              Sample Guest Feedback
+              Guests Say
             </span>
           </motion.h2>
           <motion.div
