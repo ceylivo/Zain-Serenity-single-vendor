@@ -143,8 +143,9 @@ export default function AdminDashboard() {
     { name: "Active", value: data.activeRooms },
     { name: "Inactive", value: data.inactiveRooms },
     { name: "Maintenance", value: data.maintenanceRooms },
+    { name: "Housekeeping", value: data.housekeepingRooms || 0 },
   ];
-  const ROOM_STATUS_COLORS = ["#0EA5E9", "#94A3B8", "#F97316"];
+  const ROOM_STATUS_COLORS = ["#0EA5E9", "#94A3B8", "#F97316", "#A78BFA"];
 
   return (
     <DashboardEntryAnimation>

@@ -37,6 +37,7 @@ export interface DashboardData {
   activeRooms: number;
   inactiveRooms: number;
   maintenanceRooms: number;
+  housekeepingRooms: number;
   occupiedCount: number;
   availableRooms: number;
   occupancyRate: number;

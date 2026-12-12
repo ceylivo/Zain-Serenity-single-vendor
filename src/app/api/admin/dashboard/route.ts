@@ -181,7 +181,8 @@ export async function GET(req: Request) {
   const readyRoomIds = new Set(allRooms.filter((r) => r.status === "active" && !openHousekeepingSet.has(r._id.toString())).map((r) => r._id.toString()));
   const activeRooms = readyRoomIds.size;
   const inactiveRooms = allRooms.filter((r) => r.status === "inactive").length;
-  const maintenanceRooms = allRooms.filter((r) => r.status === "maintenance").length + allRooms.filter((r) => r.status === "active" && openHousekeepingSet.has(r._id.toString())).length;
+  const maintenanceRooms = allRooms.filter((r) => r.status === "maintenance").length;
+  const housekeepingRooms = allRooms.filter((r) => r.status === "active" && openHousekeepingSet.has(r._id.toString())).length;
 
   const overlapping = await Booking.find({
     checkIn: { $lt: todayEnd },
@@ -353,6 +354,7 @@ export async function GET(req: Request) {
     activeRooms,
     inactiveRooms,
     maintenanceRooms,
+    housekeepingRooms,
     occupiedCount,
     availableRooms,
     occupancyRate,
