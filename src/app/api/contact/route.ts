@@ -30,15 +30,14 @@ export async function POST(request: Request) {
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Please provide valid contact details and a message under 5,000 characters." }, { status: 400 });
   }
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    return NextResponse.json({ error: "Contact email is not configured." }, { status: 503 });
-  }
-
   await dbConnect();
   const enquiry = await Enquiry.create({ name, email, message, subject: typeof body.subject === "string" ? body.subject.trim().slice(0, 160) : "", source: "contact-form" });
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    return NextResponse.json({ success: "Your enquiry was saved. The property team will follow up shortly.", enquiryId: enquiry._id.toString(), notificationSent: false }, { status: 202 });
+  }
   try {
     const transporter = nodemailer.createTransport({
       service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },

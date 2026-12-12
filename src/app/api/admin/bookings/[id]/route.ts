@@ -69,6 +69,8 @@ export async function PATCH(
     confirmed: ["pending"], cancelled: ["pending", "confirmed"],
     checked_in: ["confirmed"], checked_out: ["checked_in"], no_show: ["confirmed"],
   };
+  const beforeBooking = await Booking.findById(id).select("status").lean();
+  if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
   const updatedBooking = await Booking.findOneAndUpdate(
     { _id: id, status: { $in: allowedFrom[String(status)] } },
     { $set: { status, ...(status === "checked_in" ? { checkedInAt: new Date() } : {}), ...(status === "checked_out" ? { checkedOutAt: new Date() } : {}), ...(status === "no_show" ? { noShowAt: new Date() } : {}) }, $unset: status === "confirmed" ? { expiresAt: 1 } : {} },
@@ -82,7 +84,7 @@ export async function PATCH(
     );
   }
 
-  await AdminAuditLog.create({ actorId: session.user.id, action: "booking.status_changed", entityType: "booking", entityId: id, summary: `Booking status changed to ${status}`, metadata: { previousStatus: "pending", status } });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "booking.status_changed", entityType: "booking", entityId: id, summary: `Booking status changed to ${status}`, metadata: { previousStatus: beforeBooking.status, status } });
 
   // Send email notification
   try {
@@ -93,7 +95,7 @@ export async function PATCH(
       User.findById(updatedBooking.userId).select("email name").lean(),
     ]);
 
-    if (user?.email) {
+    if (user?.email && (status === "confirmed" || status === "cancelled")) {
       const roomName = room?.name || "Your Room";
       const checkIn = new Date(updatedBooking.checkIn).toLocaleDateString("en-US", {
         weekday: "long", year: "numeric", month: "long", day: "numeric",

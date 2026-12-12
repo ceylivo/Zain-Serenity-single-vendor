@@ -83,7 +83,7 @@ export async function GET(req: Request) {
 
   const todayCheckoutsList = await Booking.find({
     checkOut: { $gte: todayStart, $lt: todayEnd },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .sort({ checkOut: 1 })
     .lean();
@@ -135,7 +135,7 @@ export async function GET(req: Request) {
   const totalBookings = await Booking.countDocuments();
 
   const allTimeRevenueRows = await Booking.aggregate([
-    { $match: { status: { $ne: "cancelled" } } },
+    { $match: { status: { $in: ["confirmed", "checked_in", "checked_out"] } } },
     { $group: { _id: "$roomId", total: { $sum: "$totalPrice" } } },
   ]);
   const totalRevenue = allTimeRevenueRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
@@ -163,7 +163,7 @@ export async function GET(req: Request) {
   const overlapping = await Booking.find({
     checkIn: { $lt: todayEnd },
     checkOut: { $gt: todayStart },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in"] },
   }).distinct("roomId");
 
   const eligibleRoomIds = new Set(allRooms.filter((room) => room.status === "active").map((room) => room._id.toString()));

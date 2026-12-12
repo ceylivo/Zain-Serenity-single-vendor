@@ -79,7 +79,7 @@ export default function AdminUsers() {
     try {
       const res = await fetch("/api/admin/users");
       const data = await res.json();
-      setUsers(data);
+      setUsers(Array.isArray(data) ? data : Array.isArray(data.users) ? data.users : []);
       setLoading(false);
     } catch (err) {
       console.error(err);

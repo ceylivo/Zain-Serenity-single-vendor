@@ -72,7 +72,7 @@ function BookedCalendar({ bookings }: { bookings: BookingData[] }) {
       const end = new Date(b.checkOut);
       const current = new Date(start.getFullYear(), start.getMonth(), start.getDate());
       const endDate = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-      while (current <= endDate) {
+      while (current < endDate) {
         const localStr = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}-${String(current.getDate()).padStart(2, "0")}`;
         set.add(localStr);
         current.setDate(current.getDate() + 1);

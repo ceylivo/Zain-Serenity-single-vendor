@@ -68,7 +68,7 @@ export async function GET() {
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
   const recentBookings = await Booking.find({
     createdAt: { $gte: thirtyDaysAgo },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   }).lean();
 
   const roomRevenueMap: Record<string, number> = {};
