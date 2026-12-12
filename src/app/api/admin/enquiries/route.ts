@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import Enquiry from "@/models/Enquiry";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function admin() { const session = await getServerSession(authOptions); return session?.user?.role === "admin" ? session : null; }
 export async function GET(request: Request) {
@@ -37,5 +38,6 @@ export async function PATCH(request: Request) {
   await dbConnect();
   const item = await Enquiry.findByIdAndUpdate(body.id, { $set: update }, { new: true, runValidators: true }).lean();
   if (!item) return NextResponse.json({ error: "Enquiry not found." }, { status: 404 });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "enquiry.updated", entityType: "enquiry", entityId: body.id, summary: "Enquiry follow-up updated", metadata: { status: update.status } });
   return NextResponse.json(item, { headers: { "Cache-Control": "private, no-store" } });
 }

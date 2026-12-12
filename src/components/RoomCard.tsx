@@ -5,6 +5,17 @@ import { motion } from "framer-motion";
 import { trackSelectItem } from "@/lib/ga4";
 import { useEffect, useState } from "react";
 
+let propertyCurrencyPromise: Promise<string> | null = null;
+function loadPropertyCurrency() {
+  if (!propertyCurrencyPromise) {
+    propertyCurrencyPromise = fetch("/api/property-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => settings?.currency && /^[A-Z]{3}$/i.test(settings.currency) ? settings.currency.toUpperCase() : "USD")
+      .catch(() => "USD");
+  }
+  return propertyCurrencyPromise;
+}
+
 interface RoomProps {
   _id: string;
   name: string;
@@ -22,12 +33,9 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
   const isMaintenance = room.status === "maintenance";
   const [currency, setCurrency] = useState("USD");
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.ok ? response.json() : null)
-      .then((settings) => { if (settings?.currency && /^[A-Z]{3}$/i.test(settings.currency)) setCurrency(settings.currency.toUpperCase()); })
-      .catch(() => undefined);
-    return () => controller.abort();
+    let active = true;
+    loadPropertyCurrency().then((value) => { if (active) setCurrency(value); });
+    return () => { active = false; };
   }, []);
   const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const displayPrice = room.price * (1 - discount / 100);

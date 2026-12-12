@@ -113,7 +113,9 @@ Generate a strong secret with `openssl rand -base64 32`. Never commit real crede
 
 For a fresh demo database, run `npm run seed:demo`. This seeds fictional sample rooms and property settings only when the corresponding collections are empty. Create the first administrator once with `npm run create-admin`; the script refuses to run if an administrator already exists. Remove the bootstrap credentials from your environment after setup.
 
-Set `DEMO_READ_ONLY=true` in the deployment environment to block all mutating `/api/admin/*` requests while presenting the demo. This does not disable guest reservation requests.
+Set both `DEMO_READ_ONLY=true` and `NEXT_PUBLIC_DEMO_READ_ONLY=true` in the deployment environment to block all mutating `/api/admin/*` requests and show a read-only banner while presenting the demo. This does not disable guest reservation requests.
+
+**Payment limitation:** This template does not include a payment gateway, automatic refunds or payment reconciliation. Do not represent a reservation as paid or accept real payments until a property-specific payment workflow is implemented and verified.
 
 Start the development server:
 
