@@ -260,7 +260,7 @@ export async function GET(req: Request) {
 
   const lastMonthBookings = await Booking.find({
     createdAt: { $gte: firstDayLastMonth, $lte: lastDayLastMonth },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .select("roomId totalPrice")
     .lean();
