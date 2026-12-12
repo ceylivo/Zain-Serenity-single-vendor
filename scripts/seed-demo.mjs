@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import crypto from "node:crypto";
+import { randomBytes } from "node:crypto";
 if (!process.env.MONGODB_URI) throw new Error("Set MONGODB_URI before seeding demo content.");
 await mongoose.connect(process.env.MONGODB_URI);
 try {
@@ -28,7 +28,7 @@ try {
       const demoEmail = "demo.guest@example.test";
       let guest = await users.findOne({ email: demoEmail });
       if (!guest) {
-        const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
+        const passwordHash = await bcrypt.hash(randomBytes(32).toString("hex"), 12);
         const result = await users.insertOne({ name: "Sample Guest", email: demoEmail, passwordHash, role: "customer", isVerified: true, sessionVersion: 0, createdAt: now, updatedAt: now });
         guest = { _id: result.insertedId, email: demoEmail };
       }
