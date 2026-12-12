@@ -7,7 +7,7 @@ import Room from "@/models/Room";
 import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import PropertySettings from "@/models/PropertySettings";
-import { getPropertyDateBounds } from "@/lib/propertyTime";
+import { getPropertyDateBounds, getPropertyInstantBounds } from "@/lib/propertyTime";
 import HousekeepingTask from "@/models/HousekeepingTask";
 
 const REVENUE_STATUSES = ["confirmed", "checked_in", "checked_out"];
@@ -23,8 +23,11 @@ export async function GET() {
   const timezone = settings?.timezone || "Indian/Mauritius";
   const now = new Date();
   const { start: todayStart, end: todayEnd, dateKey } = getPropertyDateBounds(now, timezone);
-  const sevenDaysAgo = new Date(todayStart.getTime() - 6 * 86_400_000);
-  const thirtyDaysAgo = new Date(todayStart.getTime() - 29 * 86_400_000);
+  const sevenDaysAgoKey = new Date(todayStart.getTime() - 6 * 86_400_000).toISOString().slice(0, 10);
+  const thirtyDaysAgoKey = new Date(todayStart.getTime() - 29 * 86_400_000).toISOString().slice(0, 10);
+  const sevenDaysAgo = getPropertyInstantBounds(sevenDaysAgoKey, timezone).start;
+  const thirtyDaysAgo = getPropertyInstantBounds(thirtyDaysAgoKey, timezone).start;
+  const todayInstantEnd = getPropertyInstantBounds(dateKey, timezone).end;
 
   // Aggregate at the database: avoid loading the entire booking/review history into Node memory.
   const [totalBookings, revenueRows, statusRows, dailyRows, upcomingCheckins, activeRoomIds, openHousekeepingRoomIds, bookedRoomIds, roomRevenueRows, ratingRows] = await Promise.all([

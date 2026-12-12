@@ -8,7 +8,7 @@ import User from "@/models/User";
 import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import PropertySettings from "@/models/PropertySettings";
-import { getPropertyDateBounds, getPropertyDateKey } from "@/lib/propertyTime";
+import { getPropertyDateBounds, getPropertyDateKey, getPropertyInstantBounds } from "@/lib/propertyTime";
 import HousekeepingTask from "@/models/HousekeepingTask";
 
 export async function GET(req: Request) {
@@ -56,7 +56,7 @@ export async function GET(req: Request) {
       createdAt: { $gte: startDate },
     };
     if (endDate) {
-      filter.createdAt.$lte = endDate;
+      filter.createdAt.$lt = endDate;
     }
 
     const dailyTotals = await Booking.aggregate([
@@ -72,22 +72,26 @@ export async function GET(req: Request) {
   if (range === "all") {
     revenueData = await buildRevenueData(new Date(0));
   } else if (range === "thisYear") {
-    revenueData = await buildRevenueData(new Date(propertyYear + "-01-01T00:00:00.000Z"));
+    const start = getPropertyInstantBounds(propertyYear + "-01-01", timezone).start;
+    revenueData = await buildRevenueData(start);
   } else if (range === "lastYear") {
     const lastYear = propertyYear - 1;
-    const start = new Date(lastYear + "-01-01T00:00:00.000Z");
-    const end = new Date(lastYear + "-12-31T23:59:59.999Z");
+    const start = getPropertyInstantBounds(lastYear + "-01-01", timezone).start;
+    const end = getPropertyInstantBounds(propertyYear + "-01-01", timezone).start;
     revenueData = await buildRevenueData(start, end);
   } else if (range === "thisMonth") {
-    revenueData = await buildRevenueData(new Date(propertyMonth + "-01T00:00:00.000Z"));
+    const start = getPropertyInstantBounds(propertyMonth + "-01", timezone).start;
+    revenueData = await buildRevenueData(start);
   } else if (range === "custom") {
-    const start = customStart ? new Date(customStart) : new Date(0);
-    const end = customEnd ? new Date(customEnd) : now;
-    end.setUTCHours(23, 59, 59, 999);
+    const start = customStart ? getPropertyInstantBounds(customStart, timezone).start : new Date(0);
+    const endDate = customEnd ? new Date(customEnd + "T00:00:00.000Z") : null;
+    if (endDate) endDate.setUTCDate(endDate.getUTCDate() + 1);
+    const end = endDate ? getPropertyInstantBounds(endDate.toISOString().slice(0, 10), timezone).start : undefined;
     revenueData = await buildRevenueData(start, end);
   } else {
-    // default 7 days
-    const start = new Date(todayStart.getTime() - 6 * 86_400_000);
+    // default 7 days, using the property's real local midnight rather than UTC midnight
+    const startKey = new Date(todayStart.getTime() - 6 * 86_400_000).toISOString().slice(0, 10);
+    const start = getPropertyInstantBounds(startKey, timezone).start;
     revenueData = await buildRevenueData(start);
   }
 
