@@ -129,8 +129,8 @@ export const authOptions: AuthOptions = {
       } else if (typeof token.id === "string") {
         try {
           await dbConnect();
-          const currentUser = await User.findById(token.id).select("role sessionVersion").lean();
-          if (!currentUser || Number(currentUser.sessionVersion || 0) !== Number(token.sessionVersion || 0)) {
+          const currentUser = await User.findById(token.id).select("role sessionVersion isVerified").lean();
+          if (!currentUser || !currentUser.isVerified || Number(currentUser.sessionVersion || 0) !== Number(token.sessionVersion || 0)) {
             token.id = "";
             token.role = "guest";
           } else {
