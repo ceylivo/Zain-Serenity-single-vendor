@@ -83,10 +83,7 @@ export default function AdminBookings() {
   // Update booking status
   const updateStatus = async (id: string, newStatus: string) => {
     const booking = bookings.find((b) => b._id === id);
-    if (!booking || booking.status !== "pending") {
-      alert("Booking is already finalized.");
-      return;
-    }
+    if (!booking) return;
     try {
       const res = await fetch(`/api/admin/bookings/${id}`, {
         method: "PATCH",
@@ -793,7 +790,7 @@ export default function AdminBookings() {
 
                         {(b.status === "pending" || b.status === "confirmed" || b.status === "checked_in") && (
                           <div className="flex gap-2 pt-2">
-                            <motion.button
+                            {b.status === "pending" && <motion.button
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.98 }}
                               onClick={(e) => {
@@ -803,7 +800,7 @@ export default function AdminBookings() {
                               className="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-md active:bg-emerald-700"
                             >
                               Confirm
-                            </motion.button>
+                            </motion.button>}
                             {b.status === "pending" && <motion.button
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.98 }}

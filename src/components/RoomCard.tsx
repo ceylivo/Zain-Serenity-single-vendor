@@ -130,6 +130,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
               className="text-teal-600 font-extrabold mt-1 text-lg md:text-xl"
             >
               {formattedPrice}
+              {discount > 0 && <span className="ml-2 text-xs font-medium text-slate-400 line-through">{new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(room.price)}</span>}
               <span className="text-xs text-gray-500 font-normal ml-1">/night</span>
             </motion.p>
           </div>
