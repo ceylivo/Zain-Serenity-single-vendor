@@ -76,6 +76,11 @@ export async function PATCH(
   };
   const beforeBooking = await Booking.findById(id).select("status roomId checkIn").lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
+  if (status === "no_show") {
+    const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+    const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
+    if (new Date(beforeBooking.checkIn).getTime() >= todayStart.getTime()) return NextResponse.json({ error: "A no-show can only be recorded after the scheduled arrival date." }, { status: 409 });
+  }
   if (status === "checked_in") {
     const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
     const { start: todayStart } = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius");
