@@ -7,14 +7,14 @@
 ## Repository
 
 - **Maintained by:** Ceylivo Studio (single-property hospitality showcase)
-- **Original project repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
-- **Default branch in this repository:** `main`
+- **Showcase repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
+- **License:** MIT
 
-Clone this repository (not the upstream repository) to work with the portfolio-ready single-property version:
+Clone the showcase repository to work with the portfolio-ready single-property version:
 
 ```bash
-git clone https://github.com/ceylivo/Zain-Serenity-single-vendor.git
-cd Zain-Serenity-single-vendor
+git clone https://github.com/zainshah3464/Zain-Serenity.git
+cd Zain-Serenity
 ```
 
 This is a **single-property client-demo / portfolio template**, not a multi-tenant SaaS product. Each client deployment is intended for one property with its own branding, content, environment, and database.
