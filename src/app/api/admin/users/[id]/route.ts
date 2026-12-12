@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
@@ -13,17 +14,26 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const { role, isVerified } = await req.json();
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
+  let body: { role?: unknown; isVerified?: unknown };
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
+  if (body.role === undefined && body.isVerified === undefined) return NextResponse.json({ error: "No changes supplied." }, { status: 400 });
+  if (body.role !== undefined && !["admin", "customer"].includes(String(body.role))) return NextResponse.json({ error: "Invalid role." }, { status: 400 });
+  if (body.isVerified !== undefined && typeof body.isVerified !== "boolean") return NextResponse.json({ error: "Verification state must be a boolean." }, { status: 400 });
+  if (id === session.user.id && body.role === "customer") return NextResponse.json({ error: "You cannot remove your own administrator access." }, { status: 409 });
   await dbConnect();
-  const update: any = {};
-  if (role) update.role = role;
-  if (isVerified !== undefined) update.isVerified = isVerified;
-  const user = await User.findByIdAndUpdate(id, update, { new: true }).select("-passwordHash");
-  return NextResponse.json(user);
+  const update: Record<string, unknown> = {};
+  if (body.role !== undefined) update.role = body.role;
+  if (body.isVerified !== undefined) update.isVerified = body.isVerified;
+  const user = await User.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true })
+    .select("_id name email role isVerified lastLogin createdAt updatedAt")
+    .lean();
+  if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
+  return NextResponse.json(user, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function DELETE(
-  req: Request,
+  _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await getServerSession(authOptions);
@@ -31,7 +41,10 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
+  if (id === session.user.id) return NextResponse.json({ error: "You cannot delete your own account." }, { status: 409 });
   await dbConnect();
-  await User.findByIdAndDelete(id);
+  const user = await User.findByIdAndDelete(id).select("_id").lean();
+  if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
   return NextResponse.json({ success: true });
 }
