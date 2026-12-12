@@ -17,7 +17,8 @@ export async function GET() {
   // Base stats
   const allBookings = await Booking.find({}).lean();
   const totalBookings = allBookings.length;
-  const totalRevenue = allBookings.reduce((sum, b) => sum + b.totalPrice, 0);
+  const revenueStatuses = new Set(["confirmed", "checked_in", "checked_out"]);
+  const totalRevenue = allBookings.filter((booking) => revenueStatuses.has(booking.status)).reduce((sum, b) => sum + b.totalPrice, 0);
 
   const statusCounts = allBookings.reduce((acc, b) => {
     acc[b.status] = (acc[b.status] || 0) + 1;
@@ -31,7 +32,7 @@ export async function GET() {
   sevenDaysAgo.setHours(0, 0, 0, 0);
   const bookingsLast7Days = await Booking.find({
     createdAt: { $gte: sevenDaysAgo },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   }).lean();
   const revenueByDay: { date: string; total: number }[] = [];
   for (let i = 6; i >= 0; i--) {
@@ -53,10 +54,11 @@ export async function GET() {
     status: "confirmed",
   });
 
-  const totalRooms = await Room.countDocuments();
+  const totalRooms = await Room.countDocuments({ status: "active" });
   const bookedRoomIds = await Booking.distinct("roomId", {
-    checkOut: { $gte: todayStart },
-    status: "confirmed",
+    checkIn: { $lt: new Date(todayStart.getTime() + 86400000) },
+    checkOut: { $gt: todayStart },
+    status: { $in: ["confirmed", "checked_in"] },
   });
   const occupiedRooms = bookedRoomIds.length;
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
