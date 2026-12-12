@@ -17,7 +17,7 @@ export function getPropertyDateBounds(date: Date, timeZone: string): { start: Da
  * this is intended for timestamp fields such as createdAt and updatedAt.
  */
 export function getPropertyInstantBounds(dateKey: string, timeZone: string): { start: Date; end: Date } {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateKey);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
   if (!match) throw new RangeError("A valid YYYY-MM-DD property date is required.");
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
   const canonical = new Date(Date.UTC(year, month - 1, day));
