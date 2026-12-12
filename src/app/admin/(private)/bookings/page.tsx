@@ -2,6 +2,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatStayDate } from "@/lib/formatStayDate";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   Search,
   ChevronDown,
@@ -15,10 +16,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-function formatBookingCurrency(amount: number, currency = "USD") {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
-  catch { return `${currency} ${amount.toFixed(2)}`; }
-}
 interface Booking {
   _id: string;
   roomName?: string;
@@ -747,7 +744,7 @@ export default function AdminBookings() {
                     </div>
                     <div className="flex items-center gap-4 mt-2 sm:mt-0">
                       <span className="text-cyan-700 font-bold text-lg sm:text-xl">
-                        {formatBookingCurrency(b.totalPrice, b.currency || "USD")}
+                        {formatCurrency(b.totalPrice, b.currency || "USD")}
                       </span>
                       <motion.div
                         animate={{ rotate: expandedId === b._id ? 180 : 0 }}

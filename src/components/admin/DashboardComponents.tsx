@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   LineChart,
   Line,
@@ -223,11 +224,6 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
 };
 
 // ---------- Revenue by Room Type Table ----------
-function formatCurrency(value: number, currency = "USD") {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
-  catch { return `${currency} ${value.toFixed(2)}`; }
-}
-
 export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: any[]; currency?: string }) => {
   if (!data || data.length === 0)
     return <p className="text-sm text-slate-500 py-4 text-center">No revenue data available.</p>;

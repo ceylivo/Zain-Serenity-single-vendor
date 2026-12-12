@@ -27,6 +27,7 @@ import {
 import DetailModal from "@/components/admin/DetailModal";
 import DashboardLoader from "@/components/admin/DashboardLoader";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   DashboardData,
   RatingStars,
@@ -50,11 +51,6 @@ const itemVariants: Variants = {
 // ---------- Main Dashboard Component ----------
 function formatStayDate(value: string) {
   return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
-}
-
-function formatCurrency(value: number, currency = "USD") {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
-  catch { return `${currency} ${value.toFixed(2)}`; }
 }
 
 export default function AdminDashboard() {

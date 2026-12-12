@@ -3,6 +3,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { formatStayDate } from "@/lib/formatStayDate";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,
@@ -15,11 +16,6 @@ import {
   Filter,
   Ticket,
 } from "lucide-react";
-
-function formatBookingCurrency(amount: number, currency = "USD") {
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
-  catch { return `${currency} ${amount.toFixed(2)}`; }
-}
 
 interface Booking {
   _id: string;
@@ -219,7 +215,7 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <DollarSign size={16} className="text-teal-500" />
                           <span className="font-bold text-teal-700">
-                            {formatBookingCurrency(booking.totalPrice, booking.currency || "USD")}
+                            {formatCurrency(booking.totalPrice, booking.currency || "USD")}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">

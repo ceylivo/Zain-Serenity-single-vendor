@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReviewForm from "@/components/ReviewForm";
 import Room3DViewer from "@/components/Room3DViewer";
 import { trackViewItem } from "@/lib/ga4";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { getPropertyDateKey } from "@/lib/propertyTime";
 import {
   Star, Check, ChevronRight, ChevronLeft,
@@ -179,8 +180,8 @@ export default function RoomDetailContent({
 }) {
   const discountPercent = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const discountedPrice = room.price * (1 - discountPercent / 100);
-  const formattedPrice = new Intl.NumberFormat(undefined, { style: "currency", currency: propertyCurrency, maximumFractionDigits: 2 }).format(discountedPrice);
-  const originalPrice = new Intl.NumberFormat(undefined, { style: "currency", currency: propertyCurrency, maximumFractionDigits: 2 }).format(room.price);
+  const formattedPrice = formatCurrency(discountedPrice, propertyCurrency);
+  const originalPrice = formatCurrency(room.price, propertyCurrency);
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
