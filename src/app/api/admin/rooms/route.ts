@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
+import AdminAuditLog from "@/models/AdminAuditLog";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
   const images = Array.isArray(body.images) ? body.images.filter((value): value is string => typeof value === "string").map((value) => value.trim()).filter(Boolean).slice(0, 12) : [];
   const capacity = body.capacity === undefined ? 2 : Number(body.capacity);
   const amenities = Array.isArray(body.amenities) ? body.amenities.filter((value): value is string => typeof value === "string").map((value) => value.trim()).filter(Boolean).slice(0, 30) : [];
-  const status = body.status === undefined ? "active" : String(body.status);
+  const status = (body.status === undefined ? "active" : String(body.status)) as "active" | "inactive" | "maintenance";
   const discount = body.discount === undefined ? 0 : Number(body.discount);
   if (!name || name.length > 120 || !description || description.length > 5000 ||
       !Number.isFinite(price) || price <= 0 || price > 10_000_000 ||
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
   }
   await dbConnect();
   try {
-    const roomData = {
+    const roomData: any = {
       name, description, price, image: image || images[0], images, capacity, amenities, status,
       isFeatured: body.isFeatured === true, isNewRoom: body.isNewRoom !== false,
       view: typeof body.view === "string" ? body.view.trim().slice(0, 100) : "",
