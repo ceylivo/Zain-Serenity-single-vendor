@@ -232,23 +232,23 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-3 text-gray-500">
             <Terminal size={16} className="text-teal-600" />
-            <span>Developed by</span>
+            <span>Built by</span>
             <a
-              href="https://zain-main-web.vercel.app/"
+              href="https://github.com/ceylivo"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-teal-600 hover:text-teal-700 transition relative group"
             >
-              Zain Shah
+              Ceylivo Studio
               <motion.span
                 className="absolute left-0 bottom-0 h-[1px] bg-teal-500 w-0 group-hover:w-full transition-all duration-300"
               />
             </a>
             <div className="flex items-center gap-2 ml-2">
               {[
-                { icon: GitHubIcon, href: "https://github.com/zainshah3464", label: "GitHub" },
-                { icon: InstagramIcon, href: "https://www.instagram.com/zainshah3464", label: "Instagram" },
-                { icon: Mail, href: "mailto:zainshahzs110@gmail.com", label: "Email" },
+                { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },
+                { icon: InstagramIcon, href: "mailto:hello.ceylivo@gmail.com", label: "Studio email" },
+                { icon: Mail, href: "mailto:hello.ceylivo@gmail.com", label: "Email" },
               ].map(({ icon: Icon, href, label }) => (
                 <motion.a
                   key={label}

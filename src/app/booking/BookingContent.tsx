@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react"; // ← useEffect added
+import { useState, useEffect, useRef } from "react"; // ← useEffect added
 import { useSession } from "next-auth/react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -99,21 +99,7 @@ export default function BookingContent() {
   const total = Math.round((subtotal + tax + Number.EPSILON) * 100) / 100;
   const money = (amount: number) => `${propertySettings.currency} ${amount.toFixed(2)}`;
 
-  // GA4 Tracking: begin_checkout on page load
-  useEffect(() => {
-    trackBeginCheckout({
-      value: total, // initially 0 (if no dates selected) or calculated total
-      currency: "USD",
-      items: [
-        {
-          item_id: roomId,
-          item_name: roomName,
-          price: pricePerNight,
-        },
-      ],
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // fire only once on mount
+  const checkoutTracked = useRef("");
 
   const handleGuestChange = (delta: number) => {
     setGuests((prev) => {
@@ -149,6 +135,18 @@ export default function BookingContent() {
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
+
+  useEffect(() => {
+    if (!roomId || !roomDetails || !checkIn || !checkOut || nights < 1 || total <= 0) return;
+    const stayKey = `${roomId}:${toDateOnly(checkIn)}:${toDateOnly(checkOut)}`;
+    if (checkoutTracked.current === stayKey) return;
+    checkoutTracked.current = stayKey;
+    trackBeginCheckout({
+      value: total,
+      currency: propertySettings.currency,
+      items: [{ item_id: roomId, item_name: roomName, price: pricePerNight, quantity: nights }],
+    });
+  }, [roomId, roomDetails, checkIn, checkOut, nights, total, propertySettings.currency, roomName, pricePerNight]);
 
   const combinedSpecialRequests = [
     ...selectedRequests,

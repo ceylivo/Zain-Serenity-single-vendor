@@ -225,7 +225,7 @@ export async function GET(req: Request) {
 
   const thisMonthBookings = await Booking.find({
     createdAt: { $gte: firstDayThisMonth },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .select("roomId totalPrice")
     .lean();

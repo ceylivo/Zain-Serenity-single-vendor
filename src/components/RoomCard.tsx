@@ -2,7 +2,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { trackSelectItem } from "@/lib/ga4"; // ← GA4 tracking import
+import { trackSelectItem } from "@/lib/ga4";
+import { useEffect, useState } from "react";
 
 interface RoomProps {
   _id: string;
@@ -13,18 +14,32 @@ interface RoomProps {
   isFeatured?: boolean;
   isNew?: boolean;
   rating?: number;
+  discount?: number;
   index?: number;
 }
 
 export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?: number }) {
   const isMaintenance = room.status === "maintenance";
+  const [currency, setCurrency] = useState("USD");
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => { if (settings?.currency && /^[A-Z]{3}$/i.test(settings.currency)) setCurrency(settings.currency.toUpperCase()); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
+  const displayPrice = room.price * (1 - discount / 100);
+  const formattedPrice = new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(displayPrice);
 
   // GA4: select_item event handler
   const handleSelect = () => {
     trackSelectItem({
       item_id: room._id,
       item_name: room.name,
-      price: room.price,
+      price: displayPrice,
+      currency,
       item_category: (room as any).roomType || "room",
     });
   };
@@ -114,7 +129,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
               transition={{ delay: 0.2 }}
               className="text-teal-600 font-extrabold mt-1 text-lg md:text-xl"
             >
-              ${room.price}
+              {formattedPrice}
               <span className="text-xs text-gray-500 font-normal ml-1">/night</span>
             </motion.p>
           </div>
