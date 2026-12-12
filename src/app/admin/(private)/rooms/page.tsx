@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { motion } from "framer-motion";
 import {
   Pencil,
@@ -40,6 +41,7 @@ interface RoomStats {
   newRooms: number;
   booked: number;
   availableRooms: number;
+  currency?: string;
 }
 
 // ---------- Status config (Ocean themed - bright) ----------
@@ -76,6 +78,7 @@ export default function AdminRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [stats, setStats] = useState<RoomStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
     setLoading(true);
@@ -488,7 +491,7 @@ export default function AdminRooms() {
                       {room.name}
                     </h3>
                     <p className="text-cyan-600 font-bold text-xl mt-1">
-                      ${room.price}
+                      {formatPrice(room.price)}
                       <span className="text-sm text-slate-400 font-normal">/night</span>
                     </p>
 

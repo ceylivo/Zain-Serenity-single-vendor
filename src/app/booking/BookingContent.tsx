@@ -14,6 +14,7 @@ import {
   Baby, Check
 } from "lucide-react";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/formatCurrency";
 
 const amenities = [
   { icon: Wifi, label: "Free Wi-Fi" },
@@ -98,7 +99,7 @@ export default function BookingContent() {
   const subtotal = roomSubtotal + addOnTotal;
   const tax = Math.round(subtotal * propertySettings.taxRate) / 100;
   const total = Math.round((subtotal + tax + Number.EPSILON) * 100) / 100;
-  const money = (amount: number) => `${propertySettings.currency} ${amount.toFixed(2)}`;
+  const money = (amount: number) => formatCurrency(amount, propertySettings.currency);
 
   const checkoutTracked = useRef("");
 
