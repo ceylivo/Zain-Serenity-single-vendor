@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReviewForm from "@/components/ReviewForm";
 import Room3DViewer from "@/components/Room3DViewer";
 import { trackViewItem } from "@/lib/ga4";
+import { getPropertyDateKey } from "@/lib/propertyTime";
 import {
   Star, Check, ChevronRight, ChevronLeft,
   Users, BedDouble, Ruler, Wifi, Tv, Wind, Mountain, Coffee,
@@ -56,43 +57,39 @@ function formatDate(dateString: string) {
 }
 
 // ---------- BOOKED CALENDAR (check‑out day excluded) ----------
-function BookedCalendar({ bookings }: { bookings: BookingData[] }) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const [viewDate, setViewDate] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1)
-  );
+function BookedCalendar({ bookings, timezone }: { bookings: BookingData[]; timezone: string }) {
+  const todayKey = getPropertyDateKey(new Date(), timezone);
+  const [todayYear, todayMonth, todayDay] = todayKey.split("-").map(Number);
+  const today = new Date(Date.UTC(todayYear, todayMonth - 1, todayDay));
+  const [viewDate, setViewDate] = useState(new Date(Date.UTC(todayYear, todayMonth - 1, 1)));
 
   const bookedDates = useMemo(() => {
     const set = new Set<string>();
     bookings.forEach((b) => {
       const start = new Date(b.checkIn);
       const end = new Date(b.checkOut);
-      const current = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const endDate = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+      const current = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+      const endDate = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
       while (current < endDate) {
-        const localStr = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}-${String(current.getDate()).padStart(2, "0")}`;
-        set.add(localStr);
-        current.setDate(current.getDate() + 1);
+        set.add(current.toISOString().slice(0, 10));
+        current.setUTCDate(current.getUTCDate() + 1);
       }
     });
     return set;
   }, [bookings]);
 
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayOfWeek = new Date(year, month, 1).getDay();
+  const year = viewDate.getUTCFullYear();
+  const month = viewDate.getUTCMonth();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const firstDayOfWeek = new Date(Date.UTC(year, month, 1)).getUTCDay();
 
-  const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
-  const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
+  const prevMonth = () => setViewDate(new Date(Date.UTC(year, month - 1, 1)));
+  const nextMonth = () => setViewDate(new Date(Date.UTC(year, month + 1, 1)));
 
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const isToday = (day: number) => {
-    const d = new Date(year, month, day);
-    d.setHours(0, 0, 0, 0);
+    const d = new Date(Date.UTC(year, month, day));
     return d.getTime() === today.getTime();
   };
 
@@ -103,7 +100,7 @@ function BookedCalendar({ bookings }: { bookings: BookingData[] }) {
           <ChevronLeft size={18} />
         </button>
         <h4 className="text-base sm:text-lg font-bold text-gray-800">
-          {viewDate.toLocaleString("default", { month: "long", year: "numeric" })}
+          {viewDate.toLocaleString("default", { month: "long", year: "numeric", timeZone: "UTC" })}
         </h4>
         <button onClick={nextMonth} className="text-teal-600 hover:text-teal-800 p-1 sm:p-1.5 rounded-full hover:bg-teal-50 transition">
           <ChevronRight size={18} />
@@ -171,10 +168,12 @@ export default function RoomDetailContent({
   room,
   reviews,
   upcomingBookings,
+  propertyTimezone = "UTC",
 }: {
   room: RoomData;
   reviews: ReviewData[];
   upcomingBookings: BookingData[];
+  propertyTimezone?: string;
 }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -497,7 +496,7 @@ export default function RoomDetailContent({
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
               <CalendarDays className="text-teal-600" /> Availability
             </h2>
-            <BookedCalendar bookings={upcomingBookings} />
+            <BookedCalendar bookings={upcomingBookings} timezone={propertyTimezone} />
           </div>
 
           <div className="flex flex-col w-full min-w-0">

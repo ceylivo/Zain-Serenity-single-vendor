@@ -6,6 +6,7 @@ import Booking from "@/models/Booking";
 import mongoose from "mongoose";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import RoomDetailContent from "@/components/RoomDetailContent";
 
 async function getRoom(id: string) {
@@ -44,10 +45,10 @@ async function getReviews(roomId: string) {
   }));
 }
 
-async function getUpcomingBookings(roomId: string) {
+async function getUpcomingBookings(roomId: string, timezone: string) {
   await dbConnect();
-  const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-  const { start: today } = getPropertyDateBounds(new Date(), settings?.timezone || "UTC");
+  await expireStalePendingBookings();
+  const { start: today } = getPropertyDateBounds(new Date(), timezone);
   const bookings = await Booking.find({
     roomId,
     checkOut: { $gte: today },
@@ -78,6 +79,8 @@ export default async function RoomDetailPage({
       </div>
     );
   }
-  const [reviews, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id)]);
-  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} />;
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
+  const [reviews, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id, propertyTimezone)]);
+  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} />;
 }

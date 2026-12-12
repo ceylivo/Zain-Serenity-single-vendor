@@ -31,7 +31,7 @@ export async function GET() {
 
   // Revenue last 7 days
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-  const timezone = propertySettings?.timezone || "UTC";
+  const timezone = propertySettings?.timezone || "Indian/Mauritius";
   const now = new Date();
   const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
   const sevenDaysAgo = new Date(todayStart.getTime() - 6 * 86_400_000);

@@ -38,7 +38,7 @@ export async function GET(req: Request) {
 
   const now = new Date();
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-  const timezone = propertySettings?.timezone || "UTC";
+  const timezone = propertySettings?.timezone || "Indian/Mauritius";
   const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
   const todayKey = getPropertyDateKey(now, timezone);
   const propertyYear = Number(todayKey.slice(0, 4));

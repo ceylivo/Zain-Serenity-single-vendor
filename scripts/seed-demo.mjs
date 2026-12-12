@@ -14,7 +14,7 @@ try {
     process.stdout.write("Inserted three fictional sample rooms.\n");
   } else process.stdout.write("Rooms already exist; left existing property data untouched.\n");
   if (!(await settings.findOne({ key: "default" }))) {
-    await settings.insertOne({ key: "default", propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A fictional coastal property used for demonstration.", heroTitle: "Aerial Awakening", heroDescription: "A sample coastal escape.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@example.test", taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Sample policy. Replace before production.", addOns: [], createdAt: now, updatedAt: now });
+    await settings.insertOne({ key: "default", propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A fictional coastal property used for demonstration.", heroTitle: "Aerial Awakening", heroDescription: "A sample coastal escape.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@example.test", taxRate: 10, currency: "USD", timezone: "Indian/Mauritius", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Sample policy. Replace before production.", addOns: [], createdAt: now, updatedAt: now });
     process.stdout.write("Inserted sample property settings.\n");
   }
 } finally { await mongoose.disconnect(); }
