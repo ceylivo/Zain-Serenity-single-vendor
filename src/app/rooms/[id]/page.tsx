@@ -26,7 +26,7 @@ async function getRoom(id: string) {
 
 async function getReviews(roomId: string) {
   await dbConnect();
-  const reviews = await Review.find({ roomId })
+  const reviews = await Review.find({ roomId, $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] })
     .select("rating comment createdAt userId")
     .sort({ createdAt: -1 })
     .limit(50)

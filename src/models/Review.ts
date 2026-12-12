@@ -5,6 +5,7 @@ export interface IReview extends Document {
   roomId: string;
   rating: number;
   comment: string;
+  moderationStatus: "pending" | "approved" | "rejected";
   createdAt: Date;
 }
 
@@ -14,6 +15,7 @@ const ReviewSchema = new Schema<IReview>(
     roomId: { type: String, required: true },
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, required: true, maxlength: 2000 },
+    moderationStatus: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
   },
   { timestamps: true }
 );
