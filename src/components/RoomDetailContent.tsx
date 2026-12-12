@@ -169,12 +169,18 @@ export default function RoomDetailContent({
   reviews,
   upcomingBookings,
   propertyTimezone = "UTC",
+  propertyCurrency = "USD",
 }: {
   room: RoomData;
   reviews: ReviewData[];
   upcomingBookings: BookingData[];
   propertyTimezone?: string;
+  propertyCurrency?: string;
 }) {
+  const discountPercent = Math.min(100, Math.max(0, Number(room.discount || 0)));
+  const discountedPrice = room.price * (1 - discountPercent / 100);
+  const formattedPrice = new Intl.NumberFormat(undefined, { style: "currency", currency: propertyCurrency, maximumFractionDigits: 2 }).format(discountedPrice);
+  const originalPrice = new Intl.NumberFormat(undefined, { style: "currency", currency: propertyCurrency, maximumFractionDigits: 2 }).format(room.price);
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
@@ -195,10 +201,11 @@ export default function RoomDetailContent({
     trackViewItem({
       item_id: room._id,
       item_name: room.name,
-      price: room.price,
+      price: discountedPrice,
+      currency: propertyCurrency,
       item_category: room.roomType,
     });
-  }, [room]);
+  }, [room, propertyCurrency, discountedPrice]);
 
   const avgRating =
     reviews.length > 0
@@ -389,7 +396,7 @@ export default function RoomDetailContent({
               </div>
             )}
             <div className="mt-4 flex items-baseline gap-2">
-              <p className="text-3xl sm:text-4xl font-bold text-teal-600">${room.price}</p>
+              <div className="flex flex-wrap items-baseline gap-2"><p className="text-3xl sm:text-4xl font-bold text-teal-600">{formattedPrice}</p>{discountPercent > 0 && <p className="text-sm font-medium text-slate-400 line-through">{originalPrice}</p>}</div>
               <span className="text-base sm:text-lg text-gray-400 font-normal">/ night</span>
               {room.discount && room.discount > 0 && (
                 <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full ml-2">
@@ -475,7 +482,7 @@ export default function RoomDetailContent({
               className="mt-auto pt-4 sm:pt-6 w-full"
             >
               <Link
-                href={`/booking?roomId=${room._id}&roomName=${encodeURIComponent(room.name)}&price=${room.price}&image=${encodeURIComponent(room.image)}&rating=${avgRating || 0}`}
+                href={`/booking?roomId=${room._id}&roomName=${encodeURIComponent(room.name)}&price=${discountedPrice}&image=${encodeURIComponent(room.image)}&rating=${avgRating || 0}`}
                 className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white py-3.5 sm:py-4 rounded-2xl font-bold text-base sm:text-lg shadow-lg hover:shadow-xl transition-all min-h-[48px] whitespace-nowrap"
               >
                 Book Now <ChevronRight size={20} />
