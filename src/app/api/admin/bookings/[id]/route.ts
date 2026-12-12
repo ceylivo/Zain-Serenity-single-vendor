@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
-import Booking from "@/models/Booking";
+import Booking, { type BookingStatus } from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import { getServerSession } from "next-auth";
@@ -58,11 +58,12 @@ export async function PATCH(
   let payload: { status?: unknown };
   try { payload = await req.json(); }
   catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
-  const status = payload.status;
-  if (!mongoose.isValidObjectId(id) || !["confirmed", "cancelled", "checked_in", "checked_out", "no_show"].includes(String(status))) {
+  const statusValue = payload.status;
+  if (!mongoose.isValidObjectId(id) || !["confirmed", "cancelled", "checked_in", "checked_out", "no_show"].includes(String(statusValue))) {
     return NextResponse.json({ error: "Invalid booking ID or status." }, { status: 400 });
   }
 
+  const status = String(statusValue) as BookingStatus;
   await dbConnect();
   // Atomic compare-and-set prevents two admins finalizing the same pending booking.
   const allowedFrom: Record<string, string[]> = {
@@ -73,7 +74,7 @@ export async function PATCH(
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
   const updatedBooking = await Booking.findOneAndUpdate(
     { _id: id, status: { $in: allowedFrom[String(status)] } },
-    { $set: { status, ...(status === "checked_in" ? { checkedInAt: new Date() } : {}), ...(status === "checked_out" ? { checkedOutAt: new Date() } : {}), ...(status === "no_show" ? { noShowAt: new Date() } : {}) }, $unset: status === "confirmed" ? { expiresAt: 1 } : {} },
+    { $set: { status, ...(status === "checked_in" ? { checkedInAt: new Date() } : {}), ...(status === "checked_out" ? { checkedOutAt: new Date() } : {}), ...(status === "no_show" ? { noShowAt: new Date() } : {}) } },
     { new: true, runValidators: true }
   );
   if (!updatedBooking) {

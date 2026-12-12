@@ -36,11 +36,10 @@ interface ReviewData {
   rating: number;
   comment: string;
   createdAt: string;
-  user?: { name?: string; email?: string };
+  user?: { name?: string; email?: string } | null;
 }
 
 interface BookingData {
-  _id: string;
   checkIn: string;
   checkOut: string;
   status: string;
@@ -56,7 +55,7 @@ function formatDate(dateString: string) {
   return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
-// ---------- BOOKED CALENDAR (check‑out day included) ----------
+// ---------- BOOKED CALENDAR (check‑out day excluded) ----------
 function BookedCalendar({ bookings }: { bookings: BookingData[] }) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

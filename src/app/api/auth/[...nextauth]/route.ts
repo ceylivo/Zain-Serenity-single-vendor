@@ -131,13 +131,13 @@ export const authOptions: AuthOptions = {
           await dbConnect();
           const currentUser = await User.findById(token.id).select("role sessionVersion").lean();
           if (!currentUser || Number(currentUser.sessionVersion || 0) !== Number(token.sessionVersion || 0)) {
-            delete token.id;
+            token.id = "";
             token.role = "guest";
           } else {
             token.role = currentUser.role;
           }
         } catch {
-          delete token.id;
+          token.id = "";
           token.role = "guest";
         }
       }
