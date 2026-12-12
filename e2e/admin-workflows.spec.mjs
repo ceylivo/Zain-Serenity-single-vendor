@@ -62,6 +62,8 @@ test("check-in requires a ready room and checkout automatically creates a turnov
   await signInAsAdmin(page);
   const roomId = "650000000000000000000005";
   const bookingId = "650000000000000000000006";
+  const earlyNoShow = await page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "no_show" } });
+  expect(earlyNoShow.status()).toBe(409);
   const taskResponse = await page.request.post("/api/admin/housekeeping", {
     data: { roomId, notes: "Readiness gate E2E cleaning", dueAt: new Date(Date.now() + 60 * 60 * 1000).toISOString() },
   });
