@@ -197,8 +197,8 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <Calendar size={16} className="text-teal-500" />
                           <span>
-                            {new Date(booking.checkIn).toLocaleDateString()} –{" "}
-                            {new Date(booking.checkOut).toLocaleDateString()}
+                            {formatStayDate(booking.checkIn)} –{" "}
+                            {formatStayDate(booking.checkOut)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">

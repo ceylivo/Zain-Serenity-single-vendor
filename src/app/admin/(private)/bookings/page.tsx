@@ -18,10 +18,6 @@ function formatBookingCurrency(amount: number, currency = "USD") {
   try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
   catch { return `${currency} ${amount.toFixed(2)}`; }
 }
-function formatStayDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
-}
-
 interface Booking {
   _id: string;
   roomName?: string;

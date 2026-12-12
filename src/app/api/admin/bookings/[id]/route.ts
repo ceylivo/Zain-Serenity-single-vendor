@@ -119,10 +119,10 @@ export async function PATCH(
 
     if (user?.email && (status === "confirmed" || status === "cancelled")) {
       const roomName = room?.name || "Your Room";
-      const checkIn = new Date(updatedBooking.checkIn).toLocaleDateString("en-US", {
+      const checkIn = new Date(updatedBooking.checkIn).toLocaleDateString("en-US", { timeZone: "UTC",
         weekday: "long", year: "numeric", month: "long", day: "numeric",
       });
-      const checkOut = new Date(updatedBooking.checkOut).toLocaleDateString("en-US", {
+      const checkOut = new Date(updatedBooking.checkOut).toLocaleDateString("en-US", { timeZone: "UTC",
         weekday: "long", year: "numeric", month: "long", day: "numeric",
       });
       const price = updatedBooking.totalPrice;
