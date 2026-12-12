@@ -193,6 +193,8 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
                           ? "bg-cyan-400/80 ring-1 ring-cyan-300"
                           : status === "booked"
                           ? "bg-rose-400/80 ring-1 ring-rose-300"
+                          : status === "housekeeping"
+                          ? "bg-violet-400/80 ring-1 ring-violet-300"
                           : "bg-slate-300/80 ring-1 ring-slate-200"
                       }`}
                       title={`${room.roomName}: ${status}`}

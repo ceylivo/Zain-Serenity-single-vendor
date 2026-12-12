@@ -296,7 +296,7 @@ export async function GET(req: Request) {
   gridEnd.setDate(todayStart.getDate() + 14);
 
   const gridBookings = await Booking.find({
-    status: { $ne: "cancelled" },
+    status: { $in: ["pending", "confirmed", "checked_in"] },
     checkIn: { $lt: gridEnd },
     checkOut: { $gt: todayStart },
   }).select("roomId checkIn checkOut").lean();
@@ -313,6 +313,7 @@ export async function GET(req: Request) {
     const dayStatus = next14Days.map((day) => {
       const dayStart = new Date(day);
       const dayEnd = new Date(day.getTime() + 86400000);
+      if (openHousekeepingSet.has(roomId)) return "housekeeping";
       if (room.status !== "active") return "inactive";
       const isBooked = bookings.some((booking) => new Date(booking.checkIn) < dayEnd && new Date(booking.checkOut) > dayStart);
       return isBooked ? "booked" : "available";
