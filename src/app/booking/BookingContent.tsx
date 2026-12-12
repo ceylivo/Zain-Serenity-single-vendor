@@ -43,6 +43,7 @@ export default function BookingContent() {
   const [roomLoading, setRoomLoading] = useState(true);
   const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   useEffect(() => {
     if (!roomId) { setRoomLoading(false); return; }
@@ -61,7 +62,7 @@ export default function BookingContent() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(async (response) => { if (!response.ok) throw new Error("Settings unavailable"); return response.json(); }).then((data) => setPropertySettings((current) => ({ ...current, ...data }))).catch(() => undefined);
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(async (response) => { if (!response.ok) throw new Error("Settings unavailable"); return response.json(); }) .then((data) => setPropertySettings((current) => ({ ...current, ...data }))).catch(() => undefined).finally(() => setSettingsLoaded(true));
     return () => controller.abort();
   }, []);
 
@@ -137,7 +138,7 @@ export default function BookingContent() {
   };
 
   useEffect(() => {
-    if (!roomId || !roomDetails || !checkIn || !checkOut || nights < 1 || total <= 0) return;
+    if (!settingsLoaded || !roomId || !roomDetails || !checkIn || !checkOut || nights < 1 || total <= 0) return;
     const stayKey = `${roomId}:${toDateOnly(checkIn)}:${toDateOnly(checkOut)}`;
     if (checkoutTracked.current === stayKey) return;
     checkoutTracked.current = stayKey;
@@ -146,7 +147,7 @@ export default function BookingContent() {
       currency: propertySettings.currency,
       items: [{ item_id: roomId, item_name: roomName, price: pricePerNight, quantity: nights }],
     });
-  }, [roomId, roomDetails, checkIn, checkOut, nights, total, propertySettings.currency, roomName, pricePerNight]);
+  }, [settingsLoaded, roomId, roomDetails, checkIn, checkOut, nights, total, propertySettings.currency, roomName, pricePerNight]);
 
   const combinedSpecialRequests = [
     ...selectedRequests,
