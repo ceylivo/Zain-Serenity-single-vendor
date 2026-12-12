@@ -111,3 +111,17 @@ test("check-in requires a ready room and checkout automatically creates a turnov
   const rooms = await roomsResponse.json();
   expect(rooms.find((room) => room._id === roomId)?.status).toBe("active");
 });
+
+
+test("guest can save and revoke optional analytics consent without a reload", async ({ page }) => {
+  await page.goto("/cookie-preferences");
+  const analytics = page.getByRole("checkbox", { name: /optional analytics/i });
+  await analytics.check();
+  await page.getByRole("button", { name: /save preferences/i }).click();
+  await expect(page.getByRole("status")).toContainText("Your preference has been saved");
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
+  await analytics.uncheck();
+  await page.getByRole("button", { name: /save preferences/i }).click();
+  await expect(page.getByRole("status")).toContainText("Your preference has been saved");
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=rejected");
+});

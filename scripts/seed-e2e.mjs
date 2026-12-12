@@ -24,6 +24,7 @@ try {
   const datePart = (type) => dateParts.find((part) => part.type === type)?.value || "";
   const propertyDateKey = datePart("year") + "-" + datePart("month") + "-" + datePart("day");
   const readinessCheckOut = new Date(propertyDateKey + "T00:00:00.000Z");
+  readinessCheckOut.setUTCDate(readinessCheckOut.getUTCDate() - 1);
   const readinessCheckIn = new Date(readinessCheckOut);
   readinessCheckIn.setUTCDate(readinessCheckIn.getUTCDate() - 1);
   const passwordHash = await bcrypt.hash(password, 10);
