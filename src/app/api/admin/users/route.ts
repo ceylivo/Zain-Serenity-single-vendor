@@ -4,6 +4,11 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
 
+function escapeRegex(value: string) {
+  const special = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"]);
+  return [...value].map((character) => special.has(character) ? "\\" + character : character).join("");
+}
+
 export async function GET(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user || session.user.role !== "admin") {
@@ -17,13 +22,11 @@ export async function GET(request: Request) {
   const query = searchParams.get("q")?.trim().slice(0, 100);
   const filter: Record<string, unknown> = {};
   if (query) {
-    const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\  const filter = query ? {
-    $or: [
-      { name: { $regex: query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
-      { email: { $regex: query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
-    ],
-  } : {};");
-    filter.$or = [{ name: { $regex: safeQuery, $options: "i" } }, { email: { $regex: safeQuery, $options: "i" } }];
+    const safeQuery = escapeRegex(query);
+    filter.$or = [
+      { name: { $regex: safeQuery, $options: "i" } },
+      { email: { $regex: safeQuery, $options: "i" } },
+    ];
   }
   const role = searchParams.get("role");
   if (role === "admin" || role === "customer") filter.role = role;
