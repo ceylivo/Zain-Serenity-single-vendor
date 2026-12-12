@@ -7,114 +7,70 @@ import Room from "@/models/Room";
 import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import PropertySettings from "@/models/PropertySettings";
-import { getPropertyDateBounds, getPropertyDateKey } from "@/lib/propertyTime";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 import HousekeepingTask from "@/models/HousekeepingTask";
+
+const REVENUE_STATUSES = ["confirmed", "checked_in", "checked_out"];
+const OCCUPANCY_STATUSES = ["pending", "confirmed", "checked_in"];
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (session?.user?.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   await dbConnect();
   await expireStalePendingBookings();
-
-  // Base stats
-  const allBookings = await Booking.find({}).lean();
-  const totalBookings = allBookings.length;
-  const revenueStatuses = new Set(["confirmed", "checked_in", "checked_out"]);
-  const totalRevenue = allBookings.filter((booking) => revenueStatuses.has(booking.status)).reduce((sum, b) => sum + b.totalPrice, 0);
-
-  const statusCounts = allBookings.reduce((acc, b) => {
-    acc[b.status] = (acc[b.status] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  // Revenue last 7 days
-  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
-  const timezone = propertySettings?.timezone || "Indian/Mauritius";
+  const settings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
+  const timezone = settings?.timezone || "Indian/Mauritius";
   const now = new Date();
-  const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
+  const { start: todayStart, end: todayEnd, dateKey } = getPropertyDateBounds(now, timezone);
   const sevenDaysAgo = new Date(todayStart.getTime() - 6 * 86_400_000);
-  const bookingsLast7Days = await Booking.find({
-    createdAt: { $gte: sevenDaysAgo },
-    status: { $in: ["confirmed", "checked_in", "checked_out"] },
-  }).lean();
-  const revenueByDay: { date: string; total: number }[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const day = new Date(todayStart.getTime() - i * 86_400_000);
-    const dayStr = day.toISOString().slice(0, 10);
-    const dayBookings = bookingsLast7Days.filter((b) => {
-      const created = new Date(b.createdAt);
-      return getPropertyDateKey(created, timezone) === dayStr;
-    });
-    const dayTotal = dayBookings.reduce((sum, b) => sum + b.totalPrice, 0);
-    revenueByDay.push({ date: dayStr, total: dayTotal });
-  }
+  const thirtyDaysAgo = new Date(todayStart.getTime() - 29 * 86_400_000);
 
-  const upcomingCheckins = await Booking.countDocuments({
-    checkIn: { $gte: todayStart },
-    status: "confirmed",
+  // Aggregate at the database: avoid loading the entire booking/review history into Node memory.
+  const [totalBookings, revenueRows, statusRows, dailyRows, upcomingCheckins, activeRoomIds, openHousekeepingRoomIds, bookedRoomIds, roomRevenueRows, ratingRows] = await Promise.all([
+    Booking.countDocuments(),
+    Booking.aggregate([{ $match: { status: { $in: REVENUE_STATUSES } } }, { $group: { _id: null, total: { $sum: "$totalPrice" } } }]),
+    Booking.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+    Booking.aggregate([
+      { $match: { createdAt: { $gte: sevenDaysAgo, $lt: todayEnd }, status: { $in: REVENUE_STATUSES } } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone } }, total: { $sum: "$totalPrice" } } },
+      { $sort: { _id: 1 } },
+    ]),
+    Booking.countDocuments({ checkIn: { $gte: todayStart }, status: "confirmed" }),
+    Room.find({ status: "active" }).select("_id").lean(),
+    HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } }),
+    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: OCCUPANCY_STATUSES } }),
+    Booking.aggregate([{ $match: { createdAt: { $gte: thirtyDaysAgo }, status: { $in: REVENUE_STATUSES } } }, { $group: { _id: "$roomId", revenue: { $sum: "$totalPrice" } } }]),
+    Review.aggregate([{ $group: { _id: "$roomId", average: { $avg: "$rating" }, count: { $sum: 1 } } }]),
+  ]);
+
+  const activeIds = activeRoomIds.map((room) => room._id.toString());
+  const housekeepingSet = new Set(openHousekeepingRoomIds.map(String));
+  const readyIds = activeIds.filter((id) => !housekeepingSet.has(id));
+  const readySet = new Set(readyIds);
+  const occupiedCount = bookedRoomIds.filter((id) => readySet.has(String(id))).length;
+  const totalRooms = readyIds.length;
+  const occupancyRate = totalRooms ? Math.round((occupiedCount / totalRooms) * 100) : 0;
+
+  const roomIds = [...new Set([...roomRevenueRows.map((row) => String(row._id)), ...ratingRows.map((row) => String(row._id))])];
+  const rooms = roomIds.length ? await Room.find({ _id: { $in: roomIds } }).select("name").lean() : [];
+  const roomNames = new Map(rooms.map((room) => [room._id.toString(), room.name]));
+  const roomRevenue = roomRevenueRows.map((row) => ({ roomId: String(row._id), roomName: roomNames.get(String(row._id)) || "Unknown Room", revenue: Number(row.revenue || 0) }));
+  const roomRating = ratingRows.map((row) => ({ roomId: String(row._id), roomName: roomNames.get(String(row._id)) || "Unknown Room", avgRating: Math.round(Number(row.average || 0) * 10) / 10, reviewCount: Number(row.count || 0) }));
+  const dailyMap = new Map(dailyRows.map((row) => [row._id, Number(row.total || 0)]));
+  const revenueLast7Days = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(sevenDaysAgo.getTime() + index * 86_400_000);
+    const key = day.toISOString().slice(0, 10);
+    return { date: key, total: dailyMap.get(key) || 0 };
   });
-
-  const activeRooms = await Room.find({ status: "active" }).select("_id").lean();
-  const openHousekeepingRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
-  const openHousekeepingSet = new Set(openHousekeepingRoomIds.map(String));
-  const activeRoomIdSet = new Set(activeRooms.map((room) => room._id.toString()).filter((id) => !openHousekeepingSet.has(id)));
-  const totalRooms = activeRoomIdSet.size;
-  const bookedRoomIds = await Booking.distinct("roomId", {
-    checkIn: { $lt: new Date(todayStart.getTime() + 86400000) },
-    checkOut: { $gt: todayStart },
-    status: { $in: ["confirmed", "checked_in"] },
-  });
-  const occupiedRooms = bookedRoomIds.filter((id) => activeRoomIdSet.has(String(id))).length;
-  const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
-
-  // Room‑wise revenue (last 30 days)
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  const recentBookings = await Booking.find({
-    createdAt: { $gte: thirtyDaysAgo },
-    status: { $in: ["confirmed", "checked_in", "checked_out"] },
-  }).lean();
-
-  const roomRevenueMap: Record<string, number> = {};
-  for (const b of recentBookings) {
-    roomRevenueMap[b.roomId] = (roomRevenueMap[b.roomId] || 0) + b.totalPrice;
-  }
-
-  // Fetch room names
-  const rooms = await Room.find({}, "name").lean();
-  const roomNameMap: Record<string, string> = {};
-  for (const r of rooms) {
-    roomNameMap[r._id.toString()] = r.name;
-  }
-
-  const roomRevenue = Object.entries(roomRevenueMap).map(([roomId, rev]) => ({
-    roomId,
-    roomName: roomNameMap[roomId] || "Unknown Room",
-    revenue: rev,
-  }));
-
-  // Average rating per room
-  const reviews = await Review.find({}).lean();
-  const ratingMap: Record<string, { sum: number; count: number }> = {};
-  for (const rev of reviews) {
-    if (!ratingMap[rev.roomId]) ratingMap[rev.roomId] = { sum: 0, count: 0 };
-    ratingMap[rev.roomId].sum += rev.rating;
-    ratingMap[rev.roomId].count += 1;
-  }
-  const roomRating = Object.entries(ratingMap).map(([roomId, data]) => ({
-    roomId,
-    roomName: roomNameMap[roomId] || "Unknown Room",
-    avgRating: data.count > 0 ? Math.round((data.sum / data.count) * 10) / 10 : 0,
-  }));
+  const statusCounts = statusRows.reduce((counts, row) => { counts[row._id] = row.count; return counts; }, {} as Record<string, number>);
 
   return NextResponse.json({
     totalBookings,
-    totalRevenue,
+    totalRevenue: Number(revenueRows[0]?.total || 0),
+    currency: settings?.currency || "USD",
     statusCounts,
-    revenueLast7Days: revenueByDay,
+    revenueLast7Days,
     upcomingCheckins,
     totalRooms,
     occupancyRate,
