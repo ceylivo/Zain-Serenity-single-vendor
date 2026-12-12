@@ -14,6 +14,7 @@ import { parseBookingDate, validateBookingInput } from "@/lib/bookingValidation"
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -28,8 +29,6 @@ export async function POST(req: Request) {
   catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
 
   const { roomId, checkIn: rawCheckIn, checkOut: rawCheckOut, guests, children = 0, specialRequests = "", addOnIds = [] } = payload;
-  const errors = validateBookingInput({ checkIn: rawCheckIn, checkOut: rawCheckOut, guests, children });
-  if (errors.length) return NextResponse.json({ error: errors.join(" ") }, { status: 400 });
   if (typeof roomId !== "string" || !mongoose.isValidObjectId(roomId)) {
     return NextResponse.json({ error: "A valid room is required." }, { status: 400 });
   }
@@ -45,6 +44,12 @@ export async function POST(req: Request) {
   if (!checkIn || !checkOut) return NextResponse.json({ error: "Invalid booking dates." }, { status: 400 });
 
   await dbConnect();
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).lean();
+  const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
+  const propertyToday = getPropertyDateBounds(new Date(), propertyTimezone).start;
+  const errors = validateBookingInput({ checkIn: rawCheckIn, checkOut: rawCheckOut, guests, children }, propertyToday);
+  if (errors.length) return NextResponse.json({ error: errors.join(" ") }, { status: 400 });
+
   // Serialize booking creation per room with a short lease. The atomic update is
   // performed by MongoDB, so simultaneous application instances cannot both own it.
   const lockToken = randomUUID();
@@ -85,7 +90,6 @@ export async function POST(req: Request) {
     const nights = Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000);
     const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
     const nightlyRate = Number(room.price) * (1 - discount / 100);
-    const propertySettings = await PropertySettings.findOne({ key: "default" }).lean();
     const taxRate = Number(propertySettings?.taxRate ?? 10);
     const currency = String(propertySettings?.currency || "USD").toUpperCase();
     const availableAddOns = (propertySettings?.addOns || []).filter((item) => item.active);
