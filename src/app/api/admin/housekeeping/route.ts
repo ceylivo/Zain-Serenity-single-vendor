@@ -48,10 +48,10 @@ export async function POST(request: Request) {
   }
 
   await dbConnect();
-  const room = await Room.findById(roomId).select("_id").lean();
+  const room = await Room.findById(roomId).select("_id status").lean();
   if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
-
-  const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning" });
+  const roomBlock = await Room.updateOne({ _id: roomId, status: "active" }, { $set: { status: "maintenance" } });
+  const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning", roomWasActive: roomBlock.modifiedCount > 0 });
   await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.task_created", entityType: "housekeeping_task", entityId: task._id.toString(), summary: "Housekeeping task created", metadata: { roomId, assignedToName, dueAt } });
   const roomName = (await Room.findById(roomId).select("name").lean())?.name || "Room";
   let notificationSent = false;
@@ -92,7 +92,10 @@ export async function PATCH(request: Request) {
   if (status !== undefined) updates.status = status;
   if (assignedToName !== undefined) updates.assignedToName = assignedToName;
   if (assignedToEmail !== undefined) updates.assignedToEmail = assignedToEmail;
-  if (status === "maintenance" && currentTask.status !== "maintenance" && room?.status === "active") {
+  if (["needs_cleaning", "in_progress", "maintenance"].includes(String(status)) && currentTask.status === "inspected" && room?.status === "active") {
+    updates.roomWasActive = true;
+    await Room.updateOne({ _id: currentTask.roomId, status: "active" }, { $set: { status: "maintenance" } });
+  } else if (status === "maintenance" && currentTask.status !== "maintenance" && room?.status === "active") {
     updates.roomWasActive = true;
     await Room.updateOne({ _id: currentTask.roomId, status: "active" }, { $set: { status: "maintenance" } });
   }
@@ -101,9 +104,9 @@ export async function PATCH(request: Request) {
 
   // Keep a room unavailable until every maintenance task for it has been inspected.
   // The first maintenance task records whether the room was active before the block.
-  if (status === "inspected" && currentTask.status === "maintenance") {
-    const otherMaintenance = await HousekeepingTask.exists({ roomId: currentTask.roomId, status: "maintenance", _id: { $ne: id } });
-    if (!otherMaintenance) {
+  if (status === "inspected" && ["needs_cleaning", "in_progress", "maintenance"].includes(currentTask.status)) {
+    const otherOpenTask = await HousekeepingTask.exists({ roomId: currentTask.roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] }, _id: { $ne: id } });
+    if (!otherOpenTask) {
       const wasPreviouslyActive = task.roomWasActive || await HousekeepingTask.exists({ roomId: currentTask.roomId, status: "inspected", roomWasActive: true });
       if (wasPreviouslyActive) await Room.updateOne({ _id: currentTask.roomId, status: "maintenance" }, { $set: { status: "active" } });
     }

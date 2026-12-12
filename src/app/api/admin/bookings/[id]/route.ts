@@ -9,6 +9,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import nodemailer from "nodemailer";
 import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEmailAttribute } from "@/lib/emailTemplates";
 import AdminAuditLog from "@/models/AdminAuditLog";
+import HousekeepingTask from "@/models/HousekeepingTask";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -70,8 +71,13 @@ export async function PATCH(
     confirmed: ["pending"], cancelled: ["pending", "confirmed"],
     checked_in: ["confirmed"], checked_out: ["checked_in"], no_show: ["confirmed"],
   };
-  const beforeBooking = await Booking.findById(id).select("status").lean();
+  const beforeBooking = await Booking.findById(id).select("status roomId").lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
+  if (status === "checked_in") {
+    const roomState = await Room.findById(beforeBooking.roomId).select("status").lean();
+    const openTask = await HousekeepingTask.exists({ roomId: beforeBooking.roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+    if (!roomState || roomState.status !== "active" || openTask) return NextResponse.json({ error: "Room is not ready for check-in. Complete housekeeping and maintenance first." }, { status: 409 });
+  }
   const updateFields: Record<string, unknown> = { status };
   if (status === "checked_in") updateFields.checkedInAt = new Date();
   if (status === "checked_out") updateFields.checkedOutAt = new Date();
@@ -89,6 +95,11 @@ export async function PATCH(
     );
   }
 
+  if (status === "checked_out") {
+    const roomBlock = await Room.updateOne({ _id: updatedBooking.roomId, status: "active" }, { $set: { status: "maintenance" } });
+    const housekeepingTask = await HousekeepingTask.create({ roomId: updatedBooking.roomId, status: "needs_cleaning", notes: "Post-checkout room turnover. Inspect and mark ready before the next arrival.", dueAt: new Date(Date.now() + 2 * 60 * 60 * 1000), updatedBy: session.user.id, roomWasActive: roomBlock.modifiedCount > 0 });
+    await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.checkout_task_created", entityType: "housekeeping_task", entityId: housekeepingTask._id.toString(), summary: "Post-checkout housekeeping task created", metadata: { bookingId: id, roomId: updatedBooking.roomId } });
+  }
   await AdminAuditLog.create({ actorId: session.user.id, action: "booking.status_changed", entityType: "booking", entityId: id, summary: `Booking status changed to ${status}`, metadata: { previousStatus: beforeBooking.status, status } });
 
   // Send email notification
