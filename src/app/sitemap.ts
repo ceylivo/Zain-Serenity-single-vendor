@@ -19,7 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     await dbConnect();
     const blockedIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
-    const rooms = await Room.find({ status: "active", _id: { $nin: blockedIds } }).select("_id updatedAt").lean();
+    const blockedRoomSet = new Set(blockedIds.map(String));
+    const rooms = (await Room.find({ status: "active" }).select("_id updatedAt").lean()).filter((room) => !blockedRoomSet.has(room._id.toString()));
     const roomEntries: MetadataRoute.Sitemap = rooms.map((room) => ({
       url: new URL(`/rooms/${room._id.toString()}`, base).toString(),
       lastModified: room.updatedAt || now,

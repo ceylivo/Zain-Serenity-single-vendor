@@ -34,15 +34,12 @@ export default async function HomePage() {
   try {
     await dbConnect();
     const blockedRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
-    const rawRooms = await Room.find({
-      status: "active",
-      isFeatured: true,
-      _id: { $nin: blockedRoomIds },
-    })
-      .sort({ createdAt: -1 }) // optional, latest first
+    const blockedRoomSet = new Set(blockedRoomIds.map(String));
+    const rawRooms = await Room.find({ status: "active", isFeatured: true })
+      .sort({ createdAt: -1 })
       .lean();
 
-    rooms = rawRooms.map((room: any) => ({
+    rooms = rawRooms.filter((room: any) => !blockedRoomSet.has(room._id.toString())).map((room: any) => ({
       _id: room._id.toString(),
       name: room.name,
       price: room.price,
