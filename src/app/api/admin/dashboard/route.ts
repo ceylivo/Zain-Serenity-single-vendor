@@ -99,7 +99,11 @@ export async function GET(req: Request) {
     .sort({ checkIn: 1 })
     .lean();
 
-  const todayRevenue = todayCheckinsList.reduce((sum, b) => sum + b.totalPrice, 0);
+  const todayRevenueRows = await Booking.aggregate([
+    { $match: { checkIn: { $gte: todayStart, $lt: todayEnd }, status: { $in: ["confirmed", "checked_in", "checked_out"] } } },
+    { $group: { _id: "$roomId", total: { $sum: "$totalPrice" } } },
+  ]);
+  const todayRevenue = todayRevenueRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
 
   const todayCheckoutsList = await Booking.find({
     checkOut: { $gte: todayStart, $lt: todayEnd },
@@ -323,9 +327,9 @@ export async function GET(req: Request) {
 
   // ---------- TODAY REVENUE BREAKDOWN (BY ROOM) ----------
   const todayRevenueBreakdown: Record<string, number> = {};
-  todayCheckinsPopulated.forEach((b) => {
-    const room = b.roomName || "Deleted";
-    todayRevenueBreakdown[room] = (todayRevenueBreakdown[room] || 0) + b.totalPrice;
+  todayRevenueRows.forEach((row) => {
+    const roomName = roomMap.get(String(row._id))?.name || "Deleted";
+    todayRevenueBreakdown[roomName] = (todayRevenueBreakdown[roomName] || 0) + Number(row.total || 0);
   });
 
   // ---------- ALL REVIEWS ----------
