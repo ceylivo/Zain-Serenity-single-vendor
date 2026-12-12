@@ -1,14 +1,13 @@
 # Zain's Serenity — Hospitality Website Demo
 
-[![Quality checks](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/workflows/quality.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 > **Portfolio project / demonstration template.** Zain's Serenity is a fictional sample property used to demonstrate a single-property hospitality website and booking-management experience. It is not an operating hotel, resort, or guesthouse. Property history, awards, facilities, reviews, prices, location details, and guest-facing claims are illustrative placeholders and must be replaced with verified client information before real-world use.
 
 ## Repository
 
-- **Maintained portfolio repository:** [ceylivo/Zain-Serenity-single-vendor](https://github.com/ceylivo/Zain-Serenity-single-vendor)
-- **Original upstream project:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
+- **Maintained by:** Ceylivo Studio (single-property hospitality showcase)
+- **Original project repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
 - **Default branch in this repository:** `main`
 
 Clone this repository (not the upstream repository) to work with the portfolio-ready single-property version:
