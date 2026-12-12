@@ -35,14 +35,14 @@ export async function GET() {
     Booking.aggregate([{ $match: { status: { $in: REVENUE_STATUSES } } }, { $group: { _id: null, total: { $sum: "$totalPrice" } } }]),
     Booking.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     Booking.aggregate([
-      { $match: { createdAt: { $gte: sevenDaysAgo, $lt: todayEnd }, status: { $in: REVENUE_STATUSES } } },
+      { $match: { createdAt: { $gte: sevenDaysAgo, $lt: todayInstantEnd }, status: { $in: REVENUE_STATUSES } } },
       { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone } }, total: { $sum: "$totalPrice" } } },
       { $sort: { _id: 1 } },
     ]),
     Booking.countDocuments({ checkIn: { $gte: todayStart }, status: "confirmed" }),
     Room.find({ status: "active" }).select("_id").lean(),
     HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } }),
-    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: ["pending", "confirmed", "checked_in"] as any } }),
+    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: OCCUPANCY_STATUSES as any } }),
     Booking.aggregate([{ $match: { createdAt: { $gte: thirtyDaysAgo }, status: { $in: REVENUE_STATUSES } } }, { $group: { _id: "$roomId", revenue: { $sum: "$totalPrice" } } }]),
     Review.aggregate([{ $match: { $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] } }, { $group: { _id: "$roomId", average: { $avg: "$rating" }, count: { $sum: 1 } } }]),
   ]);
@@ -61,8 +61,10 @@ export async function GET() {
   const roomRevenue = roomRevenueRows.map((row) => ({ roomId: String(row._id), roomName: roomNames.get(String(row._id)) || "Unknown Room", revenue: Number(row.revenue || 0) }));
   const roomRating = ratingRows.map((row) => ({ roomId: String(row._id), roomName: roomNames.get(String(row._id)) || "Unknown Room", avgRating: Math.round(Number(row.average || 0) * 10) / 10, reviewCount: Number(row.count || 0) }));
   const dailyMap = new Map(dailyRows.map((row) => [row._id, Number(row.total || 0)]));
+  const firstDayKey = new Date(sevenDaysAgoKey + "T00:00:00.000Z");
   const revenueLast7Days = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(sevenDaysAgo.getTime() + index * 86_400_000);
+    const day = new Date(firstDayKey);
+    day.setUTCDate(day.getUTCDate() + index);
     const key = day.toISOString().slice(0, 10);
     return { date: key, total: dailyMap.get(key) || 0 };
   });
