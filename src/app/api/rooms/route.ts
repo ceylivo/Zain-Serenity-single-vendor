@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import Booking from "@/models/Booking";
+import HousekeepingTask from "@/models/HousekeepingTask";
 import { parseBookingDate } from "@/lib/bookingValidation";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 
@@ -29,6 +30,8 @@ export async function GET(req: Request) {
   await dbConnect();
   await expireStalePendingBookings();
   const filter: Record<string, any> = { status: "active" };
+  const housekeepingBlockedIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+  const blockedIds = new Set(housekeepingBlockedIds.filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id)));
   if (featured === "true") filter.isFeatured = true;
   if (checkIn && checkOut) {
     const overlappingRoomIds = await Booking.find({
@@ -36,13 +39,10 @@ export async function GET(req: Request) {
       checkIn: { $lt: checkOut },
       checkOut: { $gt: checkIn },
     }).distinct("roomId");
-    filter._id = {
-      $nin: overlappingRoomIds
-        .filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id))
-        .map((id) => new mongoose.Types.ObjectId(id)),
-    };
+    overlappingRoomIds.forEach((id) => { if (typeof id === "string" && mongoose.isValidObjectId(id)) blockedIds.add(id); });
   }
 
+  filter._id = { $nin: [...blockedIds].map((id) => new mongoose.Types.ObjectId(id)) };
   const rooms = await Room.aggregate([
     { $match: filter },
     {

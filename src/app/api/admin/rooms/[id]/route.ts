@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import Booking from "@/models/Booking";
+import HousekeepingTask from "@/models/HousekeepingTask";
 import mongoose from "mongoose";
 import AdminAuditLog from "@/models/AdminAuditLog";
 import { getServerSession } from "next-auth";
@@ -49,6 +50,7 @@ export async function PUT(
   try {
     const allowed = ["name", "description", "price", "image", "images", "capacity", "amenities", "status", "isFeatured", "isNewRoom", "view", "roomType", "bedType", "size", "discount"];
     const safeUpdate = Object.fromEntries(Object.entries(data).filter(([key]) => allowed.includes(key)));
+    if (safeUpdate.status === "active" && await HousekeepingTask.exists({ roomId: id, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } })) return NextResponse.json({ error: "Complete all open housekeeping tasks before making this room available." }, { status: 409 });
     const room = await Room.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true });
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
     await AdminAuditLog.create({ actorId: (await getServerSession(authOptions))?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room details updated" });
@@ -105,6 +107,7 @@ export async function PATCH(
   if (isFeatured !== undefined && typeof isFeatured !== "boolean") return NextResponse.json({ error: "Featured must be a boolean." }, { status: 400 });
   if (isNewRoom !== undefined && typeof isNewRoom !== "boolean") return NextResponse.json({ error: "New room flag must be a boolean." }, { status: 400 });
   await dbConnect();
+  if (status === "active" && await HousekeepingTask.exists({ roomId: id, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } })) return NextResponse.json({ error: "Complete all open housekeeping tasks before making this room available." }, { status: 409 });
 
   const updateFields: any = {};
   if (status) updateFields.status = status;

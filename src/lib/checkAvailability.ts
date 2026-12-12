@@ -1,5 +1,6 @@
 import dbConnect from "./dbConnect";
 import Booking from "@/models/Booking";
+import HousekeepingTask from "@/models/HousekeepingTask";
 
 const PENDING_HOLD_MS = 30 * 60 * 1000;
 
@@ -25,6 +26,8 @@ export async function isRoomAvailable(
 ): Promise<boolean> {
   await dbConnect();
   await expireStalePendingBookings();
+  const openHousekeepingTask = await HousekeepingTask.exists({ roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+  if (openHousekeepingTask) return false;
   const overlappingBooking = await Booking.findOne({
     roomId,
     status: { $in: ["pending", "confirmed", "checked_in"] },

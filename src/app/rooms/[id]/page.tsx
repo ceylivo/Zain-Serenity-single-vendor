@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
+import HousekeepingTask from "@/models/HousekeepingTask";
 import RoomDetailContent from "@/components/RoomDetailContent";
 
 async function getRoom(id: string) {

@@ -9,6 +9,7 @@ import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds, getPropertyDateKey } from "@/lib/propertyTime";
+import HousekeepingTask from "@/models/HousekeepingTask";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -175,9 +176,12 @@ export async function GET(req: Request) {
 
   // ---------- ROOM STATS ----------
   const totalRooms = allRooms.length;
-  const activeRooms = allRooms.filter((r) => r.status === "active").length;
+  const openHousekeepingRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+  const openHousekeepingSet = new Set(openHousekeepingRoomIds.map(String));
+  const readyRoomIds = new Set(allRooms.filter((r) => r.status === "active" && !openHousekeepingSet.has(r._id.toString())).map((r) => r._id.toString()));
+  const activeRooms = readyRoomIds.size;
   const inactiveRooms = allRooms.filter((r) => r.status === "inactive").length;
-  const maintenanceRooms = allRooms.filter((r) => r.status === "maintenance").length;
+  const maintenanceRooms = allRooms.filter((r) => r.status === "maintenance").length + allRooms.filter((r) => r.status === "active" && openHousekeepingSet.has(r._id.toString())).length;
 
   const overlapping = await Booking.find({
     checkIn: { $lt: todayEnd },
@@ -185,7 +189,7 @@ export async function GET(req: Request) {
     status: { $in: ["confirmed", "checked_in"] },
   }).distinct("roomId");
 
-  const eligibleRoomIds = new Set(allRooms.filter((room) => room.status === "active").map((room) => room._id.toString()));
+  const eligibleRoomIds = readyRoomIds;
   const occupiedActiveRooms = overlapping.filter((id) => eligibleRoomIds.has(String(id)));
   const occupiedCount = occupiedActiveRooms.length;
   const availableRooms = Math.max(0, activeRooms - occupiedCount);

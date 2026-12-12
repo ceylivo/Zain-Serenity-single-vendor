@@ -8,6 +8,7 @@ import Review from "@/models/Review";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds, getPropertyDateKey } from "@/lib/propertyTime";
+import HousekeepingTask from "@/models/HousekeepingTask";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -56,9 +57,11 @@ export async function GET() {
     status: "confirmed",
   });
 
-  const totalRooms = await Room.countDocuments({ status: "active" });
-  const activeRoomIds = await Room.distinct("_id", { status: "active" });
-  const activeRoomIdSet = new Set(activeRoomIds.map((id) => String(id)));
+  const activeRooms = await Room.find({ status: "active" }).select("_id").lean();
+  const openHousekeepingRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+  const openHousekeepingSet = new Set(openHousekeepingRoomIds.map(String));
+  const activeRoomIdSet = new Set(activeRooms.map((room) => room._id.toString()).filter((id) => !openHousekeepingSet.has(id)));
+  const totalRooms = activeRoomIdSet.size;
   const bookedRoomIds = await Booking.distinct("roomId", {
     checkIn: { $lt: new Date(todayStart.getTime() + 86400000) },
     checkOut: { $gt: todayStart },
