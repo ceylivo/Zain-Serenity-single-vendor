@@ -475,3 +475,15 @@ html,body{max-width:100%;overflow-x:clip}
 .site-header .brand-symbol img{display:block;width:100%;height:100%;object-fit:cover}
 @media(max-width:767px){.site-header .brand-symbol{width:42px;height:42px}.site-header .brand-word strong{font-size:18px}.site-header .brand-word small{font-size:8px;letter-spacing:.14em}}
 @media(max-width:360px){.site-header .brand{gap:8px}.site-header .brand-symbol{width:38px;height:38px}.site-header .brand-word strong{font-size:16px}.site-header .brand-word small{font-size:7px}}
+
+.still-inline-room-skeleton{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel);box-shadow:var(--shadow-sm)}
+.still-inline-room-media{height:245px;position:relative;overflow:hidden;background:var(--panel-2)}
+.still-inline-room-media:after,.still-inline-room-body span:after,.still-inline-room-body i:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(217,251,98,.12),transparent);animation:still-skeleton-shimmer 1.8s ease-in-out infinite}
+.still-inline-room-body{display:grid;gap:12px;padding:20px}
+.still-inline-room-body span,.still-inline-room-body i{height:12px;position:relative;overflow:hidden;border-radius:5px;background:var(--panel-2)}
+.still-inline-room-body span:first-child{width:68%;height:24px}
+.still-inline-room-body span:nth-child(2){width:85%}
+.still-inline-room-body span:nth-child(3){width:54%}
+.still-inline-room-body i{height:42px;margin-top:7px;border-radius:999px}
+@media(max-width:767px){.still-inline-room-media{height:180px}.still-inline-room-body{padding:15px}}
+@media(prefers-reduced-motion:reduce){.still-inline-room-media:after,.still-inline-room-body span:after,.still-inline-room-body i:after{animation:none!important}}
