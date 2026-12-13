@@ -35,6 +35,7 @@ export default function AdminPageSkeleton() {
   const isForm = page.kind === "form";
   const isCards = page.kind === "cards" || page.kind === "gallery";
   const isInbox = page.kind === "inbox";
+  const isBoard = page.kind === "board";
   const cardCount = page.kind === "gallery" ? 8 : 3;
 
   return (
@@ -83,6 +84,25 @@ export default function AdminPageSkeleton() {
             <SkeletonBlock className="h-40 w-full mb-4" />
             <SkeletonBlock className="h-11 w-full" />
           </article>
+        </div>
+      ) : isBoard ? (
+        <div className="admin-skeleton-board">
+          {["READY", "IN PROGRESS", "NEEDS ATTENTION"].map((column) => (
+            <section className="admin-skeleton-panel" key={column}>
+              <header className="admin-skeleton-board-heading">
+                <SkeletonBlock className="w-28" />
+                <SkeletonBlock className="w-8 h-6" />
+              </header>
+              {Array.from({ length: 3 }, (_, index) => (
+                <article className="admin-skeleton-board-card" key={index}>
+                  <SkeletonBlock className="w-20" />
+                  <SkeletonBlock className="h-5 w-3/4 mt-3" />
+                  <SkeletonBlock className="w-full mt-3" />
+                  <SkeletonBlock className="w-1/2 mt-2" />
+                </article>
+              ))}
+            </section>
+          ))}
         </div>
       ) : isInbox ? (
         <div className="admin-skeleton-inbox admin-skeleton-panel">

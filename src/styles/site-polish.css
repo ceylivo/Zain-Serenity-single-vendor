@@ -1011,3 +1011,10 @@ html[data-theme="dark"] .contact-input-wrap input,html[data-theme="dark"] .conta
 @media(prefers-reduced-motion:reduce) {
  .contact-page * { transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
+
+
+.admin-skeleton-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+.admin-skeleton-board-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:15px; border-bottom:1px solid var(--st-line); }
+.admin-skeleton-board-card { margin-top:14px; padding:15px; border:1px solid var(--st-line); border-radius:13px; background:var(--st-warm-paper); }
+@media(max-width:900px) { .admin-skeleton-board { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .admin-skeleton-board { grid-template-columns:1fr; } }
