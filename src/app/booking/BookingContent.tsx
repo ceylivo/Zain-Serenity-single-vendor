@@ -28,10 +28,10 @@ const SPECIAL_REQUEST_OPTIONS = [
   "Extra pillows",
   "Late check-out",
   "Early check-in",
-  "Airport pickup",
-  "Vegetarian meals",
-  "High floor",
-  "Crib for baby",
+  "Late check-out request",
+  "Accessibility requirements",
+  "Extra bedding request",
+  "Special occasion",
 ];
 
 export default function BookingContent() {
@@ -103,10 +103,13 @@ export default function BookingContent() {
   const money = (amount: number) => formatCurrency(amount, propertySettings.currency);
 
   const checkoutTracked = useRef("");
+  const maxOccupancy = Math.max(1, Number(roomDetails?.capacity || 5));
+  const maxAdults = Math.min(5, Math.max(1, maxOccupancy - children));
+  const maxChildren = Math.min(5, Math.max(0, maxOccupancy - guests));
 
   const handleGuestChange = (delta: number) => {
     setGuests((prev) => {
-      const newGuests = Math.min(5, Math.max(1, prev + delta));
+      const newGuests = Math.min(maxAdults, Math.max(1, prev + delta));
       // GA4: add_guest event for guests count
       trackAddGuest({
         guest_count: newGuests,
@@ -117,7 +120,7 @@ export default function BookingContent() {
 
   const handleChildrenChange = (delta: number) => {
     setChildren((prev) => {
-      const newChildren = Math.min(5, Math.max(0, prev + delta));
+      const newChildren = Math.min(maxChildren, Math.max(0, prev + delta));
       // GA4: add_guest event for children count
       trackAddGuest({
         child_count: newChildren,
@@ -324,10 +327,10 @@ export default function BookingContent() {
                   <Minus size={18} />
                 </button>
                 <span className="text-xl font-semibold text-gray-800 w-8 text-center">{guests}</span>
-                <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= 5} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= maxAdults} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
                   <Plus size={18} />
                 </button>
-                <span className="text-sm text-gray-500">Max 5</span>
+                <span className="text-sm text-gray-500">Max {maxAdults}</span>
               </div>
             </div>
             <div>
@@ -339,10 +342,10 @@ export default function BookingContent() {
                   <Minus size={18} />
                 </button>
                 <span className="text-xl font-semibold text-gray-800 w-8 text-center">{children}</span>
-                <button type="button" onClick={() => handleChildrenChange(1)} disabled={children >= 5} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleChildrenChange(1)} disabled={children >= maxChildren} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
                   <Plus size={18} />
                 </button>
-                <span className="text-sm text-gray-500">Max 5</span>
+                <span className="text-sm text-gray-500">Max {maxChildren}</span>
               </div>
             </div>
           </div>

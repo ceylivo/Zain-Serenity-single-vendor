@@ -767,3 +767,14 @@ html[data-theme="dark"] .admin-theme .admin-topbar-popover { background:var(--st
 html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.bg-white,.bg-white\/95,.bg-white\/80,.bg-cyan-50,.bg-slate-50) { background:var(--st-paper-muted)!important; }
 html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600) { color:var(--st-forest-ink)!important; }
 html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.text-slate-500,.text-slate-400) { color:var(--st-muted-ink)!important; }
+
+.still-gallery-empty-link { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; margin-top:22px; padding:0 18px; border-radius:999px; background:var(--st-deep-forest); color:#F0F0E7!important; font:9px var(--st-mono); letter-spacing:.11em; }
+.still-gallery-empty-link:hover { background:var(--st-deep-forest-2); }
+.still-gallery-page :where(.text-gray-500,.text-gray-600) { color:var(--st-muted-ink)!important; }
+.still-room-detail-not-found { display:grid; min-height:75svh; place-items:center; padding:clamp(36px,8vw,90px) 20px; background:var(--st-warm-paper); color:var(--st-forest-ink); }
+.still-room-detail-not-found-card { width:min(660px,100%); padding:clamp(28px,6vw,58px); border:1px solid var(--st-line); border-radius:20px; background:var(--st-soft-surface); box-shadow:var(--st-shadow); }
+.still-room-detail-not-found-card>span { color:var(--st-clay-coral); font:9px var(--st-mono); letter-spacing:.16em; }
+.still-room-detail-not-found-code { margin:28px 0 8px; color:var(--st-moss-mineral); font:400 clamp(50px,9vw,86px)/.85 var(--st-serif); letter-spacing:-.06em; }
+.still-room-detail-not-found-card h1 { font:400 clamp(30px,5vw,48px)/1 var(--st-serif); letter-spacing:-.04em; color:var(--st-forest-ink); }
+.still-room-detail-not-found-card>p:not(.still-room-detail-not-found-code) { max-width:480px; margin-top:14px; color:var(--st-muted-ink); font-size:13px; line-height:1.85; }
+.still-room-detail-not-found-card>a { display:inline-flex; align-items:center; gap:10px; min-height:46px; margin-top:26px; padding:0 18px; border-radius:999px; background:var(--st-deep-forest); color:#F0F0E7!important; font:9px var(--st-mono); letter-spacing:.1em; }

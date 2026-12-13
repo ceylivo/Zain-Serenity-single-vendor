@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ImageIcon } from "lucide-react";
 
@@ -98,7 +99,9 @@ export default function GalleryPage() {
             className="text-center py-20 bg-white/50 backdrop-blur-lg rounded-3xl border border-white/80"
           >
             <ImageIcon className="w-12 h-12 text-teal-300 mx-auto mb-4" />
-            <p className="text-gray-500 text-lg">No images yet in this category.</p>
+            <p className="text-gray-500 text-lg">No images have been added to this collection yet.</p>
+            <p className="mt-2 text-sm text-gray-500">Explore the active rooms while the property gallery is being prepared.</p>
+            <Link href="/rooms" className="still-gallery-empty-link">EXPLORE THE ROOMS <ChevronRight size={14} aria-hidden="true" /></Link>
           </motion.div>
         ) : (
           <>

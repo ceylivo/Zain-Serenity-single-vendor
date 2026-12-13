@@ -5,6 +5,7 @@ import User from "@/models/User";
 import Booking from "@/models/Booking";
 import mongoose from "mongoose";
 import type { Metadata } from "next";
+import Link from "next/link";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
@@ -89,9 +90,15 @@ export default async function RoomDetailPage({
   const room = await getRoom(id);
   if (!room) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white via-teal-50/20 to-white">
-        <p className="text-gray-500 text-xl">Room not found or currently unavailable.</p>
-      </div>
+      <section className="still-room-detail-not-found" aria-labelledby="room-unavailable-title">
+        <div className="still-room-detail-not-found-card">
+          <span>THE COLLECTION / ROOM STATUS</span>
+          <p className="still-room-detail-not-found-code">404</p>
+          <h1 id="room-unavailable-title">This room is no longer available.</h1>
+          <p>The listing may have been updated or removed. Return to the room collection to explore the current options.</p>
+          <Link href="/rooms">BACK TO THE ROOM COLLECTION <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
     );
   }
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
