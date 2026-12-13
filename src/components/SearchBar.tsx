@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { Search, Calendar, X } from "lucide-react";
+import { Search, Calendar, X, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4 tracking imports
 
@@ -11,6 +11,7 @@ export default function SearchBar() {
   const router = useRouter();
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
+  const [guests, setGuests] = useState("2");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,10 +19,12 @@ export default function SearchBar() {
     trackSearchAvailability({
       check_in_date: checkIn?.toISOString().split('T')[0],
       check_out_date: checkOut?.toISOString().split('T')[0],
+      guests: Number(guests),
     });
     const params = new URLSearchParams();
     if (checkIn) params.append("checkIn", checkIn.toISOString().split("T")[0]);
     if (checkOut) params.append("checkOut", checkOut.toISOString().split("T")[0]);
+    params.set("guests", guests);
     router.push(`/rooms?${params.toString()}`);
   };
 
@@ -125,6 +128,25 @@ export default function SearchBar() {
             <X size={14} className="sm:w-4 sm:h-4" />
           </button>
         )}
+      </div>
+
+      {/* Guest capacity filter */}
+      <div className="still-search-guests relative min-w-0">
+        <label htmlFor="stay-guests" className="sr-only">Guests</label>
+        <Users className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 pointer-events-none" aria-hidden="true" />
+        <select
+          id="stay-guests"
+          value={guests}
+          onChange={(event) => setGuests(event.target.value)}
+          aria-label="Number of guests"
+          className="w-full bg-transparent text-white pl-8 pr-6 py-3 border-b border-white/30 focus:outline-none focus:border-b-teal-400"
+        >
+          {[1,2,3,4,5,6,7,8,9,10,11,12].map((count) => (
+            <option key={count} value={String(count)} className="text-slate-900">
+              {count} {count === 1 ? "guest" : "guests"}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Search Button — icon only on mobile, text + icon on sm+ */}
