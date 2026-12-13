@@ -228,3 +228,21 @@ test("admin pages remain horizontally contained on a narrow mobile viewport", as
     ).toBeLessThanOrEqual(320);
   }
 });
+
+
+test("admin workspace exposes and persists the shared appearance control", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.evaluate(() => window.localStorage.removeItem("still-theme"));
+  await page.reload();
+  await signInAsAdmin(page);
+  const themeToggle = page.locator(".still-topbar [data-theme-toggle]");
+  await expect(themeToggle).toBeVisible();
+  const current = await page.locator("html").getAttribute("data-theme");
+  await themeToggle.click();
+  const expected = current === "dark" ? "light" : "dark";
+  await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem("still-theme"))).toBe(expected);
+  await page.goto("/admin/settings");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+  await expect(page.locator(".still-topbar [data-theme-toggle]")).toBeVisible();
+});

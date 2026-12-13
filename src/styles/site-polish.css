@@ -824,3 +824,16 @@ html[data-theme="dark"] .sola-homepage :where(.room-card,.rooms-empty-state,.sea
  color:var(--st-forest-ink);
 }
 html[data-theme="dark"] .sola-homepage :where(.room-card h3,.room-card .room-name,.room-card p,.room-card .room-meta) { color:var(--st-forest-ink); }
+
+.admin-theme .still-topbar [data-theme-toggle] {
+ min-height:38px;
+ border:1px solid var(--st-line)!important;
+ background:var(--st-paper-muted)!important;
+ color:var(--st-forest-ink)!important;
+}
+.admin-theme .still-topbar [data-theme-toggle]:hover { border-color:var(--st-clay-coral)!important; background:var(--st-soft-surface)!important; }
+html[data-theme="dark"] .admin-theme .still-topbar [data-theme-toggle] { background:var(--st-deep-forest-2)!important; color:var(--st-forest-ink)!important; }
+@media(max-width:640px) {
+ .admin-theme .still-topbar .still-admin-theme-control { min-width:36px; padding:7px!important; justify-content:center; }
+ .admin-theme .still-topbar .still-admin-theme-control > span:not(.theme-sun) { display:none; }
+}
