@@ -72,11 +72,13 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
 
 test("theme selection persists across navigation and switches the shared palette", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.addInitScript(() => window.localStorage.removeItem("still-theme"));
   await page.goto("/");
+  await page.evaluate(() => window.localStorage.removeItem("still-theme"));
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.locator("[data-theme-toggle]").first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem("still-theme"))).toBe("dark");
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(17, 25, 19)");
   await page.goto("/about");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
