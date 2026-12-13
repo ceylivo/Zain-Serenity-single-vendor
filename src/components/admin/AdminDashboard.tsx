@@ -26,6 +26,7 @@ import {
 } from "recharts";
 import DetailModal from "@/components/admin/DetailModal";
 import DashboardLoader from "@/components/admin/DashboardLoader";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { formatCurrency } from "@/lib/formatCurrency";
 import {
@@ -127,6 +128,8 @@ export default function AdminDashboard() {
     setModalRenderCell(renderCell || undefined);
     setModalOpen(true);
   };
+
+  if (loading || !data) return <AdminPageSkeleton />;
 
   if (loading || !data) {
     return <DashboardLoader />;
