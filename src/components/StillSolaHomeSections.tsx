@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import SearchBar from "@/components/SearchBar";
 
 const pillars = [
   { number: "01", title: "The Discovery", body: "A coastal setting designed around guest comfort, thoughtful details and room to breathe.", icon: "↗", slug: "discovery" },
@@ -59,12 +60,11 @@ export function StillSolaIntroSections() {
 
       <section className="search-band" id="stay-search">
         <div className="wrap search-band-inner">
-          <div>
+          <div className="search-band-heading">
             <div className="eyebrow">YOUR NEXT CHAPTER</div>
             <strong>Find the right room.</strong>
           </div>
-          <p className="search-band-copy">Explore room details, live nightly rates and the available stay options.</p>
-          <Link href="/rooms" className="btn">EXPLORE AVAILABILITY <ArrowUpRight size={15} /></Link>
+          <div className="search-band-form"><SearchBar /></div>
         </div>
       </section>
     </>
