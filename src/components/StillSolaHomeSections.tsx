@@ -64,7 +64,7 @@ export function StillSolaIntroSections() {
             <div className="eyebrow">YOUR NEXT CHAPTER</div>
             <strong>Find the right room.</strong>
           </div>
-          <div className="search-band-form"><SearchBar /></div>
+          <div className="search-band-form"><SearchBar submitLabel="EXPLORE AVAILABILITY" /></div>
         </div>
       </section>
     </>
