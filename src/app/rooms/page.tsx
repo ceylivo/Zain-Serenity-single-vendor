@@ -21,17 +21,14 @@ interface Room {
   roomType?: string; // ← Yeh add kiya gaya hai
 }
 
-// Improved Shimmer Skeleton Card
+// Compact skeleton used during in-page room filter requests.
 function ShimmerCard() {
   return (
-    <div className="bg-white/50 backdrop-blur-xl border border-white/70 rounded-3xl overflow-hidden shadow-lg relative">
-      <div className="h-52 bg-gradient-to-r from-teal-100/60 via-white/80 to-teal-100/60 animate-shimmer bg-[length:200%_100%]" />
-      <div className="p-5 space-y-3">
-        <div className="h-5 bg-gradient-to-r from-gray-200/80 via-teal-100/80 to-gray-200/80 animate-shimmer bg-[length:200%_100%] rounded-full w-3/4" />
-        <div className="h-4 bg-gradient-to-r from-gray-200/80 via-teal-100/80 to-gray-200/80 animate-shimmer bg-[length:200%_100%] rounded-full w-1/2" />
-        <div className="h-10 bg-gradient-to-r from-teal-100/60 via-teal-200/60 to-teal-100/60 animate-shimmer bg-[length:200%_100%] rounded-xl w-full mt-4" />
+    <div className="still-inline-room-skeleton" aria-hidden="true">
+      <div className="still-inline-room-media" />
+      <div className="still-inline-room-body">
+        <span /><span /><span /><i />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -skew-x-12 animate-shine" />
     </div>
   );
 }
