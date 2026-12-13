@@ -23,23 +23,6 @@ const navLinks = [
   { href: "/contact", label: "Contact", icon: Phone },
 ];
 
-function PalmTreeIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 2c-2.5 0-5 1-6.5 3C4 7 3 9 3 12c0 2 1 4 2.5 5.5C7 19 9 20 12 20s5-1 6.5-2.5C20 16 21 14 21 12c0-3-1-5-2.5-7C17 3 14.5 2 12 2z" />
-      <path d="M12 6c-1.5 0-3 .6-4.2 1.8C6.6 9 6 12 6 12s.6 3 1.8 4.2C9 17.4 10.5 18 12 18" />
-    </svg>
-  );
-}
-
 export default function Navbar() {
   const { data: session } = useSession();
   const pathname = usePathname();
