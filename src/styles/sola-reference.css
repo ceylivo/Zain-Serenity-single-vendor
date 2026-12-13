@@ -425,3 +425,21 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:420px){
  .still-rooms-page .rooms-page-inner{width:calc(100% - 28px)}
 }
+
+.room-collection-footer{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:28px}
+.room-collection-footer .meta{font-size:9px;color:#A8B2A4;letter-spacing:.08em}
+.room-collection-footer .btn{min-height:44px}
+.review-moderation-link{display:inline-flex;align-items:center;gap:7px;margin-top:22px}
+.approved-review-empty{position:relative;overflow:hidden;padding:clamp(28px,4vw,52px);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--panel);box-shadow:var(--shadow-sm)}
+.approved-review-kicker{display:flex;align-items:center;gap:9px;color:var(--muted);font:9px var(--mono);letter-spacing:.14em}
+.approved-review-kicker svg{color:var(--coral)}
+.approved-review-mark{position:absolute;right:28px;top:18px;font:120px/.9 var(--display);color:var(--panel-2);pointer-events:none}
+.approved-review-empty blockquote{position:relative;max-width:640px;margin:34px 0 20px;font:400 clamp(25px,3.5vw,43px)/1.13 var(--display);letter-spacing:-.035em;color:var(--text)}
+.approved-review-empty>p{max-width:520px;color:var(--sub);font-size:12px;line-height:1.8}
+.approved-review-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:28px;padding-top:17px;border-top:1px solid var(--border)}
+.approved-review-footer .meta{font-size:9px;letter-spacing:.12em;color:var(--muted)}
+.approved-review-stars{color:var(--coral);letter-spacing:.35em}
+@media(max-width:767px){
+ .room-collection-footer{align-items:flex-start;flex-direction:column}
+ .approved-review-empty blockquote{font-size:clamp(25px,7vw,36px)}
+}
