@@ -212,3 +212,9 @@ html[data-theme="dark"] .still-logo-dark { display:block; }
 html[data-theme="dark"] body :where(input,textarea,select) { background-color:var(--st-soft-surface);color:var(--st-forest-ink);border-color:var(--st-line); }
 
 .still-demo-disclosure { margin-top:18px;color:rgba(240,240,231,.56)!important;font:9px/1.7 var(--st-mono)!important;letter-spacing:.04em;max-width:340px; }
+
+@media(max-width:520px) {
+  .still-topbar-date { display:none!important; }
+  .still-theme-toggle-admin { min-width:36px;padding:8px; }
+  .still-theme-toggle-admin > span:last-child { display:none; }
+}
