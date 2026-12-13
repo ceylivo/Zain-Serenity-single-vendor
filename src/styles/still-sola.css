@@ -210,3 +210,5 @@ html[data-theme="dark"] .still-logo-dark { display:block; }
 .still-entry-mark { display:block;width:min(78vw,360px);height:auto; }
 .still-entry-overlay span { color:var(--st-volt-citron);font:9px/1.4 var(--st-mono);letter-spacing:.2em; }
 html[data-theme="dark"] body :where(input,textarea,select) { background-color:var(--st-soft-surface);color:var(--st-forest-ink);border-color:var(--st-line); }
+
+.still-demo-disclosure { margin-top:18px;color:rgba(240,240,231,.56)!important;font:9px/1.7 var(--st-mono)!important;letter-spacing:.04em;max-width:340px; }
