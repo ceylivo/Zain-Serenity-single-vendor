@@ -37,6 +37,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
   const clearDates = () => {
     setCheckIn(null);
     setCheckOut(null);
+    setDateError("");
   };
 
   return (
@@ -83,7 +84,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
         {checkIn && (
           <button
             type="button"
-            onClick={() => setCheckIn(null)}
+            onClick={() => { setCheckIn(null); setDateError(""); }}
             className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 text-white/60 hover:text-white/90 p-1 transition-colors"
           >
             <X size={14} className="sm:w-4 sm:h-4" />
@@ -127,7 +128,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
         {checkOut && (
           <button
             type="button"
-            onClick={() => setCheckOut(null)}
+            onClick={() => { setCheckOut(null); setDateError(""); }}
             className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 text-white/60 hover:text-white/90 p-1 transition-colors"
           >
             <X size={14} className="sm:w-4 sm:h-4" />
