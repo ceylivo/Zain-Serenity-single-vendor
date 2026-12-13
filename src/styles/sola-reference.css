@@ -281,3 +281,68 @@ html,body{max-width:100%;overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
  .sola-homepage .hero-play,.site-header *,.rooms-showcase *,.review-section *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Reusable public and route-level skeletons. */
+.still-public-skeleton{min-height:68vh;padding:calc(var(--header) + 44px) 0 90px;background:var(--bg);color:var(--text)}
+.still-public-skeleton .skeleton-heading{max-width:760px;margin:0 auto 42px;text-align:center}
+.still-public-skeleton .skeleton-heading-left{margin-left:0;text-align:left}
+.still-public-skeleton .skeleton-line{height:12px;border-radius:5px;background:var(--panel-2);position:relative;overflow:hidden}
+.still-public-skeleton .skeleton-line:after,.still-public-skeleton .skeleton-media:after,.still-public-skeleton .skeleton-button:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(217,251,98,.12),transparent);animation:still-skeleton-shimmer 1.8s ease-in-out infinite}
+.still-public-skeleton .skeleton-eyebrow{width:92px;height:8px;margin:0 auto 18px;background:var(--panel-2)}
+.still-public-skeleton .skeleton-heading-left .skeleton-eyebrow{margin-left:0}
+.still-public-skeleton .skeleton-title{width:min(76%,520px);height:clamp(34px,5vw,62px);margin:0 auto 16px;border-radius:8px}
+.still-public-skeleton .skeleton-heading-left .skeleton-title{margin-left:0}
+.still-public-skeleton .skeleton-description{width:min(78%,410px);height:10px;margin:0 auto}
+.still-public-skeleton .skeleton-heading-left .skeleton-description{margin-left:0}
+.still-public-skeleton .skeleton-filter-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;margin:0 0 24px;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
+.still-public-skeleton .skeleton-filter-row .skeleton-line{height:42px;border:1px solid var(--border);background:var(--bg)}
+.still-public-skeleton .skeleton-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.still-public-skeleton .skeleton-card{overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel)}
+.still-public-skeleton .skeleton-media{height:245px;position:relative;overflow:hidden;background:var(--panel-2)}
+.still-public-skeleton .skeleton-card-body{display:grid;gap:12px;padding:20px}
+.still-public-skeleton .skeleton-card-body .skeleton-eyebrow{width:72px;margin:0}
+.still-public-skeleton .skeleton-card-title{height:24px;width:68%}
+.still-public-skeleton .skeleton-short{width:62%}
+.still-public-skeleton .skeleton-button{position:relative;overflow:hidden;height:42px;margin-top:7px;border-radius:999px;background:var(--panel-2)}
+.still-public-skeleton .skeleton-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@keyframes still-skeleton-shimmer{100%{transform:translateX(100%)}}
+.still-empty-state{border:1px dashed var(--border)!important;border-radius:var(--radius-xl)!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:none!important}
+.still-empty-state h2{font:400 clamp(24px,3vw,34px)/1.08 var(--display)!important;color:var(--text)!important}
+.still-empty-state p{color:var(--sub)!important}
+.still-empty-state>div:first-child{background:var(--panel-2)!important;color:var(--coral)!important}
+.still-admin-loader{display:block;width:min(100%,360px);height:auto}
+.still-admin-loading-kicker{margin-top:25px;color:var(--volt);font:9px/1.5 var(--mono);letter-spacing:.2em}
+.still-admin-loading-title{margin-top:14px;max-width:520px;font:clamp(32px,5vw,52px)/1.02 var(--display);font-weight:400;letter-spacing:-.045em;color:var(--paper)}
+.still-admin-loading-copy{margin-top:12px;color:#A8B2A4;font-size:13px}
+.still-loading-track{width:160px;height:2px;margin:26px auto 0;background:rgba(240,240,231,.18);overflow:hidden}
+.still-loading-track span{display:block;width:42%;height:100%;background:var(--volt);animation:still-admin-progress 1.7s ease-in-out infinite alternate}
+@keyframes still-admin-progress{from{transform:translateX(-10%)}to{transform:translateX(150%)}}
+.still-not-found{min-height:calc(100svh - var(--header));display:grid;place-items:center;overflow:hidden;padding:80px 20px;background:var(--bg);color:var(--text)}
+.still-not-found-content{position:relative;width:min(100%,880px);text-align:center}
+.still-not-found-content:before{content:"";position:absolute;z-index:0;left:50%;top:38%;width:min(78vw,560px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid var(--border);border-radius:50%;pointer-events:none}
+.still-not-found-content>.eyebrow,.still-not-found-number,.still-not-found-copy{position:relative;z-index:1}
+.still-not-found-number{margin:30px 0 25px;font:500 clamp(130px,28vw,280px)/.72 var(--display);letter-spacing:-.09em;color:var(--text)}
+.still-not-found-copy{max-width:520px;margin:42px auto 0}
+.still-not-found-copy h1{font:400 clamp(32px,5vw,52px)/1.04 var(--display);letter-spacing:-.045em}
+.still-not-found-copy p{max-width:430px;margin:15px auto 26px;color:var(--sub);font-size:13px;line-height:1.85}
+@media(max-width:760px){
+ .still-public-skeleton{padding-top:calc(72px + 36px)}
+ .still-public-skeleton .skeleton-filter-row{grid-template-columns:1fr 1fr}
+ .still-public-skeleton .skeleton-card-grid,.still-public-skeleton .skeleton-room-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .still-public-skeleton .skeleton-media{height:180px}
+ .still-public-skeleton .skeleton-card-body{padding:15px}
+ .still-not-found{min-height:70vh;padding:60px 18px}
+ .still-not-found-number{font-size:clamp(125px,35vw,200px)}
+}
+@media(max-width:480px){
+ .still-public-skeleton .skeleton-heading{margin-bottom:28px}
+ .still-public-skeleton .skeleton-filter-row{grid-template-columns:1fr}
+ .still-public-skeleton .skeleton-card-grid,.still-public-skeleton .skeleton-room-grid{grid-template-columns:1fr}
+ .still-public-skeleton .skeleton-media{height:220px}
+ .still-not-found-copy{margin-top:30px}
+ .still-not-found-number{font-size:clamp(110px,38vw,160px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .still-public-skeleton .skeleton-line:after,.still-public-skeleton .skeleton-media:after,.still-public-skeleton .skeleton-button:after,.still-loading-track span{animation:none!important}
+}
