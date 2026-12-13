@@ -1,6 +1,6 @@
 export default function RoomsPageSkeleton() {
   return (
-    <main aria-busy="true" aria-label="Loading rooms" className="still-public-skeleton page-shell">
+    <div role="status" aria-busy="true" aria-label="Loading rooms" className="still-public-skeleton page-shell">
       <div className="wrap">
         <div className="skeleton-heading skeleton-heading-left">
           <div className="skeleton-line skeleton-eyebrow" />
@@ -26,6 +26,6 @@ export default function RoomsPageSkeleton() {
         </div>
       </div>
       <span className="sr-only">Loading rooms…</span>
-    </main>
+    </div>
   );
 }
