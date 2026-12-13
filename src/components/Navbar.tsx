@@ -90,7 +90,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className={headerClasses}>
+    <header className={headerClasses} data-hero={isHero ? "true" : "false"}>
       <style jsx>{`
         .hero-glow-text {
           text-shadow: 0 2px 8px rgba(0,0,0,0.7), 0 0 12px rgba(0,0,0,0.5);
@@ -101,7 +101,7 @@ export default function Navbar() {
         {/* Approved STILL wordmark — the locked landscape mark is reused, never redrawn. */}
         <Link href="/" className="flex items-center shrink-0 pt-1" aria-label="Zain's Serenity home">
           <motion.img
-            src={isHero ? "/brand/still-horizontal-reverse.svg" : "/brand/still-horizontal-light.svg"}
+            src={isHero ? "/brand/still-animated-line-reverse.svg" : "/brand/still-horizontal-light.svg"}
             alt="Zain's Serenity — Hospitality / Stays"
             className={isHero ? "still-brand-lockup-hero" : "still-brand-lockup"}
             initial={false}
