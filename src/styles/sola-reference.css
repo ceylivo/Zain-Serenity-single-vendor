@@ -453,3 +453,15 @@ html,body{max-width:100%;overflow-x:clip}
 .search-band .still-search-panel .still-search-guests svg{display:none}
 .search-band .still-search-panel .still-search-guests select{display:block;width:100%;padding:4px 0;border:0;border-radius:0;background:transparent;color:var(--forest);font-size:13px;outline:none;appearance:none}
 @media(max-width:767px){.sola-homepage .hero-search .still-search-panel .still-search-guests{grid-column:1/-1}}
+
+@media(min-width:768px) and (max-width:1040px){
+ .site-header .site-nav{display:none}
+ .site-header .mobile-menu{display:grid;place-items:center}
+ .site-header .header-auth{display:none}
+ .site-header .header-actions{gap:12px}
+ .site-header .header-book-link{display:inline-flex}
+ .site-header .mobile-nav-panel{min-width:min(100%,420px);left:auto}
+}
+@media(max-width:767px){
+ .site-header .mobile-nav-panel{max-height:calc(100svh - 72px);overflow:auto;overscroll-behavior:contain}
+}
