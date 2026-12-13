@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import SearchBar from "@/components/SearchBar";
 
 const scenes = [
-  { title: "Aerial Awakening", copy: "Drone cameras rise over Crystal Cove — turquoise shallows, volcanic cliffs and a sky that never ends.", start: 0, end: 7 },
+  { title: "Aerial Awakening", copy: "Drone cameras rise over Crystal Cove: turquoise shallows, volcanic cliffs and a sky that never ends.", start: 0, end: 7 },
   { title: "Rush of the Waves", copy: "Water bikes carve white arcs across the lagoon — pure energy with a backdrop of paradise.", start: 7, end: 13 },
   { title: "Sky Symphony", copy: "A choreographed drone show lights up the ocean sky, where technology dances with the sea breeze.", start: 13, end: 19 },
   { title: "Beneath the Surface", copy: "Coral gardens, shimmering schools of fish and clear water reveal another world below.", start: 19, end: 25 },
