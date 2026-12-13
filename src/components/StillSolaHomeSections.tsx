@@ -3,10 +3,10 @@ import { ArrowUpRight } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 
 const pillars = [
-  { number: "01", title: "The Discovery", body: "A coastal setting designed around guest comfort, thoughtful details and room to breathe.", icon: "↗", slug: "discovery" },
-  { number: "02", title: "Eco-conscious design", body: "A quieter relationship with the landscape. Publish verified sustainability practices only.", icon: "⌁", slug: "sustainability" },
-  { number: "03", title: "A world of flavours", body: "Local ingredients, considered menus and the pleasure of gathering around a table.", icon: "✳", slug: "dining" },
-  { number: "04", title: "Wellness & care", body: "Space to slow down, restore and reconnect with the things that matter.", icon: "♡", slug: "wellness" },
+  { number: "01", title: "The Discovery", body: "A coastal setting designed around guest comfort.", icon: "↗", slug: "discovery" },
+  { number: "02", title: "Eco-conscious design", body: "Sustainable luxury — publish verified practices only.", icon: "⌁", slug: "sustainability" },
+  { number: "03", title: "A world of flavours", body: "Dining story, local ingredients and culinary experiences.", icon: "✳", slug: "dining" },
+  { number: "04", title: "Wellness & care", body: "Spa, yoga and personal host experience.", icon: "♡", slug: "wellness" },
 ];
 
 export function StillSolaIntroSections() {
