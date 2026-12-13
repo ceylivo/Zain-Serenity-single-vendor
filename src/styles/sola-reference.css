@@ -379,3 +379,49 @@ html,body{max-width:100%;overflow-x:clip}
  .search-band .search-band-form .still-search-panel{grid-template-columns:1fr}
  .search-band .search-band-form .still-search-panel button[type=submit]{grid-column:auto}
 }
+
+
+/* Shared interior-page theme bridge. Keeps route behavior intact while unifying the visual language. */
+.still-interior-main{min-width:0;max-width:100%;overflow-x:clip;background:var(--bg);color:var(--text)}
+.still-interior-main :where(section,article,aside,div,form,main){min-width:0}
+.still-interior-main :where(img,video,svg,canvas){max-width:100%}
+.still-interior-main :where(input,select,textarea,button){max-width:100%;min-width:0}
+.still-interior-main :where(p,h1,h2,h3,h4,a,span,label,strong){overflow-wrap:anywhere}
+.still-interior-main :where(.max-w-6xl,.max-w-7xl){width:min(var(--max),calc(100% - 64px));margin-inline:auto}
+.still-interior-main :where(.bg-gradient-to-b,.bg-gradient-to-br,.bg-gradient-to-r){background-image:none!important;background-color:var(--bg)!important}
+.still-interior-main :where(.bg-white,.bg-white\/40,.bg-white\/50,.bg-white\/60,.bg-white\/70,.bg-white\/80,.bg-white\/90){background-color:var(--panel)!important}
+.still-interior-main :where(.bg-teal-50,.bg-teal-50\/20,.bg-teal-50\/30,.bg-teal-100,.bg-emerald-50){background-color:var(--panel-2)!important}
+.still-interior-main :where(.bg-teal-500,.bg-teal-600,.bg-emerald-500,.bg-emerald-600,.bg-gradient-to-r){background-image:none!important;background-color:var(--forest)!important;color:var(--paper)!important}
+.still-interior-main :where(.text-gray-800,.text-gray-900,.text-slate-800,.text-slate-900,.text-teal-700,.text-teal-800,.text-emerald-700){color:var(--text)!important}
+.still-interior-main :where(.text-gray-500,.text-gray-600,.text-slate-500,.text-slate-600,.text-teal-600,.text-emerald-600){color:var(--sub)!important}
+.still-interior-main :where(.border-white,.border-white\/50,.border-white\/60,.border-white\/70,.border-white\/80,.border-gray-100,.border-gray-200,.border-teal-100){border-color:var(--border)!important}
+.still-interior-main :where(.shadow-lg,.shadow-xl,.shadow-2xl){box-shadow:var(--shadow-sm)!important}
+.still-interior-main :where(.rounded-3xl){border-radius:var(--radius-lg)!important}
+.still-interior-main :where(input,select,textarea){border-color:var(--border)!important;background:var(--panel)!important;color:var(--text)!important}
+.still-interior-main :where(input,select,textarea)::placeholder{color:var(--muted)!important}
+.still-interior-main :where(table){width:100%;border-collapse:collapse}
+.still-interior-main :where(.overflow-x-auto,.table-scroll){max-width:100%;overscroll-behavior-x:contain}
+.still-interior-main :where(.animate-pulse,.animate-shimmer,.animate-shine){animation-duration:1.8s}
+.still-interior-main .still-room-card{background:var(--panel)!important;border-color:var(--border)!important}
+.still-interior-main .still-room-card :where(h3){color:var(--text)!important}
+.still-interior-main .still-room-card :where(p){color:var(--sub)!important}
+.still-interior-main .still-room-card :where(a){background:var(--forest)!important;color:var(--paper)!important}
+.still-rooms-page{min-height:100svh;padding-block:24px 80px;background:var(--bg)!important;color:var(--text);overflow:clip}
+.still-rooms-page .rooms-page-inner{width:min(var(--max),calc(100% - 64px));padding-top:30px}
+.still-rooms-page h1{font:400 clamp(48px,6vw,76px)/.96 var(--display);letter-spacing:-.055em;color:var(--text)!important}
+.still-rooms-page h1 span{background:none!important;color:var(--text)!important}
+.still-rooms-page .rooms-page-inner>div:first-child p{color:var(--sub)!important;font-size:13px}
+.still-rooms-page .rooms-page-inner .room-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel);box-shadow:var(--shadow-sm)}
+.still-rooms-page .rooms-page-inner .room-card .room-info h3{color:var(--text)!important}
+.still-rooms-page .rooms-page-inner .room-card .room-info p{color:var(--text)!important}
+.still-rooms-page .rooms-page-inner .room-card .room-info a{background:var(--forest)!important;color:var(--paper)!important}
+.still-rooms-page .room-empty-state{margin-top:24px}
+.still-rooms-page .room-empty-state .btn{background:var(--forest);color:var(--paper)}
+@media(max-width:767px){
+ .still-interior-main :where(.max-w-6xl,.max-w-7xl){width:calc(100% - 36px)}
+ .still-rooms-page .rooms-page-inner{width:calc(100% - 36px);padding-top:22px}
+ .still-rooms-page .rooms-page-inner>div:first-child{gap:18px}
+}
+@media(max-width:420px){
+ .still-rooms-page .rooms-page-inner{width:calc(100% - 28px)}
+}
