@@ -42,7 +42,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:var(--deep);--panel:#17221B;--pan
 
 
 /* Live component bridge: retain application data and interactions, apply the SOLA layout. */
-.sola-homepage{width:100%;max-width:100%;overflow:clip;background:var(--bg);color:var(--text)}
+.sola-homepage{width:100%;max-width:100%;overflow-x:clip;overflow-y:visible;background:var(--bg);color:var(--text)}
 .sola-homepage :where(section,article,aside,div,form){min-width:0}
 .sola-homepage :where(img,video,svg){max-width:100%}
 .sola-homepage .hero{min-height:820px;height:min(100svh,980px);max-height:1040px}
@@ -149,7 +149,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:var(--deep);--panel:#17221B;--pan
 .gallery-lightbox-prev{left:16px;top:50%;transform:translateY(-50%)}
 .gallery-lightbox-next{right:16px;top:50%;transform:translateY(-50%)}
 .gallery-lightbox-caption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:16px;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:12px}
-.still-public-main{min-width:0;width:100%;max-width:100%;overflow:clip;background:var(--bg);color:var(--text)}
+.still-public-main{min-width:0;width:100%;max-width:100%;overflow-x:clip;overflow-y:visible;background:var(--bg);color:var(--text)}
 .still-public-main :where(main,section,article,div,form){min-width:0}
 .still-public-main :where(img,video,svg,canvas){max-width:100%}
 .still-public-main :where(input,select,textarea,button){max-width:100%}
