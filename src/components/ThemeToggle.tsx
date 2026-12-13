@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
@@ -13,6 +13,7 @@ function applyTheme(theme: Theme) {
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useState<Theme>("light");
+  const userInteracted = useRef(false);
   const dark = theme === "dark";
 
   useEffect(() => {
@@ -21,8 +22,10 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       ? stored
       : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
-    applyTheme(initial);
-    setTheme(initial);
+    if (!userInteracted.current) {
+      applyTheme(initial);
+      setTheme(initial);
+    }
 
     const syncTheme = (event: Event) => {
       const requested = (event as CustomEvent<Theme>).detail;
@@ -47,6 +50,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   }, []);
 
   function toggle() {
+    userInteracted.current = true;
     const next: Theme = dark ? "light" : "dark";
     applyTheme(next);
     window.localStorage.setItem("still-theme", next);
