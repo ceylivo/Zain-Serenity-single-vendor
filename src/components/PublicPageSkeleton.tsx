@@ -1,6 +1,6 @@
-export default function PublicPageSkeleton() {
+export default function PublicPageSkeleton({ home = false }: { home?: boolean }) {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading page" className="still-public-skeleton page-shell">
+    <div role="status" aria-busy="true" aria-label="Loading page" className={`still-public-skeleton page-shell ${home ? "still-public-skeleton-home" : ""}`}>
       <div className="wrap">
         <div className="skeleton-heading">
           <div className="skeleton-line skeleton-eyebrow" />
