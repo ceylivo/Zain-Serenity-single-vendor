@@ -139,25 +139,36 @@ export default function Footer() {
         {/* Contact */}
         <motion.div custom={2} variants={columnVariants}>
           <h5 className="font-semibold text-gray-800 mb-3">Reach Us</h5>
-          <div className="space-y-3 text-sm text-gray-600">
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <MapPin size={16} className="text-teal-600" /> {property.address}
-            </motion.p>
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <Phone size={16} className="text-teal-600" /> {property.contactPhone}
-            </motion.p>
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <Mail size={16} className="text-teal-600" /> {property.contactEmail}
-            </motion.p>
+          <div className="still-footer-contact-list space-y-3 text-sm text-gray-600">
+            {property.address?.trim() && (
+              <motion.a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.address)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="still-footer-contact-link flex items-center gap-2 transition"
+                whileHover={{ x: 4 }}
+              >
+                <MapPin size={16} aria-hidden="true" /> <span>{property.address}</span>
+              </motion.a>
+            )}
+            {property.contactPhone?.trim() && (
+              <motion.a
+                href={`tel:${property.contactPhone.replace(/[^0-9+]/g, "")}`}
+                className="still-footer-contact-link flex items-center gap-2 transition"
+                whileHover={{ x: 4 }}
+              >
+                <Phone size={16} aria-hidden="true" /> <span>{property.contactPhone}</span>
+              </motion.a>
+            )}
+            {property.contactEmail?.trim() && (
+              <motion.a
+                href={`mailto:${property.contactEmail}`}
+                className="still-footer-contact-link flex items-center gap-2 transition"
+                whileHover={{ x: 4 }}
+              >
+                <Mail size={16} aria-hidden="true" /> <span>{property.contactEmail}</span>
+              </motion.a>
+            )}
           </div>
         </motion.div>
 

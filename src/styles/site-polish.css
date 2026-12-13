@@ -1018,3 +1018,10 @@ html[data-theme="dark"] .contact-input-wrap input,html[data-theme="dark"] .conta
 .admin-skeleton-board-card { margin-top:14px; padding:15px; border:1px solid var(--st-line); border-radius:13px; background:var(--st-warm-paper); }
 @media(max-width:900px) { .admin-skeleton-board { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:640px) { .admin-skeleton-board { grid-template-columns:1fr; } }
+
+
+.still-footer-contact-list { min-width:0; }
+.still-footer-contact-link { min-width:0; color:rgba(240,240,231,.72)!important; font-size:11px; line-height:1.65; overflow-wrap:anywhere; }
+.still-footer-contact-link:hover { color:var(--st-volt-citron)!important; }
+.still-footer-contact-link svg { flex:none; color:var(--st-volt-citron)!important; }
+.still-footer-contact-link span { min-width:0; }
