@@ -443,3 +443,13 @@ html,body{max-width:100%;overflow-x:clip}
  .room-collection-footer{align-items:flex-start;flex-direction:column}
  .approved-review-empty blockquote{font-size:clamp(25px,7vw,36px)}
 }
+
+/* Compact guest selector mirrors the approved reference booking panel. */
+.sola-homepage .hero-search .still-search-panel .still-search-guests{position:relative;min-width:0;min-height:50px;border-bottom:1px solid rgba(241,239,230,.25);padding:0 2px 7px}
+.sola-homepage .hero-search .still-search-panel .still-search-guests svg{position:absolute;left:0;top:18px;display:block;width:14px;height:14px}
+.sola-homepage .hero-search .still-search-panel .still-search-guests select{display:block;width:100%;padding:10px 2px 5px 23px;border:0;border-radius:0;background:transparent;color:var(--paper);font-size:13px;outline:none;appearance:none}
+.sola-homepage .hero-search .still-search-panel .still-search-guests select option,.search-band .still-search-panel .still-search-guests select option{color:#17211B;background:#F1EFE6}
+.search-band .still-search-panel .still-search-guests{position:relative;min-width:0;border-bottom:1px solid rgba(23,33,27,.28);padding-bottom:7px}
+.search-band .still-search-panel .still-search-guests svg{display:none}
+.search-band .still-search-panel .still-search-guests select{display:block;width:100%;padding:4px 0;border:0;border-radius:0;background:transparent;color:var(--forest);font-size:13px;outline:none;appearance:none}
+@media(max-width:767px){.sola-homepage .hero-search .still-search-panel .still-search-guests{grid-column:1/-1}}
