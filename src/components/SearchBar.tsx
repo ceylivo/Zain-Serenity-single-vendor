@@ -6,15 +6,21 @@ import "react-datepicker/dist/react-datepicker.css";
 import { Search, Calendar, X, Users } from "lucide-react";
 import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4 tracking imports
 
-export default function SearchBar() {
+export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { submitLabel?: string }) {
   const router = useRouter();
   const guestsId = useId();
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [guests, setGuests] = useState("2");
+  const [dateError, setDateError] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (Boolean(checkIn) !== Boolean(checkOut)) {
+      setDateError("Choose both arrival and departure dates, or clear both dates.");
+      return;
+    }
+    setDateError("");
     // GA4: search_availability event
     trackSearchAvailability({
       check_in_date: checkIn?.toISOString().split('T')[0],
@@ -50,6 +56,7 @@ export default function SearchBar() {
           selected={checkIn}
           onChange={(date: Date | null) => {
             setCheckIn(date);
+            setDateError("");
             // GA4: select_date event for check-in
             if (date) {
               trackSelectDate({
@@ -94,6 +101,7 @@ export default function SearchBar() {
           selected={checkOut}
           onChange={(date: Date | null) => {
             setCheckOut(date);
+            setDateError("");
             // GA4: select_date event for check-out
             if (date) {
               trackSelectDate({
@@ -149,7 +157,7 @@ export default function SearchBar() {
       {/* Search Button — icon only on mobile, text + icon on sm+ */}
       <button
         type="submit"
-        aria-label="Search"
+        aria-label={submitLabel}
         className="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-500 
                    text-white rounded-xl font-semibold 
                    flex items-center justify-center gap-2 
@@ -157,8 +165,10 @@ export default function SearchBar() {
                    px-3 py-2.5 sm:px-6 sm:py-3.5"
       >
         <Search size={18} className="sm:w-5 sm:h-5" />
-        <span className="hidden sm:inline">Search</span>
+        <span>{submitLabel}</span>
       </button>
+
+      {dateError && <p className="still-search-error" role="alert">{dateError}</p>}
 
       {/* Clear Dates – small, absolute top-right */}
       {checkIn && checkOut && (
