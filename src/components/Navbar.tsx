@@ -54,14 +54,13 @@ export default function Navbar() {
     <header className={`site-header ${isHero ? "" : "scrolled"}`} data-hero={isHero ? "true" : "false"}>
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="Zain's Serenity home">
-          <img
-            src={isHero ? "/brand/still-horizontal-reverse.svg" : "/brand/still-horizontal-light.svg"}
-            alt="Zain's Serenity — Hospitality / Stays"
-            className="header-lockup"
-            width="248"
-            height="62"
-            fetchPriority="high"
-          />
+          <span className="brand-symbol">
+            <img src="/brand/favicon-dark.svg" alt="" width="48" height="48" fetchPriority="high" />
+          </span>
+          <span className="brand-word">
+            <strong>Zain's Serenity</strong>
+            <small>STILL · HOSPITALITY / STAYS</small>
+          </span>
         </Link>
 
         <nav className="site-nav" aria-label="Main navigation">
