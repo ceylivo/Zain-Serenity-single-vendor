@@ -121,7 +121,7 @@ export default function AdminTopbar({
           <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
-        <div className="flex items-center gap-1 text-slate-500 border-l border-slate-200 pl-2 sm:pl-3 ml-1">
+        <div className="still-topbar-date flex items-center gap-1 text-slate-500 border-l border-slate-200 pl-2 sm:pl-3 ml-1">
           <Clock size={13} className="sm:w-4 sm:h-4 text-cyan-500" />
           <span className="text-[10px] sm:text-xs font-medium tabular-nums">
             {dateString} · {timeString}
