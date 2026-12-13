@@ -27,8 +27,6 @@ export default function StillSolaHero() {
   const [activeScene, setActiveScene] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [heroCopy, setHeroCopy] = useState("");
-  const [hasRequestedVideo, setHasRequestedVideo] = useState(false);
 
   const loadAndPlay = useCallback(async () => {
     const video = videoRef.current;
@@ -40,24 +38,12 @@ export default function StillSolaHero() {
         video.load();
       }
     }
-    setHasRequestedVideo(true);
     try {
       await video.play();
       setPlaying(true);
     } catch {
       setPlaying(false);
     }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        if (data?.heroDescription) setHeroCopy(String(data.heroDescription));
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -144,8 +130,8 @@ export default function StillSolaHero() {
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.42, ease: [0.2, 0.72, 0.2, 1] }}
           >
-            <h1>{activeScene === 0 ? <>A slower way<br />to <em>feel alive.</em></> : <>{scene.title}<br /><em>feel alive.</em></>}</h1>
-            <p className="hero-copy">{heroCopy || scene.copy}</p>
+            <h1>A slower way<br />to <em>feel alive.</em></h1>
+            <p className="hero-copy"><strong className="hero-scene-name">{scene.title}</strong> — {scene.copy}</p>
           </motion.div>
         </AnimatePresence>
         <div className="hero-cta">
@@ -192,7 +178,6 @@ export default function StillSolaHero() {
         </div>
         <a className="hero-scroll" href="#intro"><span className="scroll-line" />SCROLL TO EXPLORE</a>
       </div>
-      {!hasRequestedVideo && <span className="sr-only">The hero film loads when the hero enters view, unless reduced motion or data-saving is enabled.</span>}
     </section>
   );
 }
