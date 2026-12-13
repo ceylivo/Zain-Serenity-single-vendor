@@ -91,6 +91,7 @@ export default function AdminSidebar({
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               onClick={closeSidebar}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative ${
                 active
