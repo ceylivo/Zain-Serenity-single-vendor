@@ -1,6 +1,6 @@
 export default function PublicPageSkeleton() {
   return (
-    <main aria-busy="true" aria-label="Loading page" className="still-public-skeleton page-shell">
+    <div role="status" aria-busy="true" aria-label="Loading page" className="still-public-skeleton page-shell">
       <div className="wrap">
         <div className="skeleton-heading">
           <div className="skeleton-line skeleton-eyebrow" />
@@ -25,6 +25,6 @@ export default function PublicPageSkeleton() {
         </div>
       </div>
       <span className="sr-only">Loading content…</span>
-    </main>
+    </div>
   );
 }
