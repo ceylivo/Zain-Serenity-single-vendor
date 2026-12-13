@@ -20,7 +20,7 @@ function AdminLoadingScreen() {
         transition={{ duration: .55, ease: "easeOut" }}
       >
         <img
-          src="/brand/still-animated-loader-horizontal.svg"
+          src="/brand/still-animated-loader-reverse.svg"
           alt="Zain's Serenity"
           className="still-admin-loader"
         />
