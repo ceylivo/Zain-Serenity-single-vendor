@@ -99,6 +99,7 @@ export default function Footer() {
         <motion.div custom={0} variants={columnVariants}>
           <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" className="still-footer-logo mb-5" />
           <p className="still-footer-kicker">STAY · RELAX · ENJOY</p>
+          <p className="still-demo-disclosure">Portfolio showcase · Property details, facilities and guest stories are illustrative demo content.</p>
           <p className="text-gray-600 text-sm leading-relaxed">
             {property.description}
           </p>
