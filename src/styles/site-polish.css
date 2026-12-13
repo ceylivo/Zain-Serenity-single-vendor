@@ -751,3 +751,19 @@ html[data-theme="dark"] .still-room-detail-reviews :where(.text-gray-900,.text-g
 @media(prefers-reduced-motion:reduce) {
  .still-gallery-skeleton-card span::after { animation:none!important; }
 }
+
+/* Admin topbar overlays follow the selected appearance too. */
+.admin-theme .admin-topbar-popover {
+ background:var(--st-soft-surface)!important;
+ border-color:var(--st-line)!important;
+ color:var(--st-forest-ink)!important;
+ box-shadow:var(--st-shadow)!important;
+}
+.admin-theme .admin-topbar-popover :where(.border-cyan-100\/50,.border-cyan-100\/60,.border-slate-100,.border-slate-200) { border-color:var(--st-line)!important; }
+.admin-theme .admin-topbar-popover :where(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600) { color:var(--st-forest-ink)!important; }
+.admin-theme .admin-topbar-popover :where(.text-slate-500,.text-slate-400) { color:var(--st-muted-ink)!important; }
+.admin-theme .admin-topbar-popover :where(.hover\:bg-cyan-50:hover,.hover\:bg-slate-50:hover) { background:var(--st-paper-muted)!important; }
+html[data-theme="dark"] .admin-theme .admin-topbar-popover { background:var(--st-soft-surface)!important; }
+html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.bg-white,.bg-white\/95,.bg-white\/80,.bg-cyan-50,.bg-slate-50) { background:var(--st-paper-muted)!important; }
+html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600) { color:var(--st-forest-ink)!important; }
+html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.text-slate-500,.text-slate-400) { color:var(--st-muted-ink)!important; }

@@ -1,4 +1,4 @@
-type Variant = "home" | "about" | "contact" | "gallery" | "booking" | "room" | "generic";
+type Variant = "home" | "about" | "contact" | "gallery" | "booking" | "rooms" | "room" | "generic";
 
 const config: Record<Variant, { label: string; title: string; description: string; blocks: number }> = {
   home: { label: "STILL / A COASTAL STATE OF MIND", title: "A slower way to feel alive.", description: "A considered stay, shaped by the sea.", blocks: 3 },
@@ -6,6 +6,7 @@ const config: Record<Variant, { label: string; title: string; description: strin
   contact: { label: "STILL / GET IN TOUCH", title: "A conversation starts somewhere.", description: "Find the property details and send a note to the team.", blocks: 2 },
   gallery: { label: "THE PROPERTY / GALLERY", title: "Collected moments.", description: "A closer look at the rooms, spaces and details.", blocks: 8 },
   booking: { label: "YOUR STAY / RESERVATION", title: "Make room for a little wonder.", description: "Confirm the details of your stay.", blocks: 2 },
+  rooms: { label: "THE COLLECTION / FIND YOUR ROOM", title: "A space to settle in.", description: "Explore room details, guest capacity, amenities and nightly rates.", blocks: 3 },
   room: { label: "THE COLLECTION / ROOM DETAILS", title: "A space to settle in.", description: "Room details, availability and guest information.", blocks: 3 },
   generic: { label: "STILL / THE GUEST EXPERIENCE", title: "Your stay, thoughtfully considered.", description: "Preparing the details for your visit.", blocks: 3 },
 };
@@ -13,6 +14,7 @@ const config: Record<Variant, { label: string; title: string; description: strin
 export default function PublicPageSkeleton({ variant = "generic" }: { variant?: Variant }) {
   const page = config[variant];
   const gallery = variant === "gallery";
+  const roomCollection = variant === "rooms";
   const split = variant === "contact" || variant === "booking" || variant === "room";
 
   return (

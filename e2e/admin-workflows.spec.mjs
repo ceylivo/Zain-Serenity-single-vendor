@@ -208,6 +208,16 @@ test("admin pages remain horizontally contained on a narrow mobile viewport", as
     "/admin/messages",
     "/admin/payments",
     "/admin/users",
+    "/admin/cancellations",
+    "/admin/reviews",
+    "/admin/enquiries",
+    "/admin/audit-logs",
+    "/admin/analytics",
+    "/admin/reports",
+    "/admin/visitors",
+    "/admin/emails",
+    "/admin/rooms/new",
+    "/admin/demo",
   ];
   for (const route of routes) {
     await page.goto(route);
