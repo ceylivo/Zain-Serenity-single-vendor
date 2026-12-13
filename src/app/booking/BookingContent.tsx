@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { trackBeginCheckout, trackAddGuest } from "@/lib/ga4"; // ← GA4 tracking imports
 import {
   CalendarDays, Users, DollarSign, AlertCircle,
-  Plus, Minus, Star, Wifi, Mountain, Car, Coffee,
+  Plus, Minus, Star,
   MessageSquare, Loader2, ArrowLeft, Info, ChevronDown,
   Baby, Check
 } from "lucide-react";
@@ -17,20 +17,12 @@ import Link from "next/link";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
-const amenities = [
-  { icon: Wifi, label: "Free Wi-Fi" },
-  { icon: Mountain, label: "Mountain View" },
-  { icon: Coffee, label: "Breakfast Included" },
-  { icon: Car, label: "Free Parking" },
-];
-
 const SPECIAL_REQUEST_OPTIONS = [
-  "Extra pillows",
-  "Late check-out",
-  "Early check-in",
+  "Extra pillows request",
+  "Early check-in request",
   "Late check-out request",
   "Accessibility requirements",
-  "Extra bedding request",
+  "Additional bedding request",
   "Special occasion",
 ];
 
@@ -255,13 +247,17 @@ export default function BookingContent() {
                 {money(pricePerNight)}
                 <span className="text-sm text-gray-500 font-normal"> / night</span>
               </p>
-              <div className="flex flex-wrap gap-3 mt-3">
-                {amenities.map((item, i) => (
-                  <div key={i} className="flex items-center gap-1 text-gray-600 text-sm">
-                    <item.icon size={14} className="text-teal-600" />
-                    {item.label}
-                  </div>
-                ))}
+              <div className="flex flex-wrap gap-3 mt-3" aria-label="Room amenities">
+                {roomDetails?.amenities?.length ? (
+                  roomDetails.amenities.slice(0, 5).map((amenity, i) => (
+                    <div key={amenity + "-" + i} className="flex min-w-0 items-center gap-1.5 text-gray-600 text-sm">
+                      <Check size={14} className="text-teal-600" aria-hidden="true" />
+                      <span>{amenity}</span>
+                    </div>
+                  ))
+                ) : (
+                  <span className="text-sm text-gray-500">Room amenities have not been listed for this room.</span>
+                )}
               </div>
             </div>
           </div>
