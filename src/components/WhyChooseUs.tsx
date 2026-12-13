@@ -260,7 +260,7 @@ export default function WhyChooseUs() {
     <section
       id="why-choose-us"
       ref={sectionRef}
-      className="relative"
+      className="still-why-story relative"
       style={{ height: `${phases.length * 100}vh` }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-gradient-to-br from-white via-teal-50/40 to-white">

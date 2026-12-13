@@ -93,32 +93,30 @@ export default function Navbar() {
           />
         </Link>
 
-        {/* DESKTOP CENTER LINKS (only when NOT hero) */}
-        {!isHero && (
-          <div className="hidden md:flex items-center space-x-6 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
+        {/* Primary navigation stays visible over the hero film and interior pages. */}
+        <div className="still-primary-nav hidden md:flex items-center space-x-6 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
             {navLinks.slice(1, 5).map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative text-[var(--st-forest-ink)] hover:text-[var(--st-muted-ink)] transition font-medium text-xs uppercase tracking-[0.14em] ${
-                    isActive ? "text-teal-600" : ""
-                  }`}
+                  className={`relative transition font-medium text-[10px] uppercase tracking-[0.16em] ${
+                    isHero ? "text-white/85 hover:text-white" : "text-[var(--st-forest-ink)] hover:text-[var(--st-muted-ink)]"
+                  } ${isActive ? "still-nav-active" : ""}`}
                 >
                   {link.label}
                   {isActive && (
                     <motion.div
                       layoutId="underline"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-teal-500 rounded-full"
+                      className="still-nav-underline absolute -bottom-2 left-0 right-0 h-px rounded-full"
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     />
                   )}
                 </Link>
               );
             })}
-          </div>
-        )}
+        </div>
 
         {/* DESKTOP RIGHT */}
         <div className="hidden md:flex items-start gap-2">\n          <ThemeToggle className={isHero ? "still-theme-toggle-hero" : ""} />

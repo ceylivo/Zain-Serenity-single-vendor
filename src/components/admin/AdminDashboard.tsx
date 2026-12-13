@@ -154,7 +154,7 @@ export default function AdminDashboard() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      <div className="still-admin-dashboard relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
         <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Header with refresh button */}
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

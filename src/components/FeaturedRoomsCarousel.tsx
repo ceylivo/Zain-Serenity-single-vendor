@@ -104,7 +104,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
   };
 
   return (
-    <div className="relative w-full overflow-hidden">
+    <div className="still-featured-rooms relative w-full overflow-hidden">
       {/* ✦ Redesigned Elegant Heading ✦ */}
       <div className="relative z-10 text-center mb-8 md:mb-12">
         <motion.span
