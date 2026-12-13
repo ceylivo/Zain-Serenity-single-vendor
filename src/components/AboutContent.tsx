@@ -40,114 +40,106 @@ import Image from "next/image";
 const heroPhases = [
   {
     id: 1,
-    heading: "The Discovery",
-    sub: "A coastal setting designed around guest comfort",
-    quote:
-      "“A slower pace, thoughtful spaces and a closer connection to the coast.”",
+    heading: "Find your room",
+    sub: "Explore the collection and compare the details that matter",
+    quote: "A considered stay starts with a clear view of your options.",
     image: "/images/about/discovery.jpg",
   },
   {
     id: 2,
-    heading: "The First Stone",
-    sub: "From bamboo pavilion to a dream",
-    quote:
-      "“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)",
+    heading: "Plan your dates",
+    sub: "Choose check-in, check-out and the right guest count",
+    quote: "See the information you need before sending a reservation request.",
     image: "/images/about/first-stone.jpg",
   },
   {
     id: 3,
-    heading: "Rising from the Shore",
-    sub: "A sanctuary carved from volcanic rock",
-    quote: "",
+    heading: "Make it yours",
+    sub: "Review configured services, arrival notes and property policies",
+    quote: "Every useful detail belongs where guests can find it.",
     image: "/images/about/rising.jpg",
   },
   {
     id: 4,
-    heading: "More Than a Resort",
-    sub: "A legacy of community and conservation",
-    quote:
-      "“Every detail should help guests feel welcome, comfortable and connected to the place.”",
+    heading: "Stay connected",
+    sub: "Keep your reservation information and property contact details close",
+    quote: "Clear communication makes the journey easier from the first enquiry.",
     image: "/images/about/the-soul.jpg",
   },
 ];
 
 const milestones = [
-  { year: "2009", event: "The fictional coastal property concept is introduced.", icon: Mountain },
-  { year: "2011", event: "The sample guest arrival and room experience is developed.", icon: Home },
-  { year: "2013", event: "Room categories and illustrative stay options are expanded.", icon: Building2 },
-  { year: "2015", event: "Dining and local-experience content is added to the showcase.", icon: UtensilsCrossed },
-  { year: "2017", event: "Guest service and property operations workflows are refined.", icon: Trophy },
-  { year: "2019", event: "Optional wellness and relaxation experiences are introduced.", icon: Sparkles },
-  { year: "2021", event: "Arrival, departure and activity information is expanded.", icon: Anchor },
-  { year: "2023", event: "Guest workspace and reservation tools are introduced.", icon: BedDouble },
-  { year: "2025", event: "The hospitality showcase receives a new feature and quality review.", icon: Globe },
+  { year: "01", event: "Explore active rooms and compare capacity, rates, amenities and photographs.", icon: BedDouble },
+  { year: "02", event: "Choose check-in and check-out dates, then enter the number of guests.", icon: Clock },
+  { year: "03", event: "Review available add-on services, arrival instructions and the cancellation policy.", icon: Sparkles },
+  { year: "04", event: "Send the reservation request with guest details and any special requests.", icon: Shield },
+  { year: "05", event: "Return to your guest account to review booking information and contact the property team.", icon: Globe },
 ];
 
 const values = [
   {
-    icon: Shield,
-    label: "Guest comfort & safety information",
-    desc: "Use this section to publish the property's verified cleanliness, accessibility and guest-safety procedures.",
+    icon: BedDouble,
+    label: "Room information that matters",
+    desc: "Explore each room's photographs, guest capacity, amenities, nightly rate and availability details before choosing.",
   },
   {
-    icon: Leaf,
-    label: "Sustainable Luxury",
-    desc: "Replace this sample copy with verified sustainability practices and measurable property initiatives.",
+    icon: Clock,
+    label: "Transparent stay planning",
+    desc: "Select your dates and guest count, then review the current room price, configured services, taxes and policy information.",
+  },
+  {
+    icon: Shield,
+    label: "Clear reservation details",
+    desc: "Review guest information and special requests before sending a booking request through the existing reservation flow.",
   },
   {
     icon: Heart,
-    label: "Locally Inspired Cuisine",
-    desc: "Describe the dining venues, menus and local partnerships that the property actually offers.",
-  },
-  {
-    icon: Star,
-    label: "Around‑the‑Clock Personal Host",
-    desc: "Explain the real guest-support model, service hours and contact channels for this property.",
+    label: "A direct line to the property",
+    desc: "Use the configured contact channels, guest enquiries and booking conversations to ask questions about your stay.",
   },
 ];
 
 const extraHighlights = [
-  { icon: Sun, text: "Example experience: sunrise yoga or guided wellness sessions" },
-  { icon: Anchor, text: "Example experience: locally operated sailing or coastal excursions" },
-  { icon: Camera, text: "Example experience: guided marine or nature activities" },
+  { icon: Search, text: "Browse rooms by their details and guest capacity." },
+  { icon: CalendarCheck, text: "Choose dates and review the reservation price breakdown." },
+  { icon: MessageSquare, text: "Contact the property team and follow up on your stay." },
 ];
 
 const storyChapters = [
   {
-    icon: PenTool,
+    icon: BedDouble,
     chapterImage: "/images/about/discovery.jpg",
-    title: "The Discovery",
+    title: "Explore the collection",
     paragraphs: [
-      `The concept for this sample property begins with a familiar hospitality ambition: to create a calm retreat where thoughtful architecture, local character, and considered service feel connected. The fictional Crystal Cove setting gives the design team a visual language of turquoise water, tropical greenery, and natural textures. In this illustrative story, the brief is not to compete with nature, but to design a guest experience that feels in harmony with it.`,
-      `This is an illustrative design narrative, not a documented founder biography or property history. Replace it with verified information about the real property, its location and the people who operate it.`,
+      `The room collection is the starting point for the guest journey. Each room page brings together the photographs, accommodation details, guest capacity, amenities and nightly rate configured for the property.`,
+      `Availability information helps visitors understand which dates can be requested before they continue to the reservation form.`,
     ],
   },
   {
-    icon: Mountain,
+    icon: Clock,
     chapterImage: "/images/about/first-stone.jpg",
-    title: "The First Stone",
+    title: "Plan a considered stay",
     paragraphs: [
-      `Use this chapter to describe verified property origins, design choices, local craftsmanship and the actual guest experience. The current text is illustrative sample copy and should not be presented as a factual history.`,
-      `“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)`,
-      `Replace this example with authentic guest experiences, partnerships and milestones that the property can substantiate.`,
+      `Guests choose check-in and check-out dates, enter their party size and review the room information before submitting a request. The reservation flow keeps the selected room context with the guest's dates and details.`,
+      `Configured add-on services, arrival guidance and cancellation information are shown as part of the booking journey when the property has provided them.`,
     ],
   },
   {
-    icon: Waves,
+    icon: Sparkles,
     chapterImage: "/images/about/rising.jpg",
-    title: "Rising from the Shore",
+    title: "The details, in one place",
     paragraphs: [
-      `Use this section to present verified accommodation details, architectural features and sustainability initiatives. Avoid publishing environmental or operational claims that have not been confirmed by the property.`,
-      `Replace this illustrative dining story with the actual restaurants, food and beverage options, and local suppliers offered by the property.`,
+      `A useful property profile answers practical questions: where the property is, how to make contact, when check-in and check-out take place and what guests should know before arrival.`,
+      `The details shown across this demonstration are managed through Property Settings, so a real property can replace the sample profile with verified information.`,
     ],
   },
   {
     icon: Heart,
     chapterImage: "/images/about/the-soul.jpg",
-    title: "More Than a Resort",
+    title: "Stay connected",
     paragraphs: [
-      `Use this chapter to describe real facilities, services, accessibility, activities and guest support. Remove any item that is not actually available at the property.`,
-      `Publish only verified information about the property team, community programmes, certifications and awards. All figures, partnerships and recognitions in a client deployment must be confirmed and attributable.`,
+      `Guests can send an enquiry, sign in to revisit reservation information and use booking conversations where available. Property staff can review guest requests and manage the operational steps from the admin workspace.`,
+      `This showcase focuses on the working guest journey rather than claiming facilities, awards, sustainability programmes or services that have not been configured.`,
     ],
   },
 ];
@@ -350,7 +342,7 @@ function HeroCarousel() {
 }
 
 /* ────────────────────────────────────
-   2) Milestones – modern horizontal scroll (mobile no buttons, PC with improved buttons)
+   2) From discovery to arrival – modern horizontal scroll (mobile no buttons, PC with improved buttons)
    ──────────────────────────────────── */
 function VerticalTimeline({ items }: { items?: { year: string; event: string }[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -403,7 +395,7 @@ function VerticalTimeline({ items }: { items?: { year: string; event: string }[]
       <AmbientOrbs />
       <div className="relative z-10 max-w-7xl mx-auto px-4">
         <RevealSection className="text-center mb-8 md:mb-12">
-          <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Our Journey</p>
+          <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">THE GUEST JOURNEY</p>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
             Milestones
           </h2>
@@ -538,9 +530,9 @@ function ValuesSection() {
       <div className="relative z-10 max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-10 md:gap-14 items-center">
         <div className="space-y-6 md:space-y-8">
           <RevealSection>
-            <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Our Promise</p>
+            <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">THE PROPERTY EXPERIENCE</p>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
-              What We Stand For
+              Designed around the guest
             </h2>
           </RevealSection>
           {values.map((v, i) => (
@@ -571,7 +563,7 @@ function ValuesSection() {
             <div className="absolute inset-0 bg-gradient-to-t from-teal-900/60 to-transparent" />
             <div className="absolute bottom-6 left-6 text-white">
               <Star className="w-6 h-6 md:w-8 md:h-8 mb-1 md:mb-2" />
-              <p className="text-lg md:text-2xl font-serif-luxury font-semibold">Crafted with Love</p>
+              <p className="text-lg md:text-2xl font-serif-luxury font-semibold">Thoughtfully connected</p>
             </div>
           </div>
         </motion.div>
@@ -589,9 +581,9 @@ function HighlightsSection() {
       <FloatingParticles />
       <div className="relative z-10 max-w-6xl mx-auto px-4">
         <RevealSection className="text-center mb-10 md:mb-14">
-          <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Experiences</p>
+          <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Guest essentials</p>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
-            Moments That Inspire
+            A clearer way to plan your stay
           </h2>
         </RevealSection>
 
@@ -659,10 +651,9 @@ function FinalQuote() {
       <RevealSection className="relative z-10 max-w-3xl mx-auto px-4 text-center">
         <Quote className="inline w-10 h-10 md:w-12 md:h-12 mb-6 text-teal-600 opacity-80" />
         <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light leading-snug italic text-gray-800">
-          “This place is not just my life’s work; it’s a love letter to the sea, the mountains, and every
-          traveller who dares to dream. Welcome to our home.”
+          “A good stay begins with clear information, thoughtful choices and an easy way to connect.”
         </p>
-        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">— Sample brand statement</p>
+        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">THE GUEST EXPERIENCE</p>
       </RevealSection>
     </div>
   );
@@ -684,7 +675,7 @@ export default function AboutContent() {
       </section>
       
       <HeroCarousel />
-      <section className="mx-auto max-w-5xl px-5 py-14 text-center"><p className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-700">The property story</p><h2 className="mt-3 text-3xl font-bold text-slate-900">{editableContent.aboutTitle || "A story shaped by the sea"}</h2><p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{editableContent.aboutIntroduction || "This single-property hospitality experience is shaped around thoughtful design, warm service and a strong connection to its surroundings."}</p><p className="mx-auto mt-4 max-w-3xl text-xs leading-6 text-slate-500">Demonstration content: property history, milestones, services, awards and experience descriptions are illustrative examples. Replace them with verified property information before launch.</p></section>
+      <section className="mx-auto max-w-5xl px-5 py-14 text-center"><p className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-700">The property story</p><h2 className="mt-3 text-3xl font-bold text-slate-900">{editableContent.aboutTitle || "A story shaped by the sea"}</h2><p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{editableContent.aboutIntroduction || "Explore room options, plan your dates, review property information and connect with the team through one clear guest journey."}</p><p className="mx-auto mt-4 max-w-3xl text-xs leading-6 text-slate-500">Demonstration content: property history, milestones, services, awards and experience descriptions are illustrative examples. Replace them with verified property information before launch.</p></section>
       <VerticalTimeline items={editableContent.aboutMilestones} />
       <StoryChapters />
       <ValuesSection />
