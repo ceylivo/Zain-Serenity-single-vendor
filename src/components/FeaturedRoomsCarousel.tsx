@@ -4,10 +4,10 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import RoomCard from "./RoomCard";
-import { Playfair_Display, Inter } from "next/font/google";
 
-const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+
+const playfair = { className: "still-display" };
+const inter = { className: "still-sans" };
 
 interface RoomData {
   _id: string;
