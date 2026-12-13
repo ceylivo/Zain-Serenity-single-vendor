@@ -524,3 +524,28 @@ html[data-theme="dark"] .still-about-content :where(.bg-white\/70,.bg-white\/80,
  .still-about-content :where(.aspect-\[4\/5\]) { aspect-ratio:4/3; }
 }
 .still-admin-auth > .still-admin-auth-theme { border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; padding:0!important; }
+
+/* Booking date-picker: keep native calendar popovers readable in both theme modes. */
+.still-booking-page .react-datepicker-popper { z-index:60!important; max-width:calc(100vw - 24px); }
+.still-booking-page .light-calendar {
+ max-width:calc(100vw - 24px);
+ overflow:hidden;
+ border:1px solid var(--st-line)!important;
+ border-radius:16px!important;
+ background:var(--st-soft-surface)!important;
+ color:var(--st-forest-ink)!important;
+ box-shadow:var(--st-shadow)!important;
+ font-family:inherit!important;
+}
+.still-booking-page .light-calendar :where(.react-datepicker__header) {
+ background:var(--st-paper-muted)!important;
+ border-color:var(--st-line)!important;
+}
+.still-booking-page .light-calendar :where(.react-datepicker__current-month,.react-datepicker__day-name,.react-datepicker__day) { color:var(--st-forest-ink)!important; }
+.still-booking-page .light-calendar :where(.react-datepicker__day:hover) { background:var(--st-paper-muted)!important; border-radius:999px!important; }
+.still-booking-page .light-calendar :where(.react-datepicker__day--selected,.react-datepicker__day--keyboard-selected) { background:var(--st-deep-forest)!important; color:#F0F0E7!important; border-radius:999px!important; }
+.still-booking-page .light-calendar :where(.react-datepicker__day--disabled,.react-datepicker__day--outside-month) { color:var(--st-moss-mineral)!important; }
+.still-booking-page .light-calendar :where(.react-datepicker__navigation-icon)::before { border-color:var(--st-forest-ink)!important; }
+html[data-theme="dark"] .still-booking-page .light-calendar { background:var(--st-soft-surface)!important; }
+.still-admin-auth :where(.text-cyan-600,.text-teal-600) { color:var(--st-clay-coral)!important; }
+.still-admin-auth :where(.text-gray-400,.text-gray-500) { color:var(--st-muted-ink)!important; }

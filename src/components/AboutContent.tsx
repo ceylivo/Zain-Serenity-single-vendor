@@ -31,6 +31,9 @@ import {
   Sparkles,
   BedDouble,
   Globe,
+  Search,
+  CalendarDays,
+  MessageSquare,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -101,7 +104,7 @@ const values = [
 
 const extraHighlights = [
   { icon: Search, text: "Browse rooms by their details and guest capacity." },
-  { icon: CalendarCheck, text: "Choose dates and review the reservation price breakdown." },
+  { icon: CalendarDays, text: "Choose dates and review the reservation price breakdown." },
   { icon: MessageSquare, text: "Contact the property team and follow up on your stay." },
 ];
 
