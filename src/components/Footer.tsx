@@ -45,7 +45,7 @@ export default function Footer() {
   const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [newsletterBusy, setNewsletterBusy] = useState(false);
-  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", facebookUrl: "", instagramUrl: "", xUrl: "" });
+  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Rooms, reservations and guest information, in one place.", description: "Explore room options, plan your dates and contact the property team through one connected guest journey.", address: "", contactPhone: "", contactEmail: "", facebookUrl: "", instagramUrl: "", xUrl: "" });
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
   const socialLinks = [
     { icon: FacebookIcon, href: property.facebookUrl, label: "Facebook" },
@@ -99,7 +99,7 @@ export default function Footer() {
         <motion.div custom={0} variants={columnVariants}>
           <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" className="still-footer-logo mb-5" />
           <p className="still-footer-kicker">STAY · RELAX · ENJOY</p>
-          <p className="still-demo-disclosure">Portfolio showcase · Property details, facilities and guest stories are illustrative demo content.</p>
+          <p className="still-demo-disclosure">Portfolio showcase · Property profile, imagery and sample content are illustrative until replaced with verified details.</p>
           <p className="text-gray-600 text-sm leading-relaxed">
             {property.description}
           </p>

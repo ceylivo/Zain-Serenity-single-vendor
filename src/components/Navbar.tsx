@@ -72,7 +72,7 @@ export default function Navbar() {
         </nav>
 
         <div className="header-actions">
-          <Link href="/booking" className="btn btn--volt btn--small header-book-link">BOOK A STAY <span aria-hidden="true">↗</span></Link>
+          <Link href="/rooms" className="btn btn--volt btn--small header-book-link">FIND A ROOM <span aria-hidden="true">↗</span></Link>
           <ThemeToggle className="theme-toggle" />
           {session?.user ? (
             <div className="profile-wrap">
@@ -111,7 +111,7 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link href="/booking" className="mobile-book-link">BOOK A STAY ↗</Link>
+          <Link href="/rooms" className="mobile-book-link">FIND A ROOM ↗</Link>
           {session?.user ? (
             <>
               <Link href="/my-bookings">MY BOOKINGS</Link>

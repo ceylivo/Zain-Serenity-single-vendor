@@ -3,10 +3,10 @@ import { ArrowUpRight } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 
 const pillars = [
-  { number: "01", title: "Find your room", body: "Explore active rooms, guest capacity, rates and available amenities.", icon: "↗", slug: "rooms" },
-  { number: "02", title: "Book with clarity", body: "Search stay dates and guest numbers, then review your reservation details.", icon: "⌁", slug: "booking" },
-  { number: "03", title: "Stay in touch", body: "Send an enquiry to the property team or continue a conversation linked to your booking.", icon: "✳", slug: "guest-support" },
-  { number: "04", title: "Know before you go", body: "Review property contact details, check-in times and guest-facing policies.", icon: "♡", slug: "property-info" },
+  { number: "01", title: "Find your room", body: "Explore active rooms, guest capacity, rates and available amenities.", icon: "↗", slug: "ROOMS" },
+  { number: "02", title: "Book with clarity", body: "Search stay dates and guest numbers, then review your reservation details.", icon: "⌁", slug: "DATES & GUESTS" },
+  { number: "03", title: "Stay in touch", body: "Send an enquiry to the property team or continue a conversation linked to your booking.", icon: "✳", slug: "CONTACT" },
+  { number: "04", title: "Know before you go", body: "Review property contact details, check-in times and guest-facing policies.", icon: "♡", slug: "PROPERTY INFO" },
 ];
 
 export function StillSolaIntroSections() {
@@ -18,7 +18,7 @@ export function StillSolaIntroSections() {
             <div className="eyebrow">01 / A PLACE TO PAUSE</div>
             <h2 className="display">More than a place<br />to <em>stay.</em></h2>
             <p>
-              Browse the active room collection, compare guest capacity and amenities, choose your stay dates and send a reservation request. The property profile, imagery and sample details in this portfolio demo can be updated from the admin workspace.
+              Browse the active room collection, compare guest capacity and amenities, choose your stay dates and send a reservation request. Property information is maintained in the admin workspace and should be replaced with verified client details before launch.
             </p>
             <div className="intro-actions">
               <Link href="/about" className="btn">THE STORY BEHIND STILL <ArrowUpRight size={15} /></Link>
@@ -100,7 +100,7 @@ export function StillSolaCallToAction() {
           <div className="eyebrow">THE NEXT STAY IS YOURS</div>
           <h2 className="display">Take the scenic<br /><em>route.</em></h2>
         </div>
-        <Link href="/booking" className="btn">START A RESERVATION <ArrowUpRight size={15} /></Link>
+        <Link href="/rooms" className="btn">EXPLORE THE ROOMS <ArrowUpRight size={15} /></Link>
       </div>
     </section>
   );
