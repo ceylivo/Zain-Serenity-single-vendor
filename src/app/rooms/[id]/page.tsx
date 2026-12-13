@@ -89,19 +89,7 @@ export default async function RoomDetailPage({
 }) {
   const { id } = await params;
   const room = await getRoom(id);
-  if (!room) {
-    return (
-      <section className="still-room-detail-not-found" aria-labelledby="room-unavailable-title">
-        <div className="still-room-detail-not-found-card">
-          <span>THE COLLECTION / ROOM STATUS</span>
-          <p className="still-room-detail-not-found-code">404</p>
-          <h1 id="room-unavailable-title">This room is no longer available.</h1>
-          <p>The listing may have been updated or removed. Return to the room collection to explore the current options.</p>
-          <Link href="/rooms">BACK TO THE ROOM COLLECTION <span aria-hidden="true">↗</span></Link>
-        </div>
-      </section>
-    );
-  }
+  if (!room) notFound();
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
   const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
   const propertyCurrency = propertySettings?.currency || "USD";
