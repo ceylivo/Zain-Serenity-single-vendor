@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
-import { Menu, X, LogOut, CalendarDays, Shield, UserRound } from "lucide-react";
+import { Menu, X, LogOut, CalendarDays, Shield } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const links = [
@@ -73,6 +73,7 @@ export default function Navbar() {
         </nav>
 
         <div className="header-actions">
+          <Link href="/booking" className="btn btn--volt btn--small header-book-link">BOOK A STAY <span aria-hidden="true">↗</span></Link>
           <ThemeToggle className="theme-toggle" />
           {session?.user ? (
             <div className="profile-wrap">
