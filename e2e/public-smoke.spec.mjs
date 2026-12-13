@@ -86,3 +86,10 @@ test("theme selection persists across navigation and switches the shared palette
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(241, 239, 230)");
 });
+
+test("unknown room routes render the designed 404 instead of a blank page", async ({ page }) => {
+  const response = await page.goto("/rooms/not-a-valid-room-id");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
+});

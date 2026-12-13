@@ -6,6 +6,7 @@ import Booking from "@/models/Booking";
 import mongoose from "mongoose";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
@@ -17,7 +18,7 @@ async function getRoom(id: string) {
   const room = await Room.findOne({ _id: id, status: "active" })
     .select("name description price image images capacity amenities isFeatured isNewRoom view rating roomType bedType size discount")
     .lean();
-  if (!room) return null;
+  if (!room) notFound();
   const plain = JSON.parse(JSON.stringify(room));
   plain.isNew = plain.isNewRoom;
   delete plain.isNewRoom;
