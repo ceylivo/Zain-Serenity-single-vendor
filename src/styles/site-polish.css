@@ -778,3 +778,29 @@ html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.text-slate-50
 .still-room-detail-not-found-card h1 { font:400 clamp(30px,5vw,48px)/1 var(--st-serif); letter-spacing:-.04em; color:var(--st-forest-ink); }
 .still-room-detail-not-found-card>p:not(.still-room-detail-not-found-code) { max-width:480px; margin-top:14px; color:var(--st-muted-ink); font-size:13px; line-height:1.85; }
 .still-room-detail-not-found-card>a { display:inline-flex; align-items:center; gap:10px; min-height:46px; margin-top:26px; padding:0 18px; border-radius:999px; background:var(--st-deep-forest); color:#F0F0E7!important; font:9px var(--st-mono); letter-spacing:.1em; }
+
+/* Booking and room discovery primary actions use the same forest/citron brand hierarchy. */
+.still-rooms-page :where(.bg-gradient-to-r.from-teal-600,.bg-gradient-to-r.from-teal-700) {
+ background:var(--st-deep-forest)!important; color:#F0F0E7!important; box-shadow:none!important;
+}
+.still-rooms-page :where(.hover\:shadow-xl:hover) { box-shadow:var(--st-shadow)!important; }
+.still-rooms-page :where(.text-teal-600,.text-teal-700,.text-emerald-600) { color:var(--st-clay-coral)!important; }
+.still-booking-page :where(.bg-gradient-to-r.from-teal-600,.bg-gradient-to-r.from-teal-700) {
+ background:var(--st-deep-forest)!important; color:#F0F0E7!important; box-shadow:none!important;
+}
+.still-booking-page :where(.hover\:from-teal-700:hover,.hover\:to-emerald-700:hover) { filter:brightness(1.14); }
+.still-booking-page :where(.bg-teal-500,.bg-teal-600) { background:var(--st-deep-forest)!important; color:#F0F0E7!important; }
+.still-booking-page :where(.text-teal-600,.text-teal-700,.text-teal-800) { color:var(--st-clay-coral)!important; }
+.still-booking-page :where(.border-teal-100,.border-teal-200,.border-teal-300) { border-color:var(--st-line)!important; }
+.still-booking-page :where(.bg-teal-50,.bg-teal-50\/60,.bg-cyan-50) { background:var(--st-paper-muted)!important; }
+.still-booking-unavailable { display:grid; min-height:76svh; place-items:center; padding:clamp(35px,7vw,80px) 20px; background:var(--st-warm-paper); color:var(--st-forest-ink); }
+.still-booking-unavailable>div { width:min(640px,100%); padding:clamp(28px,6vw,58px); border:1px solid var(--st-line); border-radius:20px; background:var(--st-soft-surface); box-shadow:var(--st-shadow); }
+.still-booking-unavailable>div>span { color:var(--st-clay-coral); font:9px var(--st-mono); letter-spacing:.16em; }
+.still-booking-unavailable-code { margin:30px 0 8px; color:var(--st-moss-mineral); font:400 clamp(42px,8vw,70px)/.9 var(--st-serif); }
+.still-booking-unavailable h1 { font:400 clamp(32px,5vw,48px)/1 var(--st-serif); letter-spacing:-.045em; color:var(--st-forest-ink); }
+.still-booking-unavailable>div>p:not(.still-booking-unavailable-code) { margin-top:14px; color:var(--st-muted-ink); font-size:13px; line-height:1.85; }
+.still-booking-unavailable a { display:inline-flex; align-items:center; gap:10px; min-height:46px; margin-top:26px; padding:0 18px; border-radius:999px; background:var(--st-deep-forest); color:#F0F0E7!important; font:9px var(--st-mono); letter-spacing:.1em; }
+.admin-theme > aside.hidden.lg\:flex { width:260px!important; flex:0 0 260px!important; }
+@media(max-width:1023px) {
+ .admin-theme > aside.hidden.lg\:flex { display:none!important; }
+}

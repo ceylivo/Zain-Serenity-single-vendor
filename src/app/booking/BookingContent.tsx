@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/formatCurrency";
+import PublicPageSkeleton from "@/components/PublicPageSkeleton";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
 const SPECIAL_REQUEST_OPTIONS = [
@@ -211,6 +212,22 @@ export default function BookingContent() {
       setLoading(false);
     }
   };
+
+  if (roomLoading) return <PublicPageSkeleton variant="booking" />;
+
+  if (!roomId || !roomDetails) {
+    return (
+      <section className="still-booking-unavailable" aria-labelledby="booking-unavailable-title">
+        <div>
+          <span>YOUR STAY / ROOM SELECTION</span>
+          <p className="still-booking-unavailable-code">01 / SELECT</p>
+          <h1 id="booking-unavailable-title">Choose a room before booking.</h1>
+          <p>{error || "The selected room is no longer available. Explore the current room collection and choose a room to continue."}</p>
+          <Link href="/rooms">BROWSE AVAILABLE ROOMS <ArrowLeft size={14} aria-hidden="true" /></Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="still-booking-page min-h-screen pt-20 pb-16">
