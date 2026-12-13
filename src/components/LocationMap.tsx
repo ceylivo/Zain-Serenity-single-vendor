@@ -39,7 +39,7 @@ export default function LocationMap() {
           <div className="map-coords">19°59'S 57°36'E · ILLUSTRATIVE COORDINATES</div>
           <div className="location-actions">
             <a className="btn" href="https://www.google.com/maps/search/?api=1&query=Crystal+Cove%2C+Grand+Gaube%2C+Mauritius" target="_blank" rel="noreferrer">OPEN IN MAPS <ArrowUpRight size={15} /></a>
-            <Link href="/contact" className="text-link">PLAN YOUR ARRIVAL <Compass size={14} /></Link>
+            <Link href="/contact" className="text-link">PLAN YOUR ARRIVAL <ArrowUpRight size={14} /></Link>
           </div>
         </div>
       </div>
