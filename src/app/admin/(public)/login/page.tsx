@@ -76,7 +76,6 @@ export default function AdminLoginPage() {
           <div className="relative group">
             <label
               htmlFor="admin-email"
-              htmlFor="admin-password"
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "email" || email
                   ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
@@ -101,6 +100,7 @@ export default function AdminLoginPage() {
 
           <div className="relative group">
             <label
+              htmlFor="admin-password"
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "password" || password
                   ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
