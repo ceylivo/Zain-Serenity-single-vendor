@@ -218,7 +218,7 @@ export default function BookingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 pt-20 pb-16">
+    <div className="still-booking-page min-h-screen pt-20 pb-16">
       <div className="max-w-3xl mx-auto px-4">
         <Link
           href={`/rooms/${roomId}`}

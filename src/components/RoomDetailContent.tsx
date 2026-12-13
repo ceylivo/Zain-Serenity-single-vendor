@@ -253,7 +253,7 @@ export default function RoomDetailContent({
   }, [lightboxOpen, galleryImages.length]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-teal-50/20 to-white pb-10 md:pb-16 overflow-x-hidden">
+    <div className="still-room-detail min-h-screen pb-10 md:pb-16 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
         {/* ───── GALLERY + INFO GRID ───── */}
         <div className="grid lg:grid-cols-5 gap-6 md:gap-8 w-full">

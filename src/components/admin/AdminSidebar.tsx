@@ -86,7 +86,10 @@ export default function AdminSidebar({
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
-          const active = pathname === item.href;
+          const exactActive = pathname === item.href;
+          const nestedActive = item.href !== "/admin" && pathname.startsWith(item.href + "/");
+          const hasMoreSpecificMatch = navItems.some((candidate) => candidate.href !== item.href && candidate.href.startsWith(item.href + "/") && pathname.startsWith(candidate.href));
+          const active = exactActive || (nestedActive && !hasMoreSpecificMatch);
           return (
             <Link
               key={item.href}

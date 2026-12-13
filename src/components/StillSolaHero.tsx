@@ -27,6 +27,24 @@ export default function StillSolaHero() {
   const [activeScene, setActiveScene] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [propertyHero, setPropertyHero] = useState<{ title: string; description: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Hero settings unavailable");
+        return response.json();
+      })
+      .then((settings) => {
+        setPropertyHero({
+          title: typeof settings.heroTitle === "string" ? settings.heroTitle.trim() : "",
+          description: typeof settings.heroDescription === "string" ? settings.heroDescription.trim() : "",
+        });
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const loadAndPlay = useCallback(async () => {
     const video = videoRef.current;
@@ -102,7 +120,14 @@ export default function StillSolaHero() {
     }
   };
 
-  const scene = scenes[activeScene];
+  const baseScene = scenes[activeScene];
+  const scene = activeScene === 0 && propertyHero
+    ? {
+        ...baseScene,
+        title: propertyHero.title || baseScene.title,
+        copy: propertyHero.description || baseScene.copy,
+      }
+    : baseScene;
 
   return (
     <section ref={rootRef} className="hero" id="topHero" aria-label="Zain's Serenity introduction">

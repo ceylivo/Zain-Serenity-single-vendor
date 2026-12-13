@@ -52,8 +52,8 @@ export default function GalleryPage() {
   const paginatedImages = images.slice((page - 1) * limit, page * limit);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 py-16">
-      <div className="max-w-7xl mx-auto px-4">
+    <div className="still-gallery-page min-h-screen py-16">
+      <div className="still-gallery-inner max-w-7xl mx-auto px-4">
         <motion.h1
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}

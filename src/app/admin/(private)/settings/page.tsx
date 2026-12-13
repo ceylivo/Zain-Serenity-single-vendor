@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Plus, Save, Trash2, Settings2 } from "lucide-react";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 type AddOn = { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean };
 type Settings = { propertyName: string; tagline: string; description: string; heroTitle: string; heroDescription: string; address: string; contactPhone: string; contactEmail: string; facebookUrl: string; instagramUrl: string; xUrl: string; taxRate: number; currency: string; timezone: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; aboutTitle: string; aboutIntroduction: string; aboutMilestones: { year: string; event: string }[]; addOns: AddOn[] };
@@ -27,7 +28,7 @@ export default function PropertySettingsPage() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save settings."); }
     finally { setSaving(false); }
   }
-  if (loading) return <div className="mx-auto max-w-5xl rounded-2xl border border-cyan-100 bg-white p-8 text-sm text-slate-500">Loading property settings…</div>;
+  if (loading) return <AdminPageSkeleton />;
   return <div className="mx-auto max-w-5xl space-y-7">
     <header><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-800">Property configuration</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold text-slate-900"><Settings2 className="text-cyan-700"/> Property Settings</h1><p className="mt-2 text-sm text-slate-500">Control checkout pricing, optional services and guest arrival information for this property.</p></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}

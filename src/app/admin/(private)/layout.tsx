@@ -46,17 +46,17 @@ export default function PrivateAdminLayout({
         content="Admin dashboard for Zain's Serenity – manage bookings, users, gallery and more."
       />
 
-      <div className="admin-theme flex h-screen">
+      <div className="admin-theme flex h-dvh min-h-[560px] h-screen">
         <AdminSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="admin-workspace flex-1 flex min-w-0 min-h-0 flex-col overflow-hidden">
           <AdminTopbar
             user={session.user}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           />
-          <main className="still-admin-main flex-1 overflow-y-auto p-4 md:p-8">
+          <main className="still-admin-main flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-clip p-4 md:p-8">
             <DashboardEntryAnimation>
             {process.env.NEXT_PUBLIC_DEMO_READ_ONLY === "true" && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">Read-only demonstration mode is active. Administrative changes are disabled.</div>}
             {children}
