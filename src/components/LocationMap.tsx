@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Compass, Clock3 } from "lucide-react";
+import { ArrowUpRight, MapPin, Clock3 } from "lucide-react";
 
 export default function LocationMap() {
   return (
@@ -25,21 +25,21 @@ export default function LocationMap() {
         <div className="location-info">
           <div className="eyebrow">05 / FIND YOUR WAY</div>
           <h2>Somewhere<br /><em>worth finding.</em></h2>
-          <p className="location-lead">A hidden coastal setting, secluded yet within reach of the island’s favourite places. The location details below are illustrative demo content.</p>
+          <p className="location-lead">The current demo defaults reference Crystal Cove, Grand Gaube, Mauritius. This is fictional sample location data and must be replaced with the real property's address and map coordinates.</p>
           <div className="location-details">
             <div className="location-detail">
               <MapPin size={18} aria-hidden="true" />
-              <div><strong>Coastal Road, Crystal Cove</strong><span>Grand Gaube, Mauritius</span></div>
+              <div><strong>Coastal Road, Crystal Cove</strong><span>Grand Gaube, Mauritius · demo location</span></div>
             </div>
             <div className="location-detail">
               <Clock3 size={18} aria-hidden="true" />
-              <div><strong>Getting here</strong><span>Arrival guidance and transfer details can be configured for a real property.</span></div>
+              <div><strong>Arrival &amp; directions</strong><span>Driving, transfers and arrival guidance configured from Property Settings.</span></div>
             </div>
           </div>
-          <div className="map-coords">19°59′ S &nbsp; 57°36′ E &nbsp; / &nbsp; ILLUSTRATIVE COORDINATES</div>
+          <div className="map-coords">19°59'S 57°36'E · ILLUSTRATIVE COORDINATES</div>
           <div className="location-actions">
             <a className="btn" href="https://www.google.com/maps/search/?api=1&query=Crystal+Cove%2C+Grand+Gaube%2C+Mauritius" target="_blank" rel="noreferrer">OPEN IN MAPS <ArrowUpRight size={15} /></a>
-            <Link href="/contact" className="text-link">CONTACT THE PROPERTY <Compass size={14} /></Link>
+            <Link href="/contact" className="text-link">PLAN YOUR ARRIVAL <Compass size={14} /></Link>
           </div>
         </div>
       </div>
