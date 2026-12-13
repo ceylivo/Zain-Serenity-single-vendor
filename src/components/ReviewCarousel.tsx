@@ -36,7 +36,7 @@ export default function ReviewCarousel() {
     const observer = new IntersectionObserver((entries) => {
       if (!tracked && entries[0]?.isIntersecting) {
         tracked = true;
-        trackViewReviews();
+        trackViewReviews({ page: "home" });
       }
     }, { threshold: 0.25 });
     observer.observe(node);
