@@ -97,8 +97,8 @@ export default function BookingContent() {
 
   const checkoutTracked = useRef("");
   const maxOccupancy = Math.max(1, Number(roomDetails?.capacity || 5));
-  const maxAdults = Math.min(5, Math.max(1, maxOccupancy - children));
-  const maxChildren = Math.min(5, Math.max(0, maxOccupancy - guests));
+  const maxAdults = Math.max(1, maxOccupancy - children);
+  const maxChildren = Math.max(0, maxOccupancy - guests);
 
   const handleGuestChange = (delta: number) => {
     setGuests((prev) => {
