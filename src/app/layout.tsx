@@ -45,7 +45,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: "#F1EFE6",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 // ─── Root Layout ─────────────────────────────────────────
@@ -56,6 +56,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "(function(){try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=selected;}catch(_){document.documentElement.dataset.theme='light';}})();" }} />
+      </head>
       <body className="min-h-screen flex flex-col antialiased">
         <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
 
