@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -9,6 +9,7 @@ import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4
 
 export default function SearchBar() {
   const router = useRouter();
+  const guestsId = useId();
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [guests, setGuests] = useState("2");
@@ -132,10 +133,10 @@ export default function SearchBar() {
 
       {/* Guest capacity filter */}
       <div className="still-search-guests relative min-w-0">
-        <label htmlFor="stay-guests" className="sr-only">Guests</label>
+        <label htmlFor={guestsId} className="sr-only">Guests</label>
         <Users className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 pointer-events-none" aria-hidden="true" />
         <select
-          id="stay-guests"
+          id={guestsId}
           value={guests}
           onChange={(event) => setGuests(event.target.value)}
           aria-label="Number of guests"
