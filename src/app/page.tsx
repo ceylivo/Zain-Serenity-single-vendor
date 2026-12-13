@@ -54,6 +54,10 @@ export default async function HomePage() {
         <div className="wrap">
           {rooms.length > 0 ? (
             <FeaturedRoomsCarousel rooms={rooms} />
+          <div className="room-collection-footer">
+            <span className="meta">ROOM DATA · ACTIVE + FEATURED · HOUSEKEEPING BLOCKS EXCLUDED</span>
+            <Link href="/rooms" className="btn btn--volt">VIEW ALL ROOMS <span aria-hidden="true">↗</span></Link>
+          </div>
           ) : (
             <div className="rooms-empty-state">
               <div className="eyebrow">03 / THE COLLECTION</div>
