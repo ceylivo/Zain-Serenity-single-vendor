@@ -59,7 +59,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08, duration: 0.4, ease: "easeOut" }}
       whileHover={!isMaintenance ? { y: -8, scale: 1.02 } : {}}
-      className={`still-room-card group relative flex flex-col bg-white/80 backdrop-blur-xl border rounded-3xl overflow-hidden shadow-lg transition-all duration-300 ${
+      className={`room-card still-room-card group relative flex flex-col bg-white/80 backdrop-blur-xl border rounded-3xl overflow-hidden shadow-lg transition-all duration-300 ${
         isMaintenance ? "border-amber-300/60 hover:shadow-xl" : "border-white/70 hover:shadow-2xl"
       }`}
       style={{ perspective: 1000 }}
@@ -99,7 +99,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
       </div>
 
       {/* Image container */}
-      <div className="relative w-full aspect-[4/3] overflow-hidden">
+      <div className="room-image relative w-full aspect-[4/3] overflow-hidden">
         <Image
           src={room.image}
           alt={room.name}
@@ -126,7 +126,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
       </div>
 
       {/* Content */}
-      <div className="p-4 md:p-5 flex flex-col flex-1">
+      <div className="room-info p-4 md:p-5 flex flex-col flex-1">
         <div className="flex justify-between items-start gap-3">
           <div className="min-w-0">
             <h3 className="text-base md:text-lg font-bold text-gray-800 line-clamp-1 group-hover:text-teal-700 transition-colors">
