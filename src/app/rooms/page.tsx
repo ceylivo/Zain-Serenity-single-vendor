@@ -145,30 +145,19 @@ export default function RoomsPage() {
             >
               Discover comfort & luxury tailored for you
             </motion.p>
-            {checkIn && checkOut && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
-                className="mt-4 flex items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50"
-              >
+            {(checkIn || checkOut || guests) && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50">
                 <Calendar size={18} className="text-teal-600" />
                 <span className="text-sm">
-                  <span className="font-semibold text-teal-700">{checkIn}</span>{" "}
-                  →{" "}
+                  <span className="font-semibold text-teal-700">{checkIn || "Any date"}</span>
+                  {" "}→{" "}
                   <span className="font-semibold text-teal-700">{checkOut || "Any date"}</span>
-                  {guests ? <span className="ml-2 font-medium">{guests} guests</span> : null}
+                  {guests ? <span className="ml-2 font-medium">{guests} {Number(guests) === 1 ? "guest" : "guests"}</span> : null}
                 </span>
-                <motion.button
-                  whileHover={{ rotate: 90, scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={clearDates}
-                  className="ml-2 text-gray-400 hover:text-red-500 transition-colors"
-                  aria-label="Clear dates"
-                >
+                <button type="button" onClick={clearDates} className="ml-2 text-gray-400 hover:text-red-500 transition-colors" aria-label="Clear search filters">
                   <X size={16} />
-                </motion.button>
-              </motion.div>
+                </button>
+              </div>
             )}
           </div>
           {!checkIn && !checkOut && (
