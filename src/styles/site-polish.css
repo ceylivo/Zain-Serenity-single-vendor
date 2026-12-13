@@ -8,6 +8,9 @@
   --st-forest-ink: #17211B;
   --st-muted-ink: #58635A;
   --st-line: #D9DED3;
+  --paper: var(--st-warm-paper);
+  --shadow: var(--st-shadow);
+  --shadow-sm: 0 8px 25px rgba(23,33,27,.06);
   --forest: var(--st-forest-ink);
   --surface: var(--st-soft-surface);
   --paper-muted: var(--st-paper-muted);
@@ -38,6 +41,9 @@ html[data-theme="dark"] {
   --st-forest-ink: #F0F0E7;
   --st-muted-ink: #C0C9BC;
   --st-line: rgba(240,240,231,.16);
+  --paper: var(--st-warm-paper);
+  --shadow: var(--st-shadow);
+  --shadow-sm: 0 8px 26px rgba(0,0,0,.2);
   --forest: var(--st-forest-ink);
   --surface: var(--st-soft-surface);
   --paper-muted: var(--st-paper-muted);
@@ -804,3 +810,17 @@ html[data-theme="dark"] .admin-theme .admin-topbar-popover :where(.text-slate-50
 @media(max-width:1023px) {
  .admin-theme > aside.hidden.lg\:flex { display:none!important; }
 }
+
+/* Legacy prototype variables are all theme aliases, including paper and shadow. */
+.sola-homepage :where(.room-card,.rooms-empty-state,.search-band,.why-card,.story-card) {
+ color:var(--st-forest-ink);
+}
+.sola-homepage :where(.room-card) { border-color:var(--st-line); background:var(--st-soft-surface); }
+.sola-homepage :where(.room-card h3,.room-card .room-name) { color:var(--st-forest-ink); }
+.sola-homepage :where(.room-card p,.room-card .room-meta) { color:var(--st-muted-ink); }
+html[data-theme="dark"] .sola-homepage :where(.room-card,.rooms-empty-state,.search-band,.why-card,.story-card) {
+ border-color:var(--st-line);
+ background:var(--st-soft-surface);
+ color:var(--st-forest-ink);
+}
+html[data-theme="dark"] .sola-homepage :where(.room-card h3,.room-card .room-name,.room-card p,.room-card .room-meta) { color:var(--st-forest-ink); }
