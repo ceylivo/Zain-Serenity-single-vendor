@@ -3,10 +3,10 @@ import { ArrowUpRight } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 
 const pillars = [
-  { number: "01", title: "The Discovery", body: "A coastal setting designed around guest comfort.", icon: "↗", slug: "discovery" },
-  { number: "02", title: "Eco-conscious design", body: "Sustainable luxury — publish verified practices only.", icon: "⌁", slug: "sustainability" },
-  { number: "03", title: "A world of flavours", body: "Dining story, local ingredients and culinary experiences.", icon: "✳", slug: "dining" },
-  { number: "04", title: "Wellness & care", body: "Spa, yoga and personal host experience.", icon: "♡", slug: "wellness" },
+  { number: "01", title: "Find your room", body: "Explore active rooms, guest capacity, rates and available amenities.", icon: "↗", slug: "rooms" },
+  { number: "02", title: "Book with clarity", body: "Search stay dates and guest numbers, then review your reservation details.", icon: "⌁", slug: "booking" },
+  { number: "03", title: "Stay in touch", body: "Send an enquiry to the property team or continue a conversation linked to your booking.", icon: "✳", slug: "guest-support" },
+  { number: "04", title: "Know before you go", body: "Review property contact details, check-in times and guest-facing policies.", icon: "♡", slug: "property-info" },
 ];
 
 export function StillSolaIntroSections() {
@@ -18,9 +18,7 @@ export function StillSolaIntroSections() {
             <div className="eyebrow">01 / A PLACE TO PAUSE</div>
             <h2 className="display">More than a place<br />to <em>stay.</em></h2>
             <p>
-              This single-property hospitality experience is shaped around thoughtful design,
-              warm service and a strong connection to its surroundings. The Crystal Cove story,
-              imagery and property details shown here are illustrative demo content.
+              Browse the active room collection, compare guest capacity and amenities, choose your stay dates and send a reservation request. The property profile, imagery and sample details in this portfolio demo can be updated from the admin workspace.
             </p>
             <div className="intro-actions">
               <Link href="/about" className="btn">THE STORY BEHIND STILL <ArrowUpRight size={15} /></Link>
@@ -42,7 +40,7 @@ export function StillSolaIntroSections() {
               <div className="eyebrow">02 / THE EXPERIENCE</div>
               <h2 id="experience-title">Thoughtful by nature.<br /><em>Distinct by design.</em></h2>
             </div>
-            <p>Four experience pillars, presented with a quieter editorial rhythm and a clear hierarchy.</p>
+            <p>One connected guest journey: discover a room, understand the details, make a reservation and contact the property team.</p>
           </div>
           <div className="why-grid">
             {pillars.map((item) => (
@@ -82,8 +80,7 @@ export function StillSolaStorySection() {
           <div className="eyebrow">04 / THE STORY</div>
           <h2>A story shaped<br />by the <em>sea.</em></h2>
           <p>
-            A slower pace, a closer connection to place. Explore the illustrative property
-            story, its design chapters and the thoughtful details behind this hospitality demo.
+            Explore the property profile, its guest-facing information and the details that help visitors decide whether a stay is right for them.
           </p>
           <div className="story-meta">THE DISCOVERY · THE FIRST STONE · RISING FROM THE SHORE</div>
           <div className="story-action">
