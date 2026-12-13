@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { formatStayDate } from "@/lib/formatStayDate";
 import { formatCurrency } from "@/lib/formatCurrency";
 import {
@@ -170,6 +171,8 @@ export default function AdminBookings() {
     roomFilter !== "all" ||
     startDate !== "" ||
     endDate !== "";
+
+  if (loading) return <AdminPageSkeleton />;
 
   // ---------- White Personalized Loader for Bookings ----------
   if (loading) {

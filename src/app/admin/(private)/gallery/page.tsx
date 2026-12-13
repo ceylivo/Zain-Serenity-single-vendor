@@ -16,6 +16,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Image from "next/image";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 interface GalleryImage {
   _id: string;
@@ -176,6 +177,8 @@ export default function AdminGallery() {
       alert("Network error");
     }
   };
+
+  if (images.length === 0 && refreshing) return <AdminPageSkeleton />;
 
   // Show custom loading screen while initially loading (or refreshing with no images)
   if (images.length === 0 && refreshing) {

@@ -137,6 +137,8 @@ export default function AdminTopbar({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setNotifOpen(!notifOpen)}
+            aria-label="Open notifications"
+            aria-expanded={notifOpen}
             className="relative text-slate-600 hover:text-cyan-700 p-1.5 sm:p-2 rounded-full bg-white/70 backdrop-blur-sm border border-cyan-100/60 transition hover:bg-cyan-50"
           >
             <Bell size={18} className="sm:w-5 sm:h-5" />
@@ -157,7 +159,7 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-80 sm:w-96 bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
+                className="admin-topbar-popover absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-cyan-100/50 flex items-center justify-between">
                   <p className="text-sm font-semibold text-slate-800">Notifications</p>
@@ -229,6 +231,8 @@ export default function AdminTopbar({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setProfileOpen(!profileOpen)}
+            aria-label="Open account menu"
+            aria-expanded={profileOpen}
             className="flex items-center gap-1.5 sm:gap-2 bg-white/70 backdrop-blur-sm border border-cyan-100/60 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full hover:bg-white/90 transition shadow-sm"
           >
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-cyan-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-inner">
@@ -247,7 +251,7 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-48 sm:w-56 bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
+                className="admin-topbar-popover absolute right-0 mt-2 w-48 sm:w-56 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-cyan-100/50">
                   <p className="text-sm font-semibold text-slate-800">{user?.name}</p>

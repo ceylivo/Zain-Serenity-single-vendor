@@ -5,13 +5,13 @@ import { redirect } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopbar from "@/components/admin/AdminTopbar";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
-import DashboardLoader from "@/components/admin/DashboardLoader";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
  
 // ──────────────────────────────────────
 //  Ocean-themed Admin Loading Screen
 // ──────────────────────────────────────
-function AdminLoadingScreen() { return <DashboardLoader />; }
+function AdminLoadingScreen() { return <div className="admin-theme min-h-dvh w-full p-5 md:p-8"><AdminPageSkeleton /></div>; }
 // ──────────────────────────────────────
 //  Main layout – with custom metadata for admin
 // ──────────────────────────────────────

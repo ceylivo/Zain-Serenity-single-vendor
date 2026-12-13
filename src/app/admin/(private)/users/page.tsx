@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import {
   Search,
   Trash2,
@@ -179,6 +180,8 @@ export default function AdminUsers() {
 
   const isFiltersActive =
     search !== "" || roleFilter !== "all" || verifiedFilter !== "all";
+
+  if (loading) return <AdminPageSkeleton />;
 
   // ---------- White Personalized Loader for Users ----------
   if (loading) {

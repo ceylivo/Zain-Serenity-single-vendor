@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { motion, AnimatePresence } from "framer-motion";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import {
   Upload, DollarSign, Users, List, FileText, Star,
   Sparkles, ArrowLeft, Save, Image as ImageIcon,
@@ -213,12 +214,7 @@ export default function EditRoom() {
     a.toLowerCase().includes(searchAmenity.toLowerCase())
   );
 
-  if (loading)
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Loader2 className="animate-spin text-cyan-600" size={40} />
-      </div>
-    );
+  if (loading) return <AdminPageSkeleton />;
   if (error && !form.name)
     return (
       <div className="text-center py-20">
