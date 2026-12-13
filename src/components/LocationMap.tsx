@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Clock3 } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 
 export default function LocationMap() {
   return (
@@ -28,11 +28,11 @@ export default function LocationMap() {
           <p className="location-lead">The current demo defaults reference Crystal Cove, Grand Gaube, Mauritius. This is fictional sample location data and must be replaced with the real property's address and map coordinates.</p>
           <div className="location-details">
             <div className="location-detail">
-              <MapPin size={18} aria-hidden="true" />
+              <span className="location-detail-number" aria-hidden="true">01</span>
               <div><strong>Coastal Road, Crystal Cove</strong><span>Grand Gaube, Mauritius · demo location</span></div>
             </div>
             <div className="location-detail">
-              <Clock3 size={18} aria-hidden="true" />
+              <span className="location-detail-number" aria-hidden="true">02</span>
               <div><strong>Arrival &amp; directions</strong><span>Driving, transfers and arrival guidance configured from Property Settings.</span></div>
             </div>
           </div>
