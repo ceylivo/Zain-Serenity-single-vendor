@@ -42,6 +42,7 @@ export default function RoomsPage() {
 
   const checkIn = searchParams.get("checkIn") || "";
   const checkOut = searchParams.get("checkOut") || "";
+  const guests = searchParams.get("guests") || "";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
 
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -53,6 +54,7 @@ export default function RoomsPage() {
     const params = new URLSearchParams();
     if (checkIn) params.set("checkIn", checkIn);
     if (checkOut) params.set("checkOut", checkOut);
+    if (guests) params.set("guests", guests);
     params.set("page", newPage.toString());
     router.replace(`/rooms?${params.toString()}`, { scroll: false });
   };
@@ -62,6 +64,7 @@ export default function RoomsPage() {
     const params = new URLSearchParams();
     if (checkIn) params.set("checkIn", checkIn);
     if (checkOut) params.set("checkOut", checkOut);
+    if (guests) params.set("guests", guests);
     params.set("page", page.toString());
     params.set("limit", limit.toString());
 
@@ -83,7 +86,7 @@ export default function RoomsPage() {
     } finally {
       setLoading(false);
     }
-  }, [checkIn, checkOut]);
+  }, [checkIn, checkOut, guests]);
 
   useEffect(() => {
     fetchRooms(currentPage);
@@ -153,7 +156,8 @@ export default function RoomsPage() {
                 <span className="text-sm">
                   <span className="font-semibold text-teal-700">{checkIn}</span>{" "}
                   →{" "}
-                  <span className="font-semibold text-teal-700">{checkOut}</span>
+                  <span className="font-semibold text-teal-700">{checkOut || "Any date"}</span>
+                  {guests ? <span className="ml-2 font-medium">{guests} guests</span> : null}
                 </span>
                 <motion.button
                   whileHover={{ rotate: 90, scale: 1.1 }}
@@ -193,7 +197,7 @@ export default function RoomsPage() {
         ) : rooms.length === 0 ? (
           <EmptyState
             title="No rooms found for this stay."
-            description="Try a different date range, or clear the selected dates to browse all available rooms."
+            description="Try different dates or a smaller guest count, or clear your filters to browse all available rooms."
             action={
               <button type="button" onClick={clearDates} className="btn btn--volt">
                 CLEAR DATES <span aria-hidden="true">↗</span>
