@@ -9,6 +9,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
     const stored = window.localStorage.getItem("still-theme");
     const initial = stored === "dark";
     document.documentElement.dataset.theme = initial ? "dark" : "light";
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = initial ? "#0E1510" : "#F1EFE6";
     setDark(initial);
   }, []);
   function toggle() {
