@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { Search, Calendar, X, Users } from "lucide-react";
-import { motion } from "framer-motion";
 import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4 tracking imports
 
 export default function SearchBar() {
@@ -35,12 +34,9 @@ export default function SearchBar() {
   };
 
   return (
-    <motion.form
+    <form
       onSubmit={handleSearch}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.6 }}
-      // Always row layout — mobile one line
+      // Always row layout — responsive grid is handled by the STILL stylesheet
       className="still-search-panel relative flex flex-row items-stretch gap-2 sm:gap-3 
                  bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"
     >
@@ -151,9 +147,7 @@ export default function SearchBar() {
       </div>
 
       {/* Search Button — icon only on mobile, text + icon on sm+ */}
-      <motion.button
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
+      <button
         type="submit"
         aria-label="Search"
         className="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-500 
@@ -164,7 +158,7 @@ export default function SearchBar() {
       >
         <Search size={18} className="sm:w-5 sm:h-5" />
         <span className="hidden sm:inline">Search</span>
-      </motion.button>
+      </button>
 
       {/* Clear Dates – small, absolute top-right */}
       {checkIn && checkOut && (
@@ -176,6 +170,6 @@ export default function SearchBar() {
           Clear dates
         </button>
       )}
-    </motion.form>
+    </form>
   );
 }
