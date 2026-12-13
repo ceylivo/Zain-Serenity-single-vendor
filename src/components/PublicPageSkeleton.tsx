@@ -14,7 +14,6 @@ const config: Record<Variant, { label: string; title: string; description: strin
 export default function PublicPageSkeleton({ variant = "generic" }: { variant?: Variant }) {
   const page = config[variant];
   const gallery = variant === "gallery";
-  const roomCollection = variant === "rooms";
   const split = variant === "contact" || variant === "booking" || variant === "room";
 
   return (
