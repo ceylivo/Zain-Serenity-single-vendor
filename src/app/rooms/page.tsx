@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import RoomCard from "@/components/RoomCard";
+import EmptyState from "@/components/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Search, X, ArrowLeft, ArrowRight } from "lucide-react";
 import { trackViewItemList } from "@/lib/ga4"; // ← GA4 tracking import
@@ -110,10 +111,10 @@ export default function RoomsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white relative overflow-hidden">
+    <div className="still-rooms-page min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white relative overflow-hidden">
       {/* Animated background blobs removed as requested */}
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
+      <div className="rooms-page-inner max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
         {/* Header + Date Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -168,7 +169,7 @@ export default function RoomsPage() {
           </div>
           {!checkIn && !checkOut && (
             <motion.a
-              href="/#search"
+              href="/#stay-search"
               whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(20, 184, 166, 0.4)" }}
               whileTap={{ scale: 0.95 }}
               className="mt-6 md:mt-0 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-6 py-3 rounded-full font-semibold flex items-center gap-2 shadow-lg shadow-teal-200/60 hover:shadow-xl transition-all self-start"
@@ -190,30 +191,16 @@ export default function RoomsPage() {
             ))}
           </motion.div>
         ) : rooms.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center py-16 md:py-24 bg-white/60 backdrop-blur-xl rounded-3xl border border-white/80 shadow-xl"
-          >
-            <motion.div
-              animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity }}
-              className="inline-block text-6xl mb-4"
-            >
-              🛏️
-            </motion.div>
-            <h3 className="text-2xl font-bold text-gray-700">No Rooms Found</h3>
-            <p className="text-gray-500 mt-2">Try different dates or clear filters.</p>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={clearDates}
-              className="mt-6 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-8 py-3 rounded-full font-semibold shadow-lg"
-            >
-              Clear Filters
-            </motion.button>
-          </motion.div>
+          <EmptyState
+            title="No rooms found for this stay."
+            description="Try a different date range, or clear the selected dates to browse all available rooms."
+            action={
+              <button type="button" onClick={clearDates} className="btn btn--volt">
+                CLEAR DATES <span aria-hidden="true">↗</span>
+              </button>
+            }
+            className="room-empty-state"
+          />
         ) : (
           <>
             <motion.div
