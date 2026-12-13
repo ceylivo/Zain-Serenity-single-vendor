@@ -487,3 +487,19 @@ html,body{max-width:100%;overflow-x:clip}
 .still-inline-room-body i{height:42px;margin-top:7px;border-radius:999px}
 @media(max-width:767px){.still-inline-room-media{height:180px}.still-inline-room-body{padding:15px}}
 @media(prefers-reduced-motion:reduce){.still-inline-room-media:after,.still-inline-room-body span:after,.still-inline-room-body i:after{animation:none!important}}
+
+/* Keep the private workspace inside the viewport while preserving deliberate table scrolling. */
+.still-admin-main{min-width:0;max-width:100%;width:100%;overflow-x:clip;overscroll-behavior-x:contain}
+.still-admin-main :where(section,article,aside,div,form,header,footer){min-width:0}
+.still-admin-main :where(img,video,svg,canvas,iframe){max-width:100%}
+.still-admin-main :where(input,select,textarea,button){max-width:100%;min-width:0}
+.still-admin-main :where(p,h1,h2,h3,h4,a,span,label,strong){overflow-wrap:anywhere}
+.still-admin-main :where(.overflow-x-auto,.table-scroll){max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.admin-theme{min-width:0;max-width:100%;width:100%}
+@media(max-width:767px){
+ .still-admin-main{padding:16px!important}
+ .still-admin-main :where(.grid-cols-4){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ .still-admin-main{padding:12px!important}
+}
