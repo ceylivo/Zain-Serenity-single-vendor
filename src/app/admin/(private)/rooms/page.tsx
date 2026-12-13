@@ -1,4 +1,5 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/formatCurrency";
@@ -128,6 +129,8 @@ export default function AdminRooms() {
   };
 
   // ---------- Room Management Loader (Bright, white, personalized) ----------
+  if (loading) return <AdminPageSkeleton />;
+
   if (loading) {
     return (
       <div className="relative flex flex-col items-center justify-center py-10 sm:py-16 px-4 overflow-hidden bg-white rounded-3xl shadow-xl min-h-[420px] sm:min-h-[500px] border border-slate-200/60">

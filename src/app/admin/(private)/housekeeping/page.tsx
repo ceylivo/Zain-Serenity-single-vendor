@@ -1,4 +1,5 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 import { useCallback, useEffect, useState } from "react";
 import { ClipboardCheck, RefreshCw, Sparkles } from "lucide-react";
@@ -110,6 +111,7 @@ export default function HousekeepingPage() {
 
   const openTasks = tasks.filter((task) => task.status !== "inspected").length;
 
+  if (loading) return <AdminPageSkeleton />;
   return (
     <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

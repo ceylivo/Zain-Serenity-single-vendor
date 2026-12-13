@@ -1,4 +1,5 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
@@ -52,6 +53,7 @@ export default function AuditPage() {
     setAppliedQuery(query.trim());
   }
 
+  if (loading) return <AdminPageSkeleton />;
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header>
