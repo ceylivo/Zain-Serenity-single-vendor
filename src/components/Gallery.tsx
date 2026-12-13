@@ -78,10 +78,10 @@ export default function Gallery() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <div className="eyebrow">06 / THE VISUAL JOURNAL</div>
+              <div className="eyebrow">07 / THE VISUAL JOURNAL</div>
               <h2>Moments from<br /><em>around here.</em></h2>
             </div>
-            <p>A curated look at the light, textures and coastal moments that shape the stay.</p>
+            <p>The gallery is category-driven with featured, all, rooms, bathroom, exterior, amenities, pool and other filters. Open a frame to see the lightbox treatment.</p>
           </div>
           <div className="gallery-bento">
             {images.map((item, index) => (
