@@ -76,6 +76,8 @@ export default function AdminSidebar({
           <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-sidebar-logo" />
         </Link>
         <button
+          type="button"
+          aria-label="Close navigation menu"
           className="lg:hidden text-slate-400 hover:text-cyan-600 transition"
           onClick={closeSidebar}
         >
@@ -161,7 +163,7 @@ export default function AdminSidebar({
       {/* Mobile sidebar */}
       <motion.aside
         initial={false}
-        animate={{ x: isOpen ? 0 : -280 }}
+        animate={{ x: isOpen ? 0 : "-100%" }}
         transition={{ type: "tween", duration: 0.25 }}
         className="fixed top-0 left-0 z-50 w-72 h-full lg:hidden"
       >

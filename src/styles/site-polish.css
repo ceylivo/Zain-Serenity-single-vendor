@@ -837,3 +837,64 @@ html[data-theme="dark"] .admin-theme .still-topbar [data-theme-toggle] { backgro
  .admin-theme .still-topbar .still-admin-theme-control { min-width:36px; padding:7px!important; justify-content:center; }
  .admin-theme .still-topbar .still-admin-theme-control > span:not(.theme-sun) { display:none; }
 }
+
+/* Rooms collection: structured editorial heading, restrained cards and responsive paging. */
+.still-rooms-page .still-rooms-title { font-size:clamp(42px,5.5vw,70px)!important; line-height:.96!important; letter-spacing:-.06em!important; }
+.still-rooms-page .still-rooms-description { max-width:560px; line-height:1.8; }
+.still-rooms-page .still-rooms-active-search { border-color:var(--st-line)!important; background:var(--st-soft-surface)!important; box-shadow:none!important; border-radius:14px!important; padding:12px 16px!important; max-width:100%; }
+.still-rooms-page .still-rooms-search-cta { min-height:48px; background:var(--st-deep-forest)!important; color:#F0F0E7!important; box-shadow:none!important; font:9px var(--st-mono); letter-spacing:.12em; text-transform:uppercase; }
+.still-rooms-page .still-rooms-search-cta:hover { background:var(--st-deep-forest-2)!important; transform:translateY(-1px); }
+.still-rooms-page .still-rooms-pagination-current { background:var(--st-deep-forest)!important; color:#F0F0E7!important; box-shadow:none!important; }
+.still-rooms-page .still-room-card { min-width:0; border:1px solid var(--st-line)!important; border-radius:18px!important; background:var(--st-soft-surface)!important; box-shadow:0 12px 34px rgba(23,33,27,.055)!important; transition:transform .25s,border-color .25s,box-shadow .25s; }
+.still-rooms-page .still-room-card:hover { transform:translateY(-4px); border-color:color-mix(in srgb,var(--st-clay-coral) 55%,var(--st-line))!important; box-shadow:var(--st-shadow)!important; }
+.still-rooms-page .still-room-card .room-image { background:var(--st-paper-muted); }
+.still-rooms-page .still-room-card .room-info { padding:18px!important; }
+.still-rooms-page .still-room-card h3 { font:400 25px/1.08 var(--st-serif)!important; letter-spacing:-.035em; color:var(--st-forest-ink)!important; }
+.still-rooms-page .still-room-card :where(.text-teal-600,.text-teal-700,.text-teal-800) { color:var(--st-clay-coral)!important; }
+.still-rooms-page .still-room-card .room-rating { border:1px solid var(--st-line); background:var(--st-paper-muted); color:var(--st-forest-ink); }
+.still-rooms-page .still-room-card .room-details-link { border-radius:999px!important; background:var(--st-deep-forest)!important; color:#F0F0E7!important; }
+.still-rooms-page .still-room-card .room-details-link:hover { background:var(--st-deep-forest-2)!important; }
+.still-rooms-page .still-inline-room-skeleton { overflow:hidden; border-radius:18px; border:1px solid var(--st-line); background:var(--st-soft-surface); padding:10px; }
+.still-rooms-page .still-inline-room-media { height:220px; border-radius:12px; background:var(--st-paper-muted); }
+.still-rooms-page .still-inline-room-body { display:grid; gap:10px; padding:16px 4px 8px; }
+.still-rooms-page .still-inline-room-body::before,.still-rooms-page .still-inline-room-body::after { content:""; display:block; height:12px; border-radius:5px; background:var(--st-paper-muted); }
+.still-rooms-page .still-inline-room-body::before { width:75%; height:20px; }
+.still-rooms-page .room-empty-state { border:1px dashed var(--st-line); border-radius:18px; background:var(--st-soft-surface)!important; }
+html[data-theme="dark"] .still-rooms-page .still-room-card { box-shadow:0 12px 34px rgba(0,0,0,.16)!important; }
+html[data-theme="dark"] .still-rooms-page .still-room-card .room-details-link { background:var(--st-volt-citron)!important; color:var(--st-deep-forest)!important; }
+@media(max-width:640px) {
+ .still-rooms-page .rooms-page-inner { width:calc(100% - 32px); padding-top:34px; }
+ .still-rooms-page .still-rooms-title { font-size:clamp(39px,11vw,54px)!important; }
+ .still-rooms-page .still-rooms-active-search { align-items:flex-start; border-radius:12px!important; }
+ .still-rooms-page .still-room-card .room-image { aspect-ratio:1.28!important; }
+ .still-rooms-page .still-room-card .room-info { padding:15px!important; }
+ .still-rooms-page .still-rooms-search-cta { width:100%; justify-content:center; margin-top:18px; }
+ .still-rooms-page .still-rooms-pagination-current { padding-inline:13px!important; }
+}
+
+/* Gallery's title and explanatory copy now follow the reference's quiet editorial hierarchy. */
+.still-gallery-header { margin-bottom:28px; }
+.still-gallery-eyebrow { color:var(--st-clay-coral); font:9px var(--st-mono); letter-spacing:.17em; text-transform:uppercase; margin-bottom:13px; }
+.still-gallery-header h1 { margin:0!important; font:400 clamp(44px,6vw,72px)/.96 var(--st-serif)!important; letter-spacing:-.06em; color:var(--st-forest-ink)!important; }
+.still-gallery-header h1 span { color:var(--st-clay-coral)!important; font-style:italic; }
+.still-gallery-header > p:last-child { max-width:580px; margin-top:14px; color:var(--st-muted-ink); font-size:12px; line-height:1.8; }
+.still-gallery-page .still-gallery-filter { flex:none; }
+.still-gallery-page .still-gallery-filter:focus-visible { outline:2px solid var(--st-clay-coral); outline-offset:3px; }
+@media(max-width:640px) {
+ .still-gallery-page .still-gallery-header h1 { font-size:clamp(42px,12vw,58px)!important; }
+ .still-gallery-page .flex.flex-wrap.gap-2.mb-8 { flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 9px; margin-inline:-2px; scrollbar-width:thin; }
+}
+
+/* 3D room viewer and its error/loader states use the same paper/forest surfaces. */
+.still-room-detail .still-room-3d-viewer { border-color:var(--st-line)!important; background:var(--st-paper-muted)!important; box-shadow:none!important; border-radius:18px!important; }
+.still-room-detail .still-room-3d-loading { border:1px solid var(--st-line)!important; background:var(--st-soft-surface)!important; box-shadow:none!important; color:var(--st-forest-ink)!important; }
+.still-room-detail .still-room-3d-loading :where(.text-gray-600,.text-gray-500) { color:var(--st-muted-ink)!important; }
+.still-room-detail .still-room-3d-loading :where(.border-teal-300) { border-color:var(--st-line)!important; }
+.still-room-detail .still-room-3d-loading :where(.border-t-teal-600) { border-top-color:var(--st-clay-coral)!important; }
+.still-room-detail .still-room-3d-loading :where(.bg-gray-200) { background:var(--st-paper-muted)!important; }
+.still-room-detail .still-room-3d-loading :where(.bg-gradient-to-r.from-teal-500) { background:var(--st-clay-coral)!important; }
+.still-room-detail .still-room-3d-error { border:1px solid var(--st-line); border-radius:18px; background:var(--st-soft-surface)!important; color:var(--st-forest-ink); }
+.still-room-detail .still-room-3d-error :where(.bg-red-100) { background:var(--st-paper-muted)!important; }
+.still-room-detail .still-room-3d-error :where(.text-red-500,.text-gray-800,.text-gray-600) { color:var(--st-muted-ink)!important; }
+html[data-theme="dark"] .still-room-detail .still-room-3d-viewer { background:var(--st-deep-forest-2)!important; }
+html[data-theme="dark"] .still-room-detail .still-room-3d-error { background:var(--st-soft-surface)!important; color:var(--st-forest-ink)!important; }
