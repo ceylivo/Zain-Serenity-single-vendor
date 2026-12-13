@@ -14,6 +14,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   function toggle() {
     const next = !dark;
     document.documentElement.dataset.theme = next ? "dark" : "light";
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = next ? "#0E1510" : "#F1EFE6";
     window.localStorage.setItem("still-theme", next ? "dark" : "light");
     setDark(next);
   }
