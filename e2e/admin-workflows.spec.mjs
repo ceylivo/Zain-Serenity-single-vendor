@@ -194,3 +194,27 @@ test("admin room and housekeeping changes respect an active booking lock", async
   const task = await page.request.post("/api/admin/housekeeping", { data: { roomId, notes: "E2E lock guard verification" } });
   expect(task.status()).toBe(409);
 });
+
+test("admin pages remain horizontally contained on a narrow mobile viewport", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  const routes = [
+    "/admin",
+    "/admin/bookings",
+    "/admin/rooms",
+    "/admin/gallery",
+    "/admin/settings",
+    "/admin/housekeeping",
+    "/admin/messages",
+    "/admin/payments",
+    "/admin/users",
+  ];
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator(".still-admin-main")).toBeVisible();
+    await expect.poll(
+      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+      { message: route + " should not overflow horizontally at 320px" }
+    ).toBeLessThanOrEqual(320);
+  }
+});

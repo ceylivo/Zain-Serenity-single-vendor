@@ -54,3 +54,18 @@ test("health endpoint reports database readiness without caching", async ({ requ
   expect(health.database).toBe("connected");
   expect(health.responseTimeMs).toEqual(expect.any(Number));
 });
+
+test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
+  const routes = ["/", "/about", "/contact", "/gallery", "/booking", "/rooms", "/rooms/650000000000000000000005"];
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const route of routes) {
+      const response = await page.goto(route);
+      expect(response?.status(), route + " should load at " + width + "px").toBe(200);
+      await expect.poll(
+        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+        { message: route + " should not overflow horizontally at " + width + "px" }
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+});
