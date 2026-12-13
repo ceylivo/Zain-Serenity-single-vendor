@@ -68,7 +68,8 @@ export default function GalleryPage() {
             <button
               key={tab}
               onClick={() => handleTabChange(tab)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+              aria-pressed={activeCategory === tab}
+              className={`still-gallery-filter px-4 py-2 rounded-full text-sm font-medium transition ${
                 activeCategory === tab
                   ? "bg-teal-500 text-white shadow-md"
                   : "bg-white/70 text-gray-600 hover:bg-teal-50 border border-gray-200"
@@ -80,15 +81,15 @@ export default function GalleryPage() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="still-gallery-skeleton-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" role="status" aria-label="Loading gallery images" aria-busy="true">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-white/40 backdrop-blur-md border border-white/60 rounded-2xl h-48 animate-pulse"
-              >
-                <div className="h-full bg-gradient-to-r from-teal-100/50 via-white/50 to-teal-100/50 animate-shimmer" />
+              <div className="still-gallery-skeleton-card" key={i}>
+                <span className="media" />
+                <span className="line wide" />
+                <span className="line" />
               </div>
             ))}
+            <span className="sr-only">Loading property gallery…</span>
           </div>
         ) : images.length === 0 ? (
           <motion.div
