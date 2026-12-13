@@ -110,7 +110,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
           <div className="eyebrow">03 / THE COLLECTION</div>
           <h2>Stay your way.<br /><em>Stay a little longer.</em></h2>
         </div>
-        <p>Featured rooms are sourced from active property records. Explore live room details, nightly rates and availability.</p>
+        <p>Featured rooms are fetched from active featured Room records. These cards are visual placeholders; live names, photography, availability, rates and ratings come from the property database.</p>
       </div>
 
       {showStatic ? (
