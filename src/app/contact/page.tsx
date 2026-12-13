@@ -103,7 +103,7 @@ export default function ContactPage() {
           </div>
 
           <p className="contact-demo-note">
-            Portfolio demonstration. Property location and contact details above are illustrative placeholders.
+            Property location and contact details are read from Property Settings; the default demo profile values are illustrative.
           </p>
         </section>
 
