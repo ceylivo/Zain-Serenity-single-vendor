@@ -188,3 +188,14 @@ html[data-theme="dark"] .still-logo-dark { display:block; }
 .admin-theme .still-theme-toggle { flex-shrink:0; }
 @media(max-width:640px){.still-topbar-logo{width:125px}.still-topbar-label{font-size:7px}}
 [class*="Playfair_Display"] { font-family:var(--st-serif)!important; }
+
+.still-display-italic { font-family:var(--st-serif)!important;font-style:italic!important;font-weight:400!important;letter-spacing:-.04em; }
+.still-admin-loading { background:var(--st-deep-forest);color:#F0F0E7; }
+.still-admin-loader { display:block;width:min(100%,420px);height:auto; }
+.still-admin-loading-kicker { margin-top:26px;color:var(--st-volt-citron);font:9px/1.5 var(--st-mono);letter-spacing:.2em; }
+.still-admin-loading-title { margin-top:14px;max-width:520px;font:clamp(32px,5vw,52px)/1.02 var(--st-serif);font-weight:400;letter-spacing:-.045em; }
+.still-admin-loading-copy { margin-top:12px;color:#A8B2A4;font-size:13px; }
+.still-loading-track { width:160px;height:2px;margin-top:26px;background:rgba(240,240,231,.18);overflow:hidden; }
+.still-loading-track span { display:block;height:2px;background:var(--st-volt-citron);transform-origin:left center; }
+.rounded-3xl { border-radius:24px!important; }
+.rounded-2xl { border-radius:18px!important; }
