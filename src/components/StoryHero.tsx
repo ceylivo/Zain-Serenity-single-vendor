@@ -2,14 +2,14 @@
 
 import { useRef, useState, useEffect, useCallback, useMemo, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Playfair_Display, Inter, Caveat } from "next/font/google";
+
 import SearchBar from "./SearchBar";
 import { useHeroLoading } from "./HeroLoadingContext"; // 👈 import
 import { trackVideoEngagement } from "@/lib/ga4"; // ← GA4 tracking import
 
-const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
-const inter = Inter({ subsets: ["latin"], display: "swap" });
-const caveat = Caveat({ subsets: ["latin"], display: "swap" });
+const playfair = { className: "still-display" };
+const inter = { className: "still-sans" };
+const caveat = { className: "still-display-italic" };
 
 /* ────────────────────────────────────
    Scenes data – match with new 80s video
