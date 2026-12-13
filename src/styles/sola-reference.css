@@ -466,3 +466,6 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:767px){
  .site-header .mobile-nav-panel{max-height:calc(100svh - 72px);overflow:auto;overscroll-behavior:contain}
 }
+
+.still-search-error{grid-column:1/-1;margin:0;padding:8px 10px;border-radius:7px;background:rgba(228,122,95,.14);color:#E47A5F;font-size:10px;line-height:1.5}
+.search-band .still-search-error{background:rgba(228,122,95,.12);color:#9B4937}
