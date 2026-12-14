@@ -212,18 +212,8 @@ export default function AdminUsers() {
       <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
-          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-slate-600" bg="bg-slate-50" />
-          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-cyan-600" bg="bg-cyan-50" />
-          <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
-          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-cyan-600" bg="bg-cyan-50" />
-          <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
-          <StatCard title="Unverified" value={stats.unverified} icon={AlertTriangle} color="text-rose-600" bg="bg-rose-50" />
-        </div>
-
         {/* Header & Refresh */}
-        <div className="flex items-center justify-between gap-3">
+        <header className="admin-header flex items-center justify-between gap-3">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -245,6 +235,17 @@ export default function AdminUsers() {
               <RefreshCw size={18} className={`${refreshing ? "animate-spin" : ""}`} />
             </motion.button>
           </div>
+        </header>
+
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
+          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-slate-600" bg="bg-slate-50" />
+          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-cyan-600" bg="bg-cyan-50" />
+          <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
+          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-cyan-600" bg="bg-cyan-50" />
+          <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
+          <StatCard title="Unverified" value={stats.unverified} icon={AlertTriangle} color="text-rose-600" bg="bg-rose-50" />
         </div>
 
         {/* Filters - Mobile version */}
