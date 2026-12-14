@@ -143,7 +143,7 @@ export default function AdminSidebar({
         <SidebarContent pathname={pathname} closeSidebar={closeSidebar} />
       </motion.aside>
       <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 lg:flex" aria-label="Desktop property navigation">
-        <SidebarContent />
+        <SidebarContent pathname={pathname} closeSidebar={closeSidebar} />
       </aside>
     </>
   );
