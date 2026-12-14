@@ -411,7 +411,6 @@ body { font-family:var(--sola-ui); }
 .admin-reference-page .admin-route :where(.bg-rose-50,.bg-red-50) { background:color-mix(in srgb,var(--sola-coral) 13%,var(--sola-surface))!important;border-color:color-mix(in srgb,var(--sola-coral) 26%,var(--sola-line))!important; }
 .admin-reference-page .admin-route :where(.bg-emerald-50,.bg-green-50) { background:color-mix(in srgb,var(--sola-moss) 20%,var(--sola-surface))!important;border-color:var(--sola-line)!important; }
 .admin-reference-page .admin-route :where(.bg-amber-50,.bg-yellow-50) { background:color-mix(in srgb,var(--sola-volt) 16%,var(--sola-surface))!important;border-color:var(--sola-line)!important; }
-.admin-reference-page .admin-route .text-white { color:var(--sola-ink)!important; }
 .admin-reference-page .admin-route .bg-gradient-to-r { background:var(--sola-volt)!important;background-image:none!important;color:var(--sola-ink)!important; }
 .admin-reference-page .admin-route .bg-gradient-to-br { background:var(--sola-paper-muted)!important;background-image:none!important;color:var(--sola-ink)!important; }
 .admin-reference-page .admin-route .admin-room-card { border:1px solid var(--sola-line)!important;border-radius:20px!important;background:var(--sola-surface)!important;overflow:hidden; }
@@ -500,4 +499,32 @@ html[data-theme=dark] .admin-reference-page .admin-dashboard-page :where(.text-s
   .still-gallery-page .gallery-bento img { transition:none!important; }
   .still-rooms-page .room-card:hover img,.still-rooms-page .still-room-card:hover .room-image img,
   .still-gallery-page .gallery-bento>*:hover img { transform:none!important; }
+}
+
+
+/* Final contrast and admin decoration cleanup. */
+.admin-reference-page .admin-route > :where(.blur-3xl,[class*="blur-3xl"]) { display:none!important; }
+.admin-reference-page .admin-route :where(.bg-slate-900,.bg-gray-900,.bg-neutral-900,.bg-black) {
+  background:var(--sola-deep)!important;
+  color:var(--sola-paper)!important;
+  border-color:var(--sola-deep)!important;
+}
+.admin-reference-page .admin-route :where(.bg-slate-900,.bg-gray-900,.bg-neutral-900,.bg-black) .text-white,
+.admin-reference-page .admin-route :where(button.bg-slate-900,button.bg-gray-900,button.bg-neutral-900,button.bg-black,a.bg-slate-900,a.bg-gray-900,a.bg-neutral-900,a.bg-black) {
+  color:var(--sola-paper)!important;
+}
+.admin-reference-page .admin-route :where(.bg-gradient-to-r.from-cyan-800,.bg-gradient-to-r.from-cyan-700,.bg-gradient-to-r.from-cyan-600) {
+  background:var(--sola-volt)!important;
+  background-image:none!important;
+  color:var(--sola-ink)!important;
+  border-color:var(--sola-volt)!important;
+}
+.admin-reference-page .admin-route :where(.bg-gradient-to-br.from-white,.bg-gradient-to-br.from-slate-50) {
+  background:var(--sola-paper-muted)!important;
+  background-image:none!important;
+  color:var(--sola-ink)!important;
+}
+.admin-reference-page .admin-route :where(.overflow-hidden.rounded-2xl,.overflow-hidden.rounded-3xl) { min-width:0; }
+html[data-theme=dark] .admin-reference-page .admin-route :where(.bg-slate-900,.bg-gray-900,.bg-neutral-900,.bg-black) {
+  background:var(--sola-deep)!important;color:var(--sola-paper)!important;border-color:var(--sola-line)!important;
 }
