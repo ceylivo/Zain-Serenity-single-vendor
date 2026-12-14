@@ -162,8 +162,9 @@ test("SOLA Volt buttons keep Forest Ink contrast in both themes", async ({ page 
 
 test("room category chips filter the live room catalogue", async ({ page }) => {
   await page.goto("/rooms");
-  const all = page.getByRole("button", { name: "All rooms" });
-  const featured = page.getByRole("button", { name: "Featured" });
+  const filters = page.locator(".still-rooms-filter-row");
+  const all = filters.getByRole("button", { name: "All rooms" });
+  const featured = filters.getByRole("button", { name: "Featured" });
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await featured.click();
   await expect(featured).toHaveAttribute("aria-pressed", "true");
