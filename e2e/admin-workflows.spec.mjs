@@ -272,6 +272,7 @@ test("admin primary lists show retry states instead of false empty results on AP
     await expect(retry).toBeVisible();
     await page.unroute(item.path);
     await retry.click();
+    await expect(page.locator(".admin-page-skeleton")).toHaveCount(0);
     await expect(page.getByRole("alert")).toHaveCount(0);
   }
 });
