@@ -20,6 +20,7 @@ import {
   Building,
   KeyRound,
   DoorOpen,
+  type LucideIcon,
 } from "lucide-react";
 
 // ---------- Types ----------
@@ -53,7 +54,7 @@ const statusConfig = {
 };
 
 // ---------- Stat Card (Bright neutral shadow) ----------
-const StatCard = ({ title, value, icon: Icon, color, bg }: any) => (
+const StatCard = ({ title, value, icon: Icon, color, bg }: { title: string; value: number; icon: LucideIcon; color: string; bg: string }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -119,7 +120,7 @@ export default function AdminRooms() {
     await fetchData();
   };
 
-  const toggleStatus = async (id: string, field: string, value: any) => {
+  const toggleStatus = async (id: string, field: "status" | "isFeatured" | "isNewRoom", value: Room["status"] | boolean) => {
     const res = await fetch(`/api/admin/rooms/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   RefreshCw,
   Filter,
+  type LucideIcon,
 } from "lucide-react";
 
 interface UserType {
@@ -36,7 +37,7 @@ const StatCard = ({
 }: {
   title: string;
   value: number;
-  icon: any;
+  icon: LucideIcon;
   color: string;
   bg: string;
 }) => (
@@ -150,7 +151,7 @@ export default function AdminUsers() {
       body: JSON.stringify({ role: newRole }),
     });
     setUsers((prev) =>
-      prev.map((u) => (u._id === id ? { ...u, role: newRole as any } : u))
+      prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
     );
   };
 

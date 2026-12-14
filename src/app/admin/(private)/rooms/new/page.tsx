@@ -148,7 +148,7 @@ export default function NewRoom() {
         const errData = await res.json();
         setError(errData.error || "Failed to create room");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setError(err.message || "Something went wrong");
     } finally {
       setUploading(false);
