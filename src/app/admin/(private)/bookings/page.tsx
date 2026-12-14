@@ -37,7 +37,8 @@ const ITEMS_PER_PAGE = 12;
 export default function AdminBookings() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);\n  const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
 
   // Filters
   const [search, setSearch] = useState("");
@@ -190,7 +191,8 @@ export default function AdminBookings() {
 
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-10">\n      {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchBookings()} className="ml-2 font-semibold underline">Retry</button></p>}
+    <div className="space-y-6 sm:space-y-8 pb-10">
+      {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchBookings()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <motion.div

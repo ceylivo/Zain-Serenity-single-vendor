@@ -78,7 +78,8 @@ export default function AdminRooms() {
   const router = useRouter();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [stats, setStats] = useState<RoomStats | null>(null);
-  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
@@ -146,7 +147,8 @@ export default function AdminRooms() {
 
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">\n      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
+    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* ---------- Stats ---------- */}
         {stats && (

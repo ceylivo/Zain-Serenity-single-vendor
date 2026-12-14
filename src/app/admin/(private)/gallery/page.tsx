@@ -54,7 +54,8 @@ export default function AdminGallery() {
   const [category, setCategory] = useState<string>("other");
   const [uploading, setUploading] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(true);\n  const [loadError, setLoadError] = useState("");
+  const [refreshing, setRefreshing] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -196,7 +197,8 @@ export default function AdminGallery() {
   
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">\n      {loadError && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{loadError} <button type="button" onClick={() => void fetchImages()} className="ml-2 font-semibold underline">Retry</button></p>}
+    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      {loadError && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{loadError} <button type="button" onClick={() => void fetchImages()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Decorative light blobs (subtle cyan) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
       <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
