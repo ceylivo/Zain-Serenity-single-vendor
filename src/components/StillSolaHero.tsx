@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Pause, Play, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import SearchBar from "@/components/SearchBar";
 
 const scenes = [
@@ -132,7 +133,7 @@ export default function StillSolaHero() {
   return (
     <section ref={rootRef} className="hero" id="topHero" aria-label="Zain's Serenity introduction">
       <div className="hero-media">
-        <img className="hero-poster" src="/images/hero-fallback.jpg" alt="" fetchPriority="high" />
+        <Image className="hero-poster" src="/images/hero-fallback.jpg" alt="" fill priority sizes="100vw" unoptimized />
         <video
           ref={videoRef}
           data-src="/videos/hero-video.mp4"

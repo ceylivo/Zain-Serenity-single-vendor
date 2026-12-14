@@ -4,7 +4,6 @@ import {
   motion,
   AnimatePresence,
   useScroll,
-  useTransform,
   useSpring,
   animate,
   MotionValue,
@@ -23,7 +22,6 @@ import Image from "next/image";
 const playfair = { className: "still-display" };
 const inter = { className: "still-sans" };
 const caveat = { className: "still-display-italic" };
-const poppins = { className: "still-sans" };
 
 /* ────────────────────────────────────
    Content phases – same 4 phases
@@ -240,12 +238,6 @@ export default function WhyChooseUs() {
     });
     return () => unsubscribe();
   }, [scrollYProgress]);
-
-  const phaseLocalProgress = useTransform(
-    smoothProgress,
-    [activePhase / phases.length, (activePhase + 1) / phases.length],
-    [0, 1]
-  );
 
   const currentPhase = phases[activePhase];
   const IconComponent = currentPhase.icon;

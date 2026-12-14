@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 
@@ -26,8 +27,8 @@ export function StillSolaIntroSections() {
             </div>
           </div>
           <div className="intro-visual" aria-label="Coastal property imagery">
-            <img className="img-main" src="/images/about/discovery.jpg" alt="Aerial coastal view of a tropical shoreline" loading="lazy" />
-            <img className="img-small" src="/images/about/the-soul.jpg" alt="A quiet moment at the property" loading="lazy" />
+            <Image className="img-main" src="/images/about/discovery.jpg" alt="Aerial coastal view of a tropical shoreline" fill sizes="(max-width: 768px) 100vw, 55vw" />
+            <Image className="img-small" src="/images/about/the-soul.jpg" alt="A quiet moment at the property" width={480} height={360} sizes="(max-width: 768px) 45vw, 20vw" />
             <div className="orbit-note">STAY<br />RELAX<br />ENJOY</div>
           </div>
         </div>
@@ -74,7 +75,7 @@ export function StillSolaStorySection() {
     <section className="section" id="about-preview">
       <div className="wrap story-band">
         <div className="story-visual">
-          <img src="/images/about/first-stone.jpg" alt="Natural stone and coastal architecture" loading="lazy" />
+          <Image src="/images/about/first-stone.jpg" alt="Natural stone and coastal architecture" width={1100} height={760} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
         <div className="story-copy">
           <div className="eyebrow">04 / THE STORY</div>
