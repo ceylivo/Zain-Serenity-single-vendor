@@ -197,6 +197,10 @@ test("admin room and housekeeping changes respect an active booking lock", async
 
 test("admin pages remain horizontally contained on a narrow mobile viewport", async ({ page }) => {
   await signInAsAdmin(page);
+  await page.goto("/admin/bookings");
+  const exportLink = page.getByRole("link", { name: "Export CSV" });
+  await expect(exportLink).toBeVisible();
+  await expect(exportLink).toHaveAttribute("href", "/api/admin/bookings/export");
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/admin/login");
   await expect.poll(
@@ -287,11 +291,3 @@ test("admin primary lists show retry states instead of false empty results on AP
   }
 });
 
-
-test("reservation workspace keeps the CSV export action available", async ({ page }) => {
-  await signInAsAdmin(page);
-  await page.goto("/admin/bookings");
-  const exportLink = page.getByRole("link", { name: "Export CSV" });
-  await expect(exportLink).toBeVisible();
-  await expect(exportLink).toHaveAttribute("href", "/api/admin/bookings/export");
-});

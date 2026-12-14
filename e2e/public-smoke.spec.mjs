@@ -128,7 +128,7 @@ test("About story carousel exposes working accessible scene controls", async ({ 
   await page.goto("/about");
   const next = page.getByRole("button", { name: "Next story scene" });
   await expect(next).toBeVisible();
-  await page.getByRole("button", { name: "Show scene 1: THE SETTING" }).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Show scene 1: THE SETTING" })).toHaveAttribute("aria-pressed", "true");
   await next.click();
   await expect(page.getByRole("button", { name: "Show scene 2: THE DETAILS" })).toHaveAttribute("aria-pressed", "true");
 });
