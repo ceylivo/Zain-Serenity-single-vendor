@@ -108,7 +108,7 @@ export default function AboutContent() {
   const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(profile.address);
 
   return (
-    <div className="still-about-content">
+    <div className="still-about-content page-shell">
       <section className="still-about-hero" aria-labelledby="about-title">
         <div className="still-about-hero-copy">
           <p className="still-about-eyebrow">THE PROPERTY / OUR STORY</p>

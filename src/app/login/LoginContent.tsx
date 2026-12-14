@@ -53,7 +53,7 @@ export default function LoginContent() {
 
   if (status === "loading") {
     return (
-      <div className="still-auth-page auth-wrap min-h-screen flex items-center justify-center bg-white">
+      <div className="still-auth-page auth-wrap page-shell min-h-screen flex items-center justify-center bg-white">
         <Loader2 className="w-8 h-8 text-teal-600 animate-spin" />
       </div>
     );
