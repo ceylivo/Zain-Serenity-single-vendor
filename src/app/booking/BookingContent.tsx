@@ -41,8 +41,7 @@ export default function BookingContent() {
     const controller = new AbortController();
     const loadingTask = window.setTimeout(() => setRoomLoading(Boolean(roomId)), 0);
     if (!roomId) {
-      setRoomDetails(null);
-      const emptyTask = window.setTimeout(() => setRoomLoading(false), 0);
+      const emptyTask = window.setTimeout(() => { setRoomDetails(null); setRoomLoading(false); }, 0);
       return () => { window.clearTimeout(loadingTask); window.clearTimeout(emptyTask); controller.abort(); };
     }
     fetch(`/api/rooms/${roomId}`, { cache: "no-store", signal: controller.signal })

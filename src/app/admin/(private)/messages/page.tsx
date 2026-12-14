@@ -38,7 +38,7 @@ export default function MessagesPage() {
     }
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { const task = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(task); }, []);
 
   const filtered = items.filter((item) =>
     (item.roomName + " " + item.userEmail + " " + item._id).toLowerCase().includes(q.toLowerCase())
