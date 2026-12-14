@@ -131,8 +131,10 @@ export default function AdminSidebar({
         initial={false}
         animate={{ x: isOpen ? 0 : "-100%" }}
         transition={{ type: "tween", duration: 0.25 }}
-        className="fixed left-0 top-0 z-50 h-dvh w-72 lg:hidden"
+        className="fixed left-0 top-0 z-50 h-dvh w-[260px] max-w-[calc(100vw-24px)] lg:hidden"
         aria-label="Mobile property navigation"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
       >
         <SidebarContent />
       </motion.aside>
