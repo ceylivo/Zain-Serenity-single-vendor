@@ -12,6 +12,7 @@
   --sola-moss:var(--moss,#A8B2A4);
   --sola-muted:var(--muted,#58635A);
   --sola-deep:var(--deep,#0E1510);
+  --sola-deep-2:var(--deep-2,#223129);
   --sola-line:var(--line,#D9DED3);
   --sola-display:var(--display,ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif);
   --sola-ui:var(--ui,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);
@@ -21,6 +22,7 @@ html[data-theme="dark"] {
   --sola-paper:#111913;
   --sola-surface:#1B261F;
   --sola-paper-muted:#223129;
+  --sola-deep-2:#223129;
   --sola-ink:#F0F0E7;
   --sola-muted:#C0C9BC;
   --sola-line:rgba(240,240,231,.15);
