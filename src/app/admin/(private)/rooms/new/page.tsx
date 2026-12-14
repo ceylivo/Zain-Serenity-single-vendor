@@ -101,7 +101,7 @@ export default function NewRoom() {
     }
 
     setUploading(true);
-    let imageUrls: string[] = [];
+    const imageUrls: string[] = [];
 
     try {
       for (const file of files) {
