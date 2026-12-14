@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Types } from "mongoose";
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -130,7 +131,7 @@ export async function GET(req: Request) {
     .lean();
 
   // Batch-enrich booking rows to avoid one room and user lookup per booking.
-  const populateBookings = async <T extends { roomId: string; userId: string }>(bookings: T[]) => {
+  const populateBookings = async <T extends { roomId: string | Types.ObjectId; userId: string | Types.ObjectId }>(bookings: T[]) => {
     if (bookings.length === 0) return [];
     const roomIds = [...new Set(bookings.map((booking) => String(booking.roomId)))];
     const userIds = [...new Set(bookings.map((booking) => String(booking.userId)))];

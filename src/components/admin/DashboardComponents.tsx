@@ -199,7 +199,7 @@ export const StatusBadge = ({ status }: { status: string }) => {
 };
 
 // ---------- Room Availability Grid ----------
-export const RoomAvailabilityGrid = ({ data }: { data: DashboardBooking[] }) => {
+export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) => {
   if (!data || data.length === 0)
     return <p className="text-sm text-slate-500 py-4 text-center">No rooms data.</p>;
 
@@ -274,7 +274,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: DashboardBooking[] }) => 
 };
 
 // ---------- Revenue by Room Type Table ----------
-export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: DashboardBooking[]; currency?: string }) => {
+export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomRevenueRow[]; currency?: string }) => {
   if (!data || data.length === 0)
     return <p className="text-sm text-slate-500 py-4 text-center">No revenue data available.</p>;
 

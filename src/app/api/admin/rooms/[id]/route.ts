@@ -127,8 +127,10 @@ export async function PATCH(
   if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid room ID." }, { status: 400 });
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
-  const { status, isFeatured, isNewRoom } = body;
-  if (status !== undefined && !["active", "inactive", "maintenance"].includes(String(status))) return NextResponse.json({ error: "Invalid room status." }, { status: 400 });
+  const statusValue = body.status;
+  const { isFeatured, isNewRoom } = body;
+  if (statusValue !== undefined && !["active", "inactive", "maintenance"].includes(String(statusValue))) return NextResponse.json({ error: "Invalid room status." }, { status: 400 });
+  const status = statusValue as IRoom["status"] | undefined;
   if (isFeatured !== undefined && typeof isFeatured !== "boolean") return NextResponse.json({ error: "Featured must be a boolean." }, { status: 400 });
   if (isNewRoom !== undefined && typeof isNewRoom !== "boolean") return NextResponse.json({ error: "New room flag must be a boolean." }, { status: 400 });
   await dbConnect();

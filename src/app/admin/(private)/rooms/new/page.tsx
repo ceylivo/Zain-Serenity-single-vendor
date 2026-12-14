@@ -149,7 +149,7 @@ export default function NewRoom() {
         setError(errData.error || "Failed to create room");
       }
     } catch (err: unknown) {
-      setError(err.message || "Something went wrong");
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setUploading(false);
     }

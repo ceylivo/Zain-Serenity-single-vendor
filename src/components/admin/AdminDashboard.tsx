@@ -616,7 +616,7 @@ export default function AdminDashboard() {
                     user: r.user?.name || "Guest",
                     room: r.roomName,
                     rating: <RatingStars rating={r.rating} />,
-                    comment: r.comment?.slice(0, 60) + (r.comment?.length > 60 ? "..." : ""),
+                    comment: (r.comment ?? "").slice(0, 60) + ((r.comment?.length ?? 0) > 60 ? "..." : ""),
                     date: new Date(r.createdAt).toLocaleDateString(),
                   }))
                 )
