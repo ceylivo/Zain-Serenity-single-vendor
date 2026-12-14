@@ -1520,3 +1520,57 @@ html[data-theme="dark"] .still-legal-page,html[data-theme="dark"] .legal-page{ba
   .admin-reference-page :where(.grid-cols-4,.grid-cols-3,.grid-cols-2) { grid-template-columns:minmax(0,1fr); }
 }
 @media(prefers-reduced-motion:reduce) { .admin-reference-page :where(button,a) { transition:none!important; } }
+
+/* Route canvas and booking composition are laid out like the fixed route mockups. */
+.admin-reference-page > .relative.min-h-screen,
+.admin-reference-page .still-admin-dashboard { background:var(--bg)!important; color:var(--text); }
+.still-rooms-page .rooms-page-inner { width:min(var(--max,1440px),calc(100% - 64px)); padding-top:30px; padding-bottom:80px; }
+.still-rooms-page .room-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:stretch; }
+.still-rooms-page .room-pagination { padding-top:10px; }
+.still-rooms-page .still-rooms-title { margin:0; color:var(--text)!important; font:400 clamp(46px,6vw,76px)/.95 var(--display)!important; letter-spacing:-.055em; }
+.still-rooms-page .still-rooms-title em { color:var(--coral); font-style:italic; }
+.still-rooms-page .still-rooms-description { max-width:620px; margin-top:15px; color:var(--sub); font-size:13px; line-height:1.85; }
+.still-rooms-page .still-rooms-search-cta { min-height:48px; }
+.still-room-detail .room-detail-grid { grid-template-columns:minmax(0,1.25fr) minmax(320px,.8fr); align-items:start; gap:24px; }
+.still-room-detail .room-gallery-main { position:relative; min-width:0; }
+.still-room-detail .room-thumbs > div { scrollbar-width:thin; scrollbar-color:var(--moss) transparent; }
+.still-room-detail .detail-panel { position:sticky; top:calc(var(--header,86px) + 22px); border-radius:var(--radius-xl); }
+.still-room-detail .spec-grid > div { border:1px solid var(--border); border-radius:12px; background:var(--panel-2); }
+.still-room-detail .amenity-list { display:grid; gap:10px; }
+.still-booking-page .booking-layout { width:min(var(--max,1440px),calc(100% - 64px)); }
+.still-booking-page .booking-content-grid { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); align-items:start; gap:22px; }
+.still-booking-page .booking-room-summary { grid-column:2; grid-row:1; position:sticky; top:calc(var(--header,86px) + 18px); margin:0 0 24px; border-radius:var(--radius-xl); }
+.still-booking-page .booking-form-panel { grid-column:1; grid-row:1; padding:clamp(22px,3.4vw,42px); border-radius:var(--radius-xl); }
+.still-booking-page .booking-form-panel h2 { font:400 clamp(28px,3vw,38px)/1.05 var(--display); letter-spacing:-.04em; }
+.still-booking-page .booking-form-panel :where(label) { color:var(--text); }
+.still-booking-page .booking-form-panel :where(button[type=submit]) { min-height:50px; border-radius:999px; background:var(--volt); color:var(--forest); }
+.still-gallery-page .still-gallery-inner { width:min(var(--max,1440px),calc(100% - 64px)); }
+.still-gallery-page .page-top { margin-bottom:32px; color:var(--text); font:400 clamp(46px,6vw,76px)/.95 var(--display); letter-spacing:-.055em; }
+.still-gallery-page .page-top span { color:var(--coral)!important; }
+.still-gallery-page .gallery-filter-row { margin-bottom:30px; }
+.still-gallery-page .gallery-bento { grid-template-columns:1.15fr .85fr .85fr; grid-auto-rows:230px; gap:12px; }
+.still-gallery-page .gallery-tile { display:block; border:1px solid var(--border); padding:0; text-align:left; background:var(--panel-2); }
+.still-gallery-page .gallery-tile:first-child { grid-row:span 2; min-height:472px; }
+.still-gallery-page .gallery-tile:nth-child(4) { grid-column:3; grid-row:2; }
+.still-gallery-page .gallery-tile:focus-visible { outline:2px solid var(--coral); outline-offset:4px; }
+@media(max-width:1023px) {
+ .still-rooms-page .room-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .still-room-detail .room-detail-grid { grid-template-columns:minmax(0,1fr); }
+ .still-room-detail .detail-panel { position:static; }
+ .still-booking-page .booking-content-grid { grid-template-columns:minmax(0,1fr) minmax(280px,.8fr); }
+}
+@media(max-width:767px) {
+ .still-rooms-page .rooms-page-inner,.still-gallery-page .still-gallery-inner,.still-booking-page .booking-layout { width:calc(100% - 36px); }
+ .still-rooms-page .room-list { grid-template-columns:1fr; gap:14px; }
+ .still-gallery-page .gallery-bento { grid-template-columns:1fr 1fr; grid-auto-rows:165px; gap:9px; }
+ .still-gallery-page .gallery-tile:first-child { grid-row:span 2; min-height:339px; }
+ .still-gallery-page .gallery-tile:nth-child(4) { grid-column:2; grid-row:2/4; }
+ .still-booking-page .booking-content-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+ .still-booking-page .booking-room-summary { grid-column:1; grid-row:1; position:static; }
+ .still-booking-page .booking-form-panel { grid-column:1; grid-row:2; padding:22px 18px; }
+ .still-room-detail .room-detail-grid { gap:16px; }
+}
+@media(max-width:420px) {
+ .still-gallery-page .gallery-bento { grid-auto-rows:140px; }
+ .still-gallery-page .gallery-tile:first-child { min-height:289px; }
+}
