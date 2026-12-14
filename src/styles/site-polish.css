@@ -1276,3 +1276,30 @@ html[data-theme="dark"] .contact-input-wrap input,html[data-theme="dark"] .conta
 @media(prefers-reduced-motion:reduce) {
   .still-home-skeleton-title::after,.still-home-skeleton-description::after { animation:none!important; }
 }
+
+
+
+/* Home hero skeleton is full-bleed like the real opening scene, with restrained shimmer. */
+.still-public-skeleton-home .still-public-skeleton-inner {
+  width:100%;
+  max-width:none;
+  margin:0;
+}
+.still-public-skeleton-home-hero :where(.still-home-skeleton-title,.still-home-skeleton-description,.still-home-skeleton-actions span,.still-home-skeleton-search :where(span,i),.still-home-skeleton-search-action)::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(240,240,231,.16),transparent);
+  animation:admin-skeleton-sheen 1.8s ease-in-out infinite;
+}
+.still-home-skeleton-search-action::after,
+.still-home-skeleton-actions span::after { background:linear-gradient(90deg,transparent,rgba(217,251,98,.2),transparent); }
+.still-home-skeleton-title { border-radius:9px; }
+.still-home-skeleton-description { border-radius:6px; }
+@media(prefers-reduced-motion:reduce) {
+  .still-public-skeleton-home-hero :where(.still-home-skeleton-title,.still-home-skeleton-description,.still-home-skeleton-actions span,.still-home-skeleton-search span,.still-home-skeleton-search i,.still-home-skeleton-search-action)::after {
+    animation:none!important;
+    transform:none!important;
+  }
+}
