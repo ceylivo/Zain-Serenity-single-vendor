@@ -1638,3 +1638,56 @@ html[data-theme="dark"] .still-legal-page,html[data-theme="dark"] .legal-page{ba
   .still-about-content .story-visual { min-height:300px; }
   .still-about-content .story-copy { padding:28px 22px; }
 }
+
+
+/* Public routes now share the fixed-header offset once, directly at page-shell level.
+   This selector intentionally outranks leftover Tailwind pt/py utilities from the old screens. */
+.still-interior-main .page-shell {
+  padding:calc(var(--header,86px) + 58px) 0 90px;
+}
+.still-interior-main .still-auth-page {
+  min-height:100svh;
+  padding:calc(var(--header,86px) + 28px) 16px 56px;
+}
+.still-interior-main .contact-page {
+  min-height:100svh;
+  padding:calc(var(--header,86px) + clamp(44px,7vw,84px)) 0 90px;
+}
+.still-interior-main .still-my-bookings-page {
+  padding-top:calc(var(--header,86px) + 34px)!important;
+}
+.still-interior-main .still-guest-booking-detail {
+  padding:calc(var(--header,86px) + 30px) 20px 64px!important;
+}
+.still-interior-main .legal-page {
+  margin-top:calc(var(--header,86px) + 26px);
+}
+.still-interior-main .still-legal-page {
+  margin-top:calc(var(--header,86px) + 24px);
+}
+.still-interior-main .still-about-content { min-height:76vh; }
+.still-interior-main .still-rooms-filter-row {
+  width:100%;
+  margin:-12px 0 28px;
+  overflow-x:auto;
+  padding:4px 1px 10px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--moss) transparent;
+}
+.still-interior-main .still-rooms-filter-row .chip {
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+.still-interior-main .still-rooms-filter-row .chip.active {
+  background:var(--forest);
+  color:var(--paper);
+  border-color:var(--forest);
+}
+@media(max-width:640px) {
+  .still-interior-main .page-shell { padding:calc(var(--header,86px) + 30px) 0 64px; }
+  .still-interior-main .still-guest-booking-detail { padding:calc(var(--header,86px) + 24px) 16px 34px!important; }
+  .still-interior-main .still-rooms-filter-row { margin:-4px 0 20px; flex-wrap:nowrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .still-interior-main .still-rooms-filter-row .chip { transition:none!important; }
+}

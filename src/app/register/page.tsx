@@ -56,7 +56,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="still-auth-page still-auth-register auth-wrap min-h-screen flex items-center justify-center py-12 px-4">
+    <div className="still-auth-page still-auth-register auth-wrap page-shell min-h-screen flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
