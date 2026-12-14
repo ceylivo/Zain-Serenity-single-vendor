@@ -47,7 +47,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="sola-homepage" data-sola-screen="home">
+    <div className="sola-homepage" data-sola-screen="home" data-sola-screen="home">
       <StillSolaHero />
       <StillSolaIntroSections />
       <section className="section rooms-showcase" id="rooms">
