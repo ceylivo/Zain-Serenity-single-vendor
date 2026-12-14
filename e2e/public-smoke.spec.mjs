@@ -34,6 +34,33 @@ test("booking API rejects anonymous booking attempts", async ({ request }) => {
 });
 
 
+
+test("booking summary uses the verified room record instead of editable URL metadata", async ({ page }) => {
+  const query = new URLSearchParams({
+    roomId: "650000000000000000000002",
+    roomName: "Injected URL Room",
+    price: "0.01",
+    image: "/images/hero-fallback.jpg",
+    rating: "5",
+  });
+  await page.goto("/booking?" + query.toString());
+
+  const bookingPage = page.locator(".still-booking-page");
+  await expect(bookingPage.getByRole("heading", { name: "E2E Test Room" })).toBeVisible();
+  await expect(bookingPage.getByRole("heading", { name: "Injected URL Room" })).toHaveCount(0);
+  await expect(bookingPage.getByText(/120\.00/).first()).toBeVisible();
+  await expect(bookingPage.getByText("(5.0/5)")).toHaveCount(0);
+});
+
+test("booking without a real room selection explains the next step", async ({ page }) => {
+  const query = new URLSearchParams({ roomName: "Injected URL Room", price: "0.01" });
+  await page.goto("/booking?" + query.toString());
+
+  await expect(page.getByRole("heading", { name: "Choose a room before booking." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Injected URL Room" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /browse available rooms/i })).toBeVisible();
+});
+
 test("robots.txt keeps private guest and admin routes out of search indexing", async ({ request }) => {
   const response = await request.get("/robots.txt");
   expect(response.status()).toBe(200);

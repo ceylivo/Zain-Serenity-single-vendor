@@ -254,7 +254,7 @@ export default function BookingContent() {
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-bold text-gray-800">{roomName}</h1>
-              {typeof roomRating === "number" && Number.isFinite(roomRating) && (
+              {typeof roomRating === "number" && Number.isFinite(roomRating) && roomRating > 0 && (
                 <div className="mt-1 flex items-center gap-1" aria-label={"Guest rating " + roomRating.toFixed(1) + " out of 5"}>
                   {[...Array(5)].map((_, i) => (
                     <Star
