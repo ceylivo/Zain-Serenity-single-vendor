@@ -4,11 +4,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { motion, Variants } from "framer-motion";
 import {
   CalendarCheck,
-  DollarSign,
   DoorOpen,
   UserPlus,
   MessageSquare,
-  Star,
   List,
   BedDouble,
   BadgeCheck,

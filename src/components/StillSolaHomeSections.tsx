@@ -27,7 +27,7 @@ export function StillSolaIntroSections() {
             </div>
           </div>
           <div className="intro-visual" aria-label="Coastal property imagery">
-            <Image className="img-main" src="/images/about/discovery.jpg" alt="Aerial coastal view of a tropical shoreline" fill sizes="(max-width: 768px) 100vw, 55vw" />
+            <Image className="img-main" src="/images/about/discovery.jpg" alt="Aerial coastal view of a tropical shoreline" width={1200} height={800} sizes="(max-width: 768px) 100vw, 55vw" />
             <Image className="img-small" src="/images/about/the-soul.jpg" alt="A quiet moment at the property" width={480} height={360} sizes="(max-width: 768px) 45vw, 20vw" />
             <div className="orbit-note">STAY<br />RELAX<br />ENJOY</div>
           </div>
