@@ -121,3 +121,14 @@ test("unknown room routes render the designed 404 instead of a blank page", asyn
   await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
   await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
 });
+
+
+test("About story carousel exposes working accessible scene controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about");
+  const next = page.getByRole("button", { name: "Next story scene" });
+  await expect(next).toBeVisible();
+  await page.getByRole("button", { name: "Show scene 1: THE SETTING" }).toHaveAttribute("aria-pressed", "true");
+  await next.click();
+  await expect(page.getByRole("button", { name: "Show scene 2: THE DETAILS" })).toHaveAttribute("aria-pressed", "true");
+});

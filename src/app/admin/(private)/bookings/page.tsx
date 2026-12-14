@@ -200,7 +200,8 @@ export default function AdminBookings() {
           <p className="text-sm text-slate-500 mt-1 font-medium">Manage guest reservations</p>
         </motion.div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a href="/api/admin/bookings/export" download className="inline-flex min-h-10 items-center rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)]">Export CSV</a>
           {/* Refresh button */}
           <motion.button
             whileHover={{ scale: 1.05 }}

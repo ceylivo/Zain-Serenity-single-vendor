@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BedDouble, CalendarDays, CheckCircle2, Clock3, MessageCircle, MapPin, Search, ShieldCheck, ChevronLeft, ChevronRight, Waves, Leaf } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 type Milestone = { year: string; event: string };
 type PropertyProfile = {
@@ -61,13 +62,15 @@ const highlights = [
 export default function AboutContent() {
   const [profile, setProfile] = useState<PropertyProfile>(initialProfile);
   const [activeScene, setActiveScene] = useState(0);
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const timer = window.setInterval(() => {
       setActiveScene((current) => (current + 1) % heroScenes.length);
     }, 7_500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [prefersReducedMotion]);
 
   const showScene = (index: number) => {
     setActiveScene((index + heroScenes.length) % heroScenes.length);

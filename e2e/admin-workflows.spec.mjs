@@ -282,3 +282,12 @@ test("admin primary lists show retry states instead of false empty results on AP
     await expect(page.getByRole("heading", { name: item.title })).toHaveCount(0);
   }
 });
+
+
+test("reservation workspace keeps the CSV export action available", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto("/admin/bookings");
+  const exportLink = page.getByRole("link", { name: "Export CSV" });
+  await expect(exportLink).toBeVisible();
+  await expect(exportLink).toHaveAttribute("href", "/api/admin/bookings/export");
+});
