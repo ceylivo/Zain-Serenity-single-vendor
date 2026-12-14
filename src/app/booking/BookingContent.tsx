@@ -35,11 +35,16 @@ export default function BookingContent() {
   const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!roomId) { setRoomLoading(false); return; }
     const controller = new AbortController();
-    setRoomLoading(true);
+    const loadingTask = window.setTimeout(() => setRoomLoading(Boolean(roomId)), 0);
+    if (!roomId) {
+      setRoomDetails(null);
+      const emptyTask = window.setTimeout(() => setRoomLoading(false), 0);
+      return () => { window.clearTimeout(loadingTask); window.clearTimeout(emptyTask); controller.abort(); };
+    }
     fetch(`/api/rooms/${roomId}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("This room is no longer available.");
@@ -48,7 +53,7 @@ export default function BookingContent() {
       .then((data) => setRoomDetails(data))
       .catch((cause) => { if (cause.name !== "AbortError") setError(cause.message || "Unable to verify room details."); })
       .finally(() => setRoomLoading(false));
-    return () => controller.abort();
+    return () => { window.clearTimeout(loadingTask); controller.abort(); };
   }, [roomId]);
 
   useEffect(() => {
@@ -73,7 +78,6 @@ export default function BookingContent() {
   const [children, setChildren] = useState(0);
   const [selectedRequests, setSelectedRequests] = useState<string[]>([]);
   const [customRequest, setCustomRequest] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPolicy, setShowPolicy] = useState(false);
 
