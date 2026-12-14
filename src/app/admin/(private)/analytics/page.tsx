@@ -97,11 +97,11 @@ export default function AnalyticsPage() {
           {data?.daily.length ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data.daily}>
-                <defs><linearGradient id="pageViews" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0891b2" stopOpacity={.28}/><stop offset="95%" stopColor="#0891b2" stopOpacity={0}/></linearGradient></defs>
+                <defs><linearGradient id="pageViews" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#D9FB62" stopOpacity={.28}/><stop offset="95%" stopColor="#D9FB62" stopOpacity={0}/></linearGradient></defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false}/>
                 <XAxis dataKey="date" tick={{fontSize:11}}/><YAxis allowDecimals={false} tick={{fontSize:11}}/><Tooltip/>
-                <Area type="monotone" dataKey="pageViews" stroke="#0e7490" fill="url(#pageViews)"/>
-                <Area type="monotone" dataKey="sessions" stroke="#0f766e" fill="transparent"/>
+                <Area type="monotone" dataKey="pageViews" stroke="#17211B" fill="url(#pageViews)"/>
+                <Area type="monotone" dataKey="sessions" stroke="#E47A5F" fill="transparent"/>
               </AreaChart>
             </ResponsiveContainer>
           ) : <p className="pt-20 text-center text-sm text-slate-500">No analytics data yet. Accept optional analytics in the public cookie preferences and browse the site.</p>}
