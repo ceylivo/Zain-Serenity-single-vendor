@@ -58,6 +58,7 @@ export default function RoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
+  const [roomFilter, setRoomFilter] = useState("all");
   const limit = 6;
 
   const updateURL = (newPage: number) => {
@@ -124,6 +125,12 @@ export default function RoomsPage() {
     updateURL(page);
   };
 
+  const filteredRooms = rooms.filter((room) => {
+    if (roomFilter === "all") return true;
+    if (roomFilter === "featured") return Boolean(room.isFeatured);
+    return (room.roomType || "").toLowerCase().includes(roomFilter);
+  });
+
   return (
     <div className="page-shell still-rooms-page min-h-screen relative overflow-hidden">
       {/* Animated background blobs removed as requested */}
@@ -143,7 +150,7 @@ export default function RoomsPage() {
               transition={{ delay: 0.2, duration: 0.5 }}
               className="still-rooms-title"
             >
-              Rooms <em>and suites.</em>
+              Rooms <em>&amp; suites.</em>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -180,6 +187,27 @@ export default function RoomsPage() {
           )}
         </motion.div>
 
+        <nav className="filter-row still-rooms-filter-row" aria-label="Filter rooms by category">
+          {[
+            { value: "all", label: "All rooms" },
+            { value: "standard", label: "Standard" },
+            { value: "deluxe", label: "Deluxe" },
+            { value: "suite", label: "Suite" },
+            { value: "villa", label: "Villa" },
+            { value: "featured", label: "Featured" },
+          ].map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              className={"chip" + (roomFilter === filter.value ? " active" : "")}
+              aria-pressed={roomFilter === filter.value}
+              onClick={() => setRoomFilter(filter.value)}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </nav>
+
         {/* Rooms Grid */}
         {loading ? (
           <motion.div
@@ -202,6 +230,17 @@ export default function RoomsPage() {
             }
             className="room-empty-state"
           />
+        ) : filteredRooms.length === 0 ? (
+          <EmptyState
+            title="No rooms in this category yet."
+            description="Choose another room type or return to all rooms."
+            action={
+              <button type="button" onClick={() => setRoomFilter("all")} className="btn btn--volt">
+                VIEW ALL ROOMS <span aria-hidden="true">↗</span>
+              </button>
+            }
+            className="room-empty-state"
+          />
         ) : (
           <>
             <motion.div
@@ -217,7 +256,7 @@ export default function RoomsPage() {
               }}
             >
               <AnimatePresence mode="popLayout">
-                {rooms.map((room) => (
+                {filteredRooms.map((room) => (
                   <motion.div
                     key={room._id}
                     layout

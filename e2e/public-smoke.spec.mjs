@@ -9,7 +9,7 @@ test("home page renders the hospitality demo", async ({ page }) => {
 test("room catalogue renders its primary heading", async ({ page }) => {
   const response = await page.goto("/rooms");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: /our rooms/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /rooms\s*&\s*suites\./i })).toBeVisible();
 });
 
 test("contact page renders a usable page heading", async ({ page }) => {
@@ -158,4 +158,16 @@ test("SOLA Volt buttons keep Forest Ink contrast in both themes", async ({ page 
     expect(theme.legacy.background).toBe("rgb(217, 251, 98)");
     expect(theme.legacy.color).toBe("rgb(23, 33, 27)");
   }
+});
+
+test("room category chips filter the live room catalogue", async ({ page }) => {
+  await page.goto("/rooms");
+  const all = page.getByRole("button", { name: "All rooms" });
+  const featured = page.getByRole("button", { name: "Featured" });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await featured.click();
+  await expect(featured).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await all.click();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
 });
