@@ -18,8 +18,12 @@ export default function Navbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [isHero, setIsHero] = useState(pathname === "/");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [menuState, setMenuState] = useState({ path: pathname, open: false });
+  const [profileState, setProfileState] = useState({ path: pathname, open: false });
+  const menuOpen = menuState.path === pathname && menuState.open;
+  const profileOpen = profileState.path === pathname && profileState.open;
+  const setMenuOpen = (open: boolean) => setMenuState({ path: pathname, open });
+  const setProfileOpen = (open: boolean) => setProfileState({ path: pathname, open });
 
   const syncHeader = useCallback(() => {
     setIsHero(pathname === "/" && window.scrollY < Math.max(420, window.innerHeight * 0.68));
@@ -30,11 +34,6 @@ export default function Navbar() {
     window.addEventListener("scroll", syncHeader, { passive: true });
     return () => window.removeEventListener("scroll", syncHeader);
   }, [syncHeader]);
-
-  useEffect(() => {
-    setMenuOpen(false);
-    setProfileOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -58,7 +57,7 @@ export default function Navbar() {
             <img src="/brand/favicon-dark.svg" alt="" width="48" height="48" fetchPriority="high" />
           </span>
           <span className="brand-word">
-            <strong>Zain's Serenity</strong>
+            <strong>Zain&apos;s Serenity</strong>
             <small>STILL · HOSPITALITY / STAYS</small>
           </span>
         </Link>

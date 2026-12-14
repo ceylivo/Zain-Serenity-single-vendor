@@ -301,10 +301,12 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
   const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
-    if (currentRange !== "custom") {
+    if (currentRange === "custom") return;
+    const task = window.setTimeout(() => {
       setStartDate("");
       setEndDate("");
-    }
+    }, 0);
+    return () => window.clearTimeout(task);
   }, [currentRange]);
 
   const applyCustomRange = () => {

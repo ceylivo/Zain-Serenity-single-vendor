@@ -104,9 +104,7 @@ export default function AdminDashboard() {
     }
   };
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchDashboard(), 0); return () => window.clearTimeout(task); }, []);
 
   const handleRangeChange = (range: string, start?: string, end?: string) => {
     setChartRange(range);
