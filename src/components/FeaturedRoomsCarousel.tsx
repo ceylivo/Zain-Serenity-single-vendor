@@ -42,7 +42,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
 
   const goToPage = (pageIndex: number) => {
     if (pageIndex < 0 || pageIndex >= totalPages) return;
-    setDirection(pageIndex > currentPage ? 1 : -1);
+    setDirection(pageIndex > activePage ? 1 : -1);
     setCurrentPage(pageIndex);
   };
 
@@ -121,7 +121,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
             </span>
             <button
               onClick={nextPage}
-              disabled={currentPage >= totalPages - 1}
+              disabled={activePage >= totalPages - 1}
               className="flex items-center gap-1 px-3 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white hover:scale-105 transition-all disabled:opacity-50 disabled:pointer-events-none"
             >
               <span className="text-xs font-medium text-gray-700">Next</span>
@@ -150,7 +150,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
           </AnimatePresence>
 
           {/* Navigation Arrows - desktop only */}
-          {currentPage > 0 && (
+          {activePage > 0 && (
             <button
               onClick={prevPage}
               aria-label="Previous rooms"
@@ -159,7 +159,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
               <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-teal-600" />
             </button>
           )}
-          {currentPage < totalPages - 1 && (
+          {activePage < totalPages - 1 && (
             <button
               onClick={nextPage}
               aria-label="Next rooms"

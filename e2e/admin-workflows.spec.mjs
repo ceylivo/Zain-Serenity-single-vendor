@@ -198,6 +198,10 @@ test("admin room and housekeeping changes respect an active booking lock", async
 test("admin pages remain horizontally contained on a narrow mobile viewport", async ({ page }) => {
   await signInAsAdmin(page);
   await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/admin/login");
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(320);
   const routes = [
     "/admin",
     "/admin/bookings",
