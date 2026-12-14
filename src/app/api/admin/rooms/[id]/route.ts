@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
-import Room from "@/models/Room";
+import Room, { type IRoom } from "@/models/Room";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import mongoose from "mongoose";
 import AdminAuditLog from "@/models/AdminAuditLog";
@@ -134,7 +134,7 @@ export async function PATCH(
   await dbConnect();
   if (status === "active" && await HousekeepingTask.exists({ roomId: id, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } })) return NextResponse.json({ error: "Complete all open housekeeping tasks before making this room available." }, { status: 409 });
 
-  const updateFields: any = {};
+  const updateFields: Partial<Pick<IRoom, "status" | "isFeatured" | "isNewRoom">> = {};
   if (status) updateFields.status = status;
   if (isFeatured !== undefined) updateFields.isFeatured = isFeatured;
   if (isNewRoom !== undefined) updateFields.isNewRoom = isNewRoom; // ✅ renamed
