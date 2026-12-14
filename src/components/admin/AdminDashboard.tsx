@@ -30,6 +30,7 @@ import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation"
 import { formatCurrency } from "@/lib/formatCurrency";
 import {
   DashboardData,
+  DashboardModalRow,
   RatingStars,
   SummaryCard,
   StatusBadge,
@@ -65,8 +66,8 @@ export default function AdminDashboard() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
   const [modalColumns, setModalColumns] = useState<{ key: string; label: string }[]>([]);
-  const [modalData, setModalData] = useState<any[]>([]);
-  const [modalRenderCell, setModalRenderCell] = useState<any>(undefined);
+  const [modalData, setModalData] = useState<DashboardModalRow[]>([]);
+  const [modalRenderCell, setModalRenderCell] = useState<((item: DashboardModalRow, columnKey: string) => React.ReactNode) | undefined>(undefined);
 
   const fetchDashboard = async (
     range = chartRange,
@@ -122,8 +123,8 @@ export default function AdminDashboard() {
   const openModal = (
     title: string,
     columns: { key: string; label: string }[],
-    data: any[],
-    renderCell?: any
+    data: DashboardModalRow[],
+    renderCell?: (item: DashboardModalRow, columnKey: string) => React.ReactNode
   ) => {
     setModalTitle(title);
     setModalColumns(columns);
