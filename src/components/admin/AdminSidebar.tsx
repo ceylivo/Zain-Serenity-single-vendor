@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -52,7 +53,7 @@ function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSid
       <div className="still-sidebar-rule" aria-hidden="true" />
       <div className="flex items-center justify-between border-b border-cyan-100/50 p-5">
         <Link href="/admin" className="group flex min-w-0 items-center gap-2" onClick={closeSidebar} aria-label="Zain's Serenity admin home">
-          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-sidebar-logo" />
+          <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={210} height={64} unoptimized className="still-sidebar-logo" />
         </Link>
         <button type="button" aria-label="Close navigation menu" className="text-slate-400 transition hover:text-cyan-600 lg:hidden" onClick={closeSidebar}>
           <X size={22} />

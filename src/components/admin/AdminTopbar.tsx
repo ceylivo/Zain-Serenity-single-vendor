@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import type { Session } from "next-auth";
 import { signOut } from "next-auth/react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bell,
@@ -14,7 +15,6 @@ import {
   Menu,
   LayoutDashboard,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -43,7 +43,6 @@ export default function AdminTopbar({
   const [currentTime, setCurrentTime] = useState(new Date());
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const router = useRouter();
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -122,8 +121,8 @@ export default function AdminTopbar({
         )}
 
         <div className="still-topbar-brand flex flex-col justify-center">
-          <img src="/brand/still-horizontal-light.svg" alt="Zain's Serenity" className="still-topbar-logo still-logo-light" />
-          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-topbar-logo still-logo-dark" />
+          <Image src="/brand/still-horizontal-light.svg" alt="Zain's Serenity" width={180} height={54} unoptimized className="still-topbar-logo still-logo-light" />
+          <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={180} height={54} unoptimized className="still-topbar-logo still-logo-dark" />
           <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
