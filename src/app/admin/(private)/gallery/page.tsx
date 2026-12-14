@@ -93,9 +93,7 @@ export default function AdminGallery() {
     }
   };
 
-  useEffect(() => {
-    fetchImages();
-  }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchImages(), 0); return () => window.clearTimeout(task); }, []);
 
   useEffect(() => {
     if (editingId && editInputRef.current) {

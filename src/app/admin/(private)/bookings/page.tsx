@@ -74,14 +74,10 @@ export default function AdminBookings() {
     }
   };
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchBookings(), 0); return () => window.clearTimeout(task); }, []);
 
   // Reset page to 1 when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, statusFilter, roomFilter, startDate, endDate]);
+  useEffect(() => { const task = window.setTimeout(() => setCurrentPage(1), 0); return () => window.clearTimeout(task); }, [search, statusFilter, roomFilter, startDate, endDate]);
 
   // Extract unique room names
   const roomNames = useMemo(() => {

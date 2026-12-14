@@ -39,7 +39,7 @@ export default function AnalyticsPage() {
     }
   };
 
-  useEffect(() => { void load(); }, [range]);
+  useEffect(() => { const task = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(task); }, [range]);
 
   if (loading) return <AdminPageSkeleton />;
   if (error && !data) {

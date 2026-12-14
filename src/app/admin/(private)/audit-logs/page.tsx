@@ -43,8 +43,8 @@ export default function AuditPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(pagination.page, appliedQuery, controller.signal);
-    return () => controller.abort();
+    const task = window.setTimeout(() => void load(pagination.page, appliedQuery, controller.signal), 0);
+    return () => { window.clearTimeout(task); controller.abort(); };
   }, [load, pagination.page, appliedQuery]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
