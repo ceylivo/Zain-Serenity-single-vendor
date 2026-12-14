@@ -254,9 +254,10 @@ test("admin primary lists show retry states instead of false empty results on AP
   await signInAsAdmin(page);
   const routes = [
     { path: "**/api/bookings", page: "/admin/bookings", title: /reservations unavailable/i },
-    { path: "**/api/admin/users?*", page: "/admin/users", title: /guest accounts unavailable/i },
+    { path: "**/api/admin/users*", page: "/admin/users", title: /guest accounts unavailable/i },
     { path: "**/api/admin/rooms**", page: "/admin/rooms", title: /room inventory unavailable/i },
     { path: "**/api/admin/gallery", page: "/admin/gallery", title: /gallery unavailable/i },
+    { path: "**/api/admin/dashboard*", page: "/admin", title: /dashboard unavailable/i },
   ];
 
   for (const item of routes) {
@@ -267,7 +268,10 @@ test("admin primary lists show retry states instead of false empty results on AP
     }));
     await page.goto(item.page);
     await expect(page.getByRole("alert")).toContainText(item.title);
-    await expect(page.getByRole("button", { name: /try again|retry/i })).toBeVisible();
+    const retry = page.getByRole("button", { name: /try again|retry/i });
+    await expect(retry).toBeVisible();
     await page.unroute(item.path);
+    await retry.click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
   }
 });

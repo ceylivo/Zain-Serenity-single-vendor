@@ -55,6 +55,7 @@ export default function AdminBookings() {
   const exportBookings = () => { window.location.href = "/api/admin/bookings/export"; };
 
   const fetchBookings = async () => {
+    if (bookings.length === 0) setLoading(true);
     setRefreshing(true);
     setError("");
     try {
