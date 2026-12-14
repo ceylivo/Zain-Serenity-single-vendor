@@ -262,6 +262,8 @@ test("admin primary lists show retry states instead of false empty results on AP
     { path: "**/api/admin/visitors", page: "/admin/visitors", title: /visitor sessions unavailable/i },
     { path: "**/api/admin/emails?*", page: "/admin/emails", title: /email activity unavailable/i },
     { path: "**/api/admin/payments", page: "/admin/payments", title: /payment ledger unavailable/i },
+    { path: "**/api/admin/analytics?*", page: "/admin/analytics", title: /analytics unavailable/i },
+    { path: "**/api/bookings", page: "/admin/messages", title: /booking inbox unavailable/i },
   ];
 
   for (const item of routes) {
