@@ -37,7 +37,7 @@ const ITEMS_PER_PAGE = 12;
 export default function AdminBookings() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);\n  const [error, setError] = useState("");
 
   // Filters
   const [search, setSearch] = useState("");
@@ -55,15 +55,19 @@ export default function AdminBookings() {
 
   const fetchBookings = async () => {
     setRefreshing(true);
+    setError("");
     try {
-      const res = await fetch("/api/bookings");
+      const res = await fetch("/api/bookings", { cache: "no-store" });
+      if (!res.ok) throw new Error("Unable to load reservations. Please retry.");
       const data = await res.json();
-      setBookings(Array.isArray(data) ? data : []);
-      setLoading(false);
-    } catch (error) {
-      console.error("Failed to fetch bookings:", error);
-      setLoading(false);
+      if (!Array.isArray(data)) throw new Error("The reservation service returned an invalid response.");
+      setBookings(data);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load reservations. Please retry.";
+      setError(message);
+      console.error("Failed to fetch bookings:", cause);
     } finally {
+      setLoading(false);
       setRefreshing(false);
     }
   };
@@ -173,12 +177,20 @@ export default function AdminBookings() {
     endDate !== "";
 
   if (loading) return <AdminPageSkeleton />;
+  if (error && bookings.length === 0) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST OPERATIONS / BOOKINGS</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Reservations unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
+      <button type="button" onClick={() => void fetchBookings()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
   // ---------- White Personalized Loader for Bookings ----------
 
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-10">
+    <div className="space-y-6 sm:space-y-8 pb-10">\n      {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchBookings()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <motion.div

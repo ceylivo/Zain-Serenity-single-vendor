@@ -57,6 +57,7 @@ export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
   const [chartRange, setChartRange] = useState("7d");
   const [customStart, setCustomStart] = useState<string | undefined>(undefined);
   const [customEnd, setCustomEnd] = useState<string | undefined>(undefined);
@@ -78,17 +79,22 @@ export default function AdminDashboard() {
     } else {
       setLoading(true);
     }
+    setError("");
     try {
       let url = `/api/admin/dashboard?range=${range}`;
       if (range === "custom") {
         if (start) url += `&start=${start}`;
         if (end) url += `&end=${end}`;
       }
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("Unable to load the property overview.");
       const json = await res.json();
+      if (!json || typeof json !== "object") throw new Error("The dashboard returned an invalid response.");
       setData(json);
-    } catch (e) {
-      console.error(e);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load the property overview.";
+      setError(message);
+      console.error("Dashboard request failed:", cause);
     } finally {
       if (isRefresh) {
         setRefreshing(false);
@@ -128,7 +134,15 @@ export default function AdminDashboard() {
     setModalOpen(true);
   };
 
-  if (loading || !data) return <AdminPageSkeleton />;
+  if (loading) return <AdminPageSkeleton />;
+  if (!data) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">OPERATIONS / OVERVIEW</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Dashboard unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error || "The property overview could not be loaded."}</p>
+      <button type="button" onClick={() => void fetchDashboard(chartRange, customStart, customEnd)} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
   // Safe fallbacks
   const totalRevenueBreakdown = data.totalRevenueBreakdown || {};
@@ -152,7 +166,7 @@ export default function AdminDashboard() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="still-admin-dashboard relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      <div className="still-admin-dashboard relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">\n        {error && <p className="mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchDashboard(chartRange, customStart, customEnd, true)} className="ml-2 font-semibold underline">Retry</button></p>}
         <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Header with refresh button */}
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

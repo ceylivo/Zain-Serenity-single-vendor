@@ -78,22 +78,26 @@ export default function AdminRooms() {
   const router = useRouter();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [stats, setStats] = useState<RoomStats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState("");
   const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
     setLoading(true);
+    setError("");
     try {
       const [roomsRes, statsRes] = await Promise.all([
-        fetch("/api/admin/rooms"),
-        fetch("/api/admin/rooms/stats"),
+        fetch("/api/admin/rooms", { cache: "no-store" }),
+        fetch("/api/admin/rooms/stats", { cache: "no-store" }),
       ]);
-      const roomsData = await roomsRes.json();
-      const statsData = await statsRes.json();
-      setRooms(Array.isArray(roomsData) ? roomsData : []);
+      if (!roomsRes.ok || !statsRes.ok) throw new Error("Unable to load the room inventory.");
+      const [roomsData, statsData] = await Promise.all([roomsRes.json(), statsRes.json()]);
+      if (!Array.isArray(roomsData) || !statsData || typeof statsData !== "object") throw new Error("The room inventory returned an invalid response.");
+      setRooms(roomsData);
       setStats(statsData);
-    } catch (error) {
-      console.error("Failed to fetch rooms data", error);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load the room inventory.";
+      setError(message);
+      console.error("Failed to fetch rooms data:", cause);
     } finally {
       setLoading(false);
     }
@@ -130,11 +134,19 @@ export default function AdminRooms() {
 
   // ---------- Room Management Loader (Bright, white, personalized) ----------
   if (loading) return <AdminPageSkeleton />;
+  if (error && rooms.length === 0 && !stats) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">PROPERTY / ROOMS</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Room inventory unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
+      <button type="button" onClick={() => void fetchData()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
 
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">\n      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* ---------- Stats ---------- */}
         {stats && (

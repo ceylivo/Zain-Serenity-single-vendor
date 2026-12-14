@@ -54,7 +54,7 @@ export default function AdminGallery() {
   const [category, setCategory] = useState<string>("other");
   const [uploading, setUploading] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(true);
+  const [refreshing, setRefreshing] = useState(true);\n  const [loadError, setLoadError] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -76,12 +76,17 @@ export default function AdminGallery() {
 
   const fetchImages = async () => {
     setRefreshing(true);
+    setLoadError("");
     try {
-      const res = await fetch("/api/admin/gallery");
+      const res = await fetch("/api/admin/gallery", { cache: "no-store" });
+      if (!res.ok) throw new Error("Unable to load the media library.");
       const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("The media library returned an invalid response.");
       setImages(data);
-    } catch (error) {
-      console.error("Failed to fetch images:", error);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load the media library.";
+      setLoadError(message);
+      console.error("Failed to fetch images:", cause);
     } finally {
       setRefreshing(false);
     }
@@ -179,11 +184,19 @@ export default function AdminGallery() {
   };
 
   if (images.length === 0 && refreshing) return <AdminPageSkeleton />;
+  if (images.length === 0 && loadError) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">PROPERTY / MEDIA LIBRARY</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Gallery unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{loadError}</p>
+      <button type="button" onClick={() => void fetchImages()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
   
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">\n      {loadError && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{loadError} <button type="button" onClick={() => void fetchImages()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Decorative light blobs (subtle cyan) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
       <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />

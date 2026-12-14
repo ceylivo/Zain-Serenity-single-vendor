@@ -248,3 +248,26 @@ test("admin workspace exposes and persists the shared appearance control", async
   await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
   await expect(page.locator(".still-topbar [data-theme-toggle]")).toBeVisible();
 });
+
+
+test("admin primary lists show retry states instead of false empty results on API failure", async ({ page }) => {
+  await signInAsAdmin(page);
+  const routes = [
+    { path: "**/api/bookings", page: "/admin/bookings", title: /reservations unavailable/i },
+    { path: "**/api/admin/users?*", page: "/admin/users", title: /guest accounts unavailable/i },
+    { path: "**/api/admin/rooms**", page: "/admin/rooms", title: /room inventory unavailable/i },
+    { path: "**/api/admin/gallery", page: "/admin/gallery", title: /gallery unavailable/i },
+  ];
+
+  for (const item of routes) {
+    await page.route(item.path, (route) => route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "E2E simulated service outage" }),
+    }));
+    await page.goto(item.page);
+    await expect(page.getByRole("alert")).toContainText(item.title);
+    await expect(page.getByRole("button", { name: /try again|retry/i })).toBeVisible();
+    await page.unroute(item.path);
+  }
+});

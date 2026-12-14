@@ -65,7 +65,7 @@ export default function AdminUsers() {
   const [usersPages, setUsersPages] = useState(1);
   const [usersTotal, setUsersTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);\n  const [error, setError] = useState("");
 
   // Filters
   const [search, setSearch] = useState("");
@@ -182,12 +182,20 @@ export default function AdminUsers() {
     search !== "" || roleFilter !== "all" || verifiedFilter !== "all";
 
   if (loading) return <AdminPageSkeleton />;
+  if (error && users.length === 0) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST EXPERIENCE / ACCOUNTS</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Guest accounts unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
+      <button type="button" onClick={() => void fetchUsers()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
   // ---------- White Personalized Loader for Users ----------
 
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">\n      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchUsers()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Subtle decorative blobs (very light) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
       <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
