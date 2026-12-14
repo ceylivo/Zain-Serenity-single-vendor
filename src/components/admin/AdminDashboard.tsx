@@ -25,7 +25,6 @@ import {
   Tooltip,
 } from "recharts";
 import DetailModal from "@/components/admin/DetailModal";
-import DashboardLoader from "@/components/admin/DashboardLoader";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { formatCurrency } from "@/lib/formatCurrency";
@@ -130,10 +129,6 @@ export default function AdminDashboard() {
   };
 
   if (loading || !data) return <AdminPageSkeleton />;
-
-  if (loading || !data) {
-    return <DashboardLoader />;
-  }
 
   // Safe fallbacks
   const totalRevenueBreakdown = data.totalRevenueBreakdown || {};

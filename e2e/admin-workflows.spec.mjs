@@ -201,7 +201,9 @@ test("admin pages remain horizontally contained on a narrow mobile viewport", as
   const routes = [
     "/admin",
     "/admin/bookings",
+    "/admin/bookings/650000000000000000000006",
     "/admin/rooms",
+    "/admin/rooms/650000000000000000000002/edit",
     "/admin/gallery",
     "/admin/settings",
     "/admin/housekeeping",
