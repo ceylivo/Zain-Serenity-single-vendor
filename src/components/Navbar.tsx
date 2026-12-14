@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
@@ -22,8 +23,8 @@ export default function Navbar() {
   const [profileState, setProfileState] = useState({ path: pathname, open: false });
   const menuOpen = menuState.path === pathname && menuState.open;
   const profileOpen = profileState.path === pathname && profileState.open;
-  const setMenuOpen = (next: boolean | ((current: boolean) => boolean)) => setMenuState({ path: pathname, open: typeof next === "function" ? next(menuOpen) : next });
-  const setProfileOpen = (next: boolean | ((current: boolean) => boolean)) => setProfileState({ path: pathname, open: typeof next === "function" ? next(profileOpen) : next });
+  const setMenuOpen = useCallback((next: boolean | ((current: boolean) => boolean)) => setMenuState((current) => ({ path: pathname, open: typeof next === "function" ? next(current.path === pathname && current.open) : next })), [pathname]);
+  const setProfileOpen = useCallback((next: boolean | ((current: boolean) => boolean)) => setProfileState((current) => ({ path: pathname, open: typeof next === "function" ? next(current.path === pathname && current.open) : next })), [pathname]);
 
   const syncHeader = useCallback(() => {
     setIsHero(pathname === "/" && window.scrollY < Math.max(420, window.innerHeight * 0.68));
@@ -44,7 +45,7 @@ export default function Navbar() {
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, []);
+  }, [setMenuOpen, setProfileOpen]);
 
   const initial = session?.user?.name?.charAt(0)?.toUpperCase()
     || session?.user?.email?.charAt(0)?.toUpperCase() || "G";
@@ -54,7 +55,7 @@ export default function Navbar() {
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="Zain's Serenity home">
           <span className="brand-symbol">
-            <img src="/brand/favicon-dark.svg" alt="" width="48" height="48" fetchPriority="high" />
+            <Image src="/brand/favicon-dark.svg" alt="" width={48} height={48} priority unoptimized />
           </span>
           <span className="brand-word">
             <strong>Zain&apos;s Serenity</strong>
