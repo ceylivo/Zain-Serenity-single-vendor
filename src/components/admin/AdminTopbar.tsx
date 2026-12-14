@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import type { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -17,6 +18,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 
+interface DashboardNotificationResponse {
+  recentBookings?: { _id: string; status: string; guestName?: string; roomName?: string; checkIn: string }[];
+  todayCheckins?: number;
+}
+
 interface NotificationItem {
   _id: string;
   type: "booking_pending" | "checkin_today";
@@ -29,7 +35,7 @@ export default function AdminTopbar({
   user,
   onToggleSidebar,
 }: {
-  user: any;
+  user: Session["user"];
   onToggleSidebar?: () => void;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -49,20 +55,20 @@ export default function AdminTopbar({
       try {
         const res = await fetch("/api/admin/dashboard?range=7d");
         if (!res.ok) return;
-        const data = await res.json();
+        const data = await res.json() as DashboardNotificationResponse;
 
         const items: NotificationItem[] = [];
 
         if (data.recentBookings) {
           data.recentBookings
-            .filter((b: any) => b.status === "pending")
-            .forEach((b: any) => {
+            .filter((booking) => booking.status === "pending")
+            .forEach((booking) => {
               items.push({
-                _id: b._id,
+                _id: booking._id,
                 type: "booking_pending",
-                guestName: b.guestName,
-                roomName: b.roomName,
-                checkIn: b.checkIn,
+                guestName: booking.guestName || "Guest",
+                roomName: booking.roomName || "Room details unavailable",
+                checkIn: booking.checkIn,
               });
             });
         }
