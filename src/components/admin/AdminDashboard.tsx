@@ -299,7 +299,7 @@ export default function AdminDashboard() {
                   data.todayReviewsList.map((r) => ({
                     user: r.user?.name || "Guest",
                     rating: <RatingStars rating={r.rating} />,
-                    comment: r.comment?.slice(0, 50) + (r.comment?.length > 50 ? "..." : ""),
+                    comment: (r.comment ?? "").slice(0, 50) + ((r.comment?.length ?? 0) > 50 ? "..." : ""),
                     time: new Date(r.createdAt).toLocaleString(),
                   }))
                 )
@@ -325,7 +325,7 @@ export default function AdminDashboard() {
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
                     dates: `${formatStayDate(b.checkIn)} - ${formatStayDate(b.checkOut)}`,
-                    price: formatCurrency(b.totalPrice, b.currency || data.currency || "USD"),
+                    price: formatCurrency(b.totalPrice ?? 0, b.currency || data.currency || "USD"),
                     status: <StatusBadge status={b.status} />,
                   }))
                 )

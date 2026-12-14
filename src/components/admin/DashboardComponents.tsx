@@ -337,7 +337,7 @@ export const CustomTooltip = ({ active, payload, label, currency = "USD" }: { ac
       <div className="bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl border border-cyan-100 text-sm">
         <p className="font-medium text-slate-700 mb-1">{formatted}</p>
         <p className="text-cyan-700 font-bold">
-          {formatCurrency(payload[0]?.value ?? 0, currency)}
+          {formatCurrency(Number(payload[0]?.value ?? 0), currency)}
         </p>
       </div>
     );
