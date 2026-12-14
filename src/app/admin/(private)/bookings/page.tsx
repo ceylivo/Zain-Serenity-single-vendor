@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { formatStayDate } from "@/lib/formatStayDate";
@@ -52,10 +52,8 @@ export default function AdminBookings() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch bookings
-  const exportBookings = () => { window.location.href = "/api/admin/bookings/export"; };
-
-  const fetchBookings = async () => {
-    if (bookings.length === 0) setLoading(true);
+  const fetchBookings = useCallback(async () => {
+    setLoading(true);
     setRefreshing(true);
     setError("");
     try {
@@ -72,9 +70,9 @@ export default function AdminBookings() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { const task = window.setTimeout(() => void fetchBookings(), 0); return () => window.clearTimeout(task); }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchBookings(), 0); return () => window.clearTimeout(task); }, [fetchBookings]);
 
   // Reset page to 1 when filters change
   useEffect(() => { const task = window.setTimeout(() => setCurrentPage(1), 0); return () => window.clearTimeout(task); }, [search, statusFilter, roomFilter, startDate, endDate]);
@@ -106,7 +104,7 @@ export default function AdminBookings() {
       setBookings((prev) =>
         prev.map((b) => (b._id === id ? { ...b, status: newStatus } : b))
       );
-    } catch (error) {
+    } catch {
       alert("An error occurred");
     }
   };
