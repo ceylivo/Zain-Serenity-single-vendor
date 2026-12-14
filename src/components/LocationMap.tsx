@@ -52,7 +52,7 @@ export default function LocationMap() {
         <div className="location-image">
           <Image
             src="/images/location/aerial-beach.jpg"
-            alt="Property surroundings"
+            alt="Illustrative coastal setting used in the portfolio demonstration"
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-cover"
@@ -60,13 +60,13 @@ export default function LocationMap() {
           <span className="map-pin" aria-hidden="true"><MapPin size={22} /></span>
           <div className="location-image-label">
             <strong>{property.propertyName}</strong>
-            <span>Property location</span>
+            <span>Illustrative setting</span>
           </div>
         </div>
         <div className="location-info">
           <div className="eyebrow">05 / FIND YOUR WAY</div>
           <h2>Somewhere<br /><em>worth finding.</em></h2>
-          <p className="location-lead">Use the property profile address to view the location and plan your arrival. Contact details and arrival notes are managed from the property workspace.</p>
+          <p className="location-lead">Use the property profile address to view the location and plan your arrival. This coastal image is illustrative; replace it with verified property photography. Contact details and arrival notes are managed from the property workspace.</p>
           <div className="location-details">
             <div className="location-detail">
               <span className="location-detail-number" aria-hidden="true">01</span>

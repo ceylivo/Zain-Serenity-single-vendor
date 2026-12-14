@@ -258,7 +258,6 @@ export default function Footer() {
             <div className="flex items-center gap-2 ml-2">
               {[
                 { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },
-                { icon: InstagramIcon, href: "mailto:hello.ceylivo@gmail.com", label: "Studio email" },
                 { icon: Mail, href: "mailto:hello.ceylivo@gmail.com", label: "Email" },
               ].map(({ icon: Icon, href, label }) => (
                 <motion.a
