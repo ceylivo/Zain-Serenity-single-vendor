@@ -11,7 +11,6 @@ import {
   AlertTriangle,
   ImageIcon,
   Star,
-  BarChart3,
   Images,
   RefreshCw,
 } from "lucide-react";

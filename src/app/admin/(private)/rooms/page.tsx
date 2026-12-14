@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import {
   Pencil,
   Trash2,
@@ -16,10 +17,7 @@ import {
   BedDouble,
   TrendingUp,
   BadgeCheck,
-  AlertTriangle,
   Building,
-  KeyRound,
-  DoorOpen,
   type LucideIcon,
 } from "lucide-react";
 
@@ -212,7 +210,7 @@ export default function AdminRooms() {
             }}
             className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
           >
-            {rooms.map((room, index) => {
+            {rooms.map((room) => {
               const StatusIcon = statusConfig[room.status].icon;
               return (
                 <motion.div
@@ -225,10 +223,13 @@ export default function AdminRooms() {
                   className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
                 >
                   <div className="relative h-48 overflow-hidden">
-                    <img
+                    <Image
                       src={room.image}
                       alt={room.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     {/* Fade overlay removed for clear image */}
                     <div className="absolute top-3 left-3 flex gap-1.5">

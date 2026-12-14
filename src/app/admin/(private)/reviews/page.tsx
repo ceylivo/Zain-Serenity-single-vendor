@@ -2,7 +2,7 @@
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Check, MessageSquareText, RefreshCw, Search, Star, X } from "lucide-react";
+import { Check, MessageSquareText, RefreshCw, Search, X } from "lucide-react";
 
 type ReviewItem = {
   _id: string;

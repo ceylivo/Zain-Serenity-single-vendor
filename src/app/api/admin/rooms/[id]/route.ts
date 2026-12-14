@@ -28,7 +28,7 @@ export async function GET(
     const room = await Room.findById(id).lean();
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
     return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch room" }, { status: 500 });
   }
 }
