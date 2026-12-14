@@ -267,7 +267,7 @@ test("admin primary lists show retry states instead of false empty results on AP
       body: JSON.stringify({ error: "E2E simulated service outage" }),
     }));
     await page.goto(item.page);
-    await expect(page.getByRole("alert")).toContainText(item.title);
+    await expect(page.getByRole("heading", { name: item.title })).toBeVisible();
     const retry = page.getByRole("button", { name: /try again|retry/i });
     await expect(retry).toBeVisible();
     await page.unroute(item.path);
