@@ -105,9 +105,7 @@ export default function AdminRooms() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchData(), 0); return () => window.clearTimeout(task); }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Archive this room? It will be removed from guest availability while its records are preserved.")) return;

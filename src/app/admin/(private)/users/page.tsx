@@ -107,10 +107,11 @@ export default function AdminUsers() {
   };
 
   useEffect(() => {
-    fetchUsers();
+    const task = window.setTimeout(() => void fetchUsers(), 0);
+    return () => window.clearTimeout(task);
   }, [usersPage, search, roleFilter, verifiedFilter]);
 
-  useEffect(() => { setUsersPage(1); }, [search, roleFilter, verifiedFilter]);
+  useEffect(() => { const task = window.setTimeout(() => setUsersPage(1), 0); return () => window.clearTimeout(task); }, [search, roleFilter, verifiedFilter]);
 
   // Stats computed from users
   const stats = useMemo(() => {

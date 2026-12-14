@@ -8,6 +8,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Search, X, ArrowLeft, ArrowRight } from "lucide-react";
 import { trackViewItemList } from "@/lib/ga4"; // ← GA4 tracking import
 
+interface RoomApiResponse {
+  _id: string;
+  name: string;
+  price: number;
+  discount?: number;
+  image: string;
+  isNewRoom?: boolean;
+  isFeatured?: boolean;
+  rating?: number;
+  status?: string;
+  roomType?: string;
+}
+
 interface Room {
   _id: string;
   name: string;
@@ -67,9 +80,9 @@ export default function RoomsPage() {
 
     try {
       const res = await fetch(`/api/rooms?${params.toString()}`);
-      const data = await res.json();
-      const mapped = Array.isArray(data)
-        ? data.map((room: any) => ({
+      const data = await res.json() as unknown;
+      const mapped: Room[] = Array.isArray(data)
+        ? data.filter((room: unknown): room is RoomApiResponse => Boolean(room && typeof room === "object" && "_id" in room && "name" in room && "price" in room && "image" in room)).map((room) => ({
             ...room,
             isNew: room.isNewRoom,
             status: room.status || "active",
@@ -86,7 +99,8 @@ export default function RoomsPage() {
   }, [checkIn, checkOut, guests]);
 
   useEffect(() => {
-    fetchRooms(currentPage);
+    const task = window.setTimeout(() => void fetchRooms(currentPage), 0);
+    return () => window.clearTimeout(task);
   }, [currentPage, fetchRooms]);
 
   // GA4 Tracking: view_item_list jab rooms load ho jayein

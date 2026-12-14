@@ -30,9 +30,9 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    syncHeader();
+    const frame = window.requestAnimationFrame(syncHeader);
     window.addEventListener("scroll", syncHeader, { passive: true });
-    return () => window.removeEventListener("scroll", syncHeader);
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener("scroll", syncHeader); };
   }, [syncHeader]);
 
   useEffect(() => {
