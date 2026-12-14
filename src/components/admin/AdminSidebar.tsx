@@ -46,16 +46,8 @@ const navGroups = [
 ];
 const allNavItems = navGroups.flatMap((group) => group.items);
 
-export default function AdminSidebar({
-  isOpen: parentIsOpen,
-  onClose: parentOnClose,
-}: { isOpen?: boolean; onClose?: () => void } = {}) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  const pathname = usePathname();
-  const isOpen = parentIsOpen !== undefined ? parentIsOpen : internalOpen;
-  const closeSidebar = parentOnClose || (() => setInternalOpen(false));
-
-  const SidebarContent = () => (
+function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSidebar: () => void }) {
+  return (
     <div className="still-sidebar flex h-full flex-col border-r text-slate-700">
       <div className="still-sidebar-rule" aria-hidden="true" />
       <div className="flex items-center justify-between border-b border-cyan-100/50 p-5">
@@ -72,6 +64,7 @@ export default function AdminSidebar({
             <p className="admin-nav-group">{group.label}</p>
             <div className="space-y-1">
               {group.items.map((item) => {
+                const Icon = item.icon;
                 const exactActive = pathname === item.href;
                 const nestedActive = item.href !== "/admin" && pathname.startsWith(item.href + "/");
                 const hasMoreSpecificMatch = allNavItems.some((candidate) =>
@@ -89,7 +82,7 @@ export default function AdminSidebar({
                     className={"admin-nav-link group relative flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-3 py-2 transition-colors " + (active ? "is-active" : "")}
                   >
                     <span className="admin-nav-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg" aria-hidden="true">
-                      <item.icon size={17} strokeWidth={1.8} />
+                      <Icon size={17} strokeWidth={1.8} />
                     </span>
                     <span className="min-w-0 flex-1 text-xs">{item.label}</span>
                     {active && <span className="admin-nav-current" aria-hidden="true" />}
@@ -112,6 +105,17 @@ export default function AdminSidebar({
       </div>
     </div>
   );
+}
+
+
+export default function AdminSidebar({
+  isOpen: parentIsOpen,
+  onClose: parentOnClose,
+}: { isOpen?: boolean; onClose?: () => void } = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const pathname = usePathname();
+  const isOpen = parentIsOpen !== undefined ? parentIsOpen : internalOpen;
+  const closeSidebar = parentOnClose || (() => setInternalOpen(false));
 
   return (
     <>
@@ -136,7 +140,7 @@ export default function AdminSidebar({
         aria-hidden={!isOpen}
         inert={!isOpen}
       >
-        <SidebarContent />
+        <SidebarContent pathname={pathname} closeSidebar={closeSidebar} />
       </motion.aside>
       <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 lg:flex" aria-label="Desktop property navigation">
         <SidebarContent />
