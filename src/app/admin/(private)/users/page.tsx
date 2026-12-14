@@ -94,8 +94,10 @@ export default function AdminUsers() {
       setUsersPages(data.pagination?.pages || 1);
       setUsersTotal(data.pagination?.total || 0);
       setLoading(false);
-    } catch (err) {
-      console.error(err);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load guest accounts.";
+      setError(message);
+      console.error("Failed to fetch users:", cause);
       setLoading(false);
     } finally {
       setRefreshing(false);
