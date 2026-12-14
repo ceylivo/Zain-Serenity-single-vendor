@@ -65,7 +65,7 @@ export default function AnalyticsPage() {
   const conversion = summary?.bookingStarts ? (100 * summary.bookingsCreated / summary.bookingStarts).toFixed(1) : "0.0";
 
   return (
-    <div className="admin-route admin-content-flow space-y-6">
+    <div className="admin-route admin-content-flow space-y-6" data-sola-screen="admin-analytics">
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="admin-header flex flex-wrap items-center justify-between gap-3">
         <div>
