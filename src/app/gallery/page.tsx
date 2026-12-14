@@ -39,8 +39,8 @@ export default function GalleryPage() {
   };
 
   useEffect(() => {
-    fetchImages("featured"); // default to Featured
-    setPage(1);
+    const task = window.setTimeout(() => fetchImages("featured"), 0); // default to Featured
+    return () => window.clearTimeout(task);
   }, []);
 
   const handleTabChange = (tab: string) => {

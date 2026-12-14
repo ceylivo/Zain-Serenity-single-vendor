@@ -239,8 +239,6 @@ export default function StoryHero() {
         });
       }, 50);
       return () => clearInterval(interval);
-    } else {
-      setLoadingProgress(100);
     }
   }, [videoStatus]);
 
@@ -411,7 +409,7 @@ export default function StoryHero() {
 
         <AnimatePresence>
           {videoStatus === "loading" && (
-            <LoadingScreen key="loading" progress={loadingProgress} />
+            <LoadingScreen key="loading" progress={videoStatus === "loading" ? loadingProgress : 100} />
           )}
           {videoStatus === "error" && <ErrorScreen key="error" />}
         </AnimatePresence>
