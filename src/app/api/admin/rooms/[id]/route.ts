@@ -82,7 +82,7 @@ export async function PUT(
     }
     await AdminAuditLog.create({ actorId: (await getServerSession(authOptions))?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room details updated" });
     return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update room" }, { status: 400 });
   }
 }
@@ -110,7 +110,7 @@ export async function DELETE(
     const actor = await getServerSession(authOptions);
     await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: "room.archived", entityType: "room", entityId: id, summary: "Room archived and removed from guest availability" });
     return NextResponse.json({ success: true, archived: true, message: "Room archived and removed from public availability." });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to delete room" }, { status: 500 });
   }
 }

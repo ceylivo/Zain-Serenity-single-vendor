@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import {
@@ -80,8 +80,9 @@ export default function AdminUsers() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Fetch users
+  const hasFetchedUsers = useRef(false);
   const fetchUsers = useCallback(async () => {
-    if (users.length === 0) setLoading(true);
+    if (!hasFetchedUsers.current) setLoading(true);
     setRefreshing(true);
     setError("");
     try {
@@ -93,6 +94,7 @@ export default function AdminUsers() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Unable to load users.");
       setUsers(Array.isArray(data) ? data : Array.isArray(data.users) ? data.users : []);
+      hasFetchedUsers.current = true;
       setUsersPages(data.pagination?.pages || 1);
       setUsersTotal(data.pagination?.total || 0);
       setLoading(false);
