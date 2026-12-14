@@ -22,8 +22,8 @@ export default function Navbar() {
   const [profileState, setProfileState] = useState({ path: pathname, open: false });
   const menuOpen = menuState.path === pathname && menuState.open;
   const profileOpen = profileState.path === pathname && profileState.open;
-  const setMenuOpen = (open: boolean) => setMenuState({ path: pathname, open });
-  const setProfileOpen = (open: boolean) => setProfileState({ path: pathname, open });
+  const setMenuOpen = (next: boolean | ((current: boolean) => boolean)) => setMenuState({ path: pathname, open: typeof next === "function" ? next(menuOpen) : next });
+  const setProfileOpen = (next: boolean | ((current: boolean) => boolean)) => setProfileState({ path: pathname, open: typeof next === "function" ? next(profileOpen) : next });
 
   const syncHeader = useCallback(() => {
     setIsHero(pathname === "/" && window.scrollY < Math.max(420, window.innerHeight * 0.68));
