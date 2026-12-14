@@ -2,68 +2,30 @@
    Keep this file last in globals.css so both reference systems resolve to one token set. */
 :root {
   color-scheme: light;
-  --st-warm-paper: #F1EFE6;
-  --st-paper-muted: #E8E7DC;
-  --st-soft-surface: #FBFAF5;
-  --st-forest-ink: #17211B;
-  --st-muted-ink: #58635A;
-  --st-line: #D9DED3;
-  --paper: var(--st-warm-paper);
-  --shadow: var(--st-shadow);
-  --shadow-sm: 0 8px 25px rgba(23,33,27,.06);
-  --forest: var(--st-forest-ink);
-  --surface: var(--st-soft-surface);
-  --paper-muted: var(--st-paper-muted);
-  --volt: var(--st-volt-citron);
-  --coral: var(--st-clay-coral);
-  --moss: var(--st-moss-mineral);
-  --muted: var(--st-muted-ink);
-  --deep: var(--st-deep-forest);
-  --deep-2: var(--st-deep-forest-2);
-  --line: var(--st-line);
-  --st-deep-forest: #0E1510;
-  --st-deep-forest-2: #223129;
-  --st-clay-coral: #E47A5F;
-  --st-volt-citron: #D9FB62;
-  --st-moss-mineral: #A8B2A4;
-  --bg: var(--st-warm-paper);
-  --panel: var(--st-soft-surface);
-  --panel-2: var(--st-paper-muted);
-  --text: var(--st-forest-ink);
-  --sub: var(--st-muted-ink);
-  --border: var(--st-line);
+  /* Immutable STILL brand colours: these never invert with the active theme. */
+  --forest:#17211B; --paper:#F1EFE6; --surface:#FBFAF5; --paper-muted:#E8E7DC;
+  --volt:#D9FB62; --coral:#E47A5F; --moss:#A8B2A4; --muted:#58635A;
+  --deep:#0E1510; --deep-2:#223129; --line:#D9DED3;
+  /* Theme-dependent semantic surfaces and copy. */
+  --bg:var(--paper); --panel:var(--surface); --panel-2:var(--paper-muted);
+  --text:var(--forest); --sub:var(--muted); --border:var(--line);
+  --shadow:0 18px 55px rgba(23,33,27,.08); --shadow-sm:0 8px 25px rgba(23,33,27,.06);
+  --st-forest-ink:var(--text); --st-warm-paper:var(--bg); --st-soft-surface:var(--panel);
+  --st-paper-muted:var(--panel-2); --st-volt-citron:var(--volt); --st-clay-coral:var(--coral);
+  --st-moss-mineral:var(--moss); --st-muted-ink:var(--sub); --st-deep-forest:var(--deep);
+  --st-deep-forest-2:var(--deep-2); --st-line:var(--border);
+  --st-radius-xl:24px; --st-radius-card:18px; --st-shadow:var(--shadow);
 }
 html[data-theme="dark"] {
-  color-scheme: dark;
-  --st-warm-paper: #111913;
-  --st-paper-muted: #1A241C;
-  --st-soft-surface: #1B261F;
-  --st-forest-ink: #F0F0E7;
-  --st-muted-ink: #C0C9BC;
-  --st-line: rgba(240,240,231,.16);
-  --paper: var(--st-warm-paper);
-  --shadow: var(--st-shadow);
-  --shadow-sm: 0 8px 26px rgba(0,0,0,.2);
-  --forest: var(--st-forest-ink);
-  --surface: var(--st-soft-surface);
-  --paper-muted: var(--st-paper-muted);
-  --volt: var(--st-volt-citron);
-  --coral: var(--st-clay-coral);
-  --moss: var(--st-moss-mineral);
-  --muted: var(--st-muted-ink);
-  --deep: var(--st-deep-forest);
-  --deep-2: var(--st-deep-forest-2);
-  --line: var(--st-line);
-  --st-deep-forest: #0E1510;
-  --st-deep-forest-2: #1B271E;
-  --st-clay-coral: #F28D70;
-  --bg: var(--st-warm-paper);
-  --panel: var(--st-soft-surface);
-  --panel-2: var(--st-paper-muted);
-  --text: var(--st-forest-ink);
-  --sub: var(--st-muted-ink);
-  --border: var(--st-line);
+  color-scheme:dark;
+  /* Match the fixed reference HTML: dark surfaces change, brand constants do not. */
+  --bg:#0E1510; --panel:#17221B; --panel-2:#223129;
+  --text:#F1EFE6; --sub:#B6C0B3; --border:#344338; --muted:#B6C0B3;
+  --shadow:0 22px 65px rgba(0,0,0,.28); --shadow-sm:0 8px 26px rgba(0,0,0,.20);
+  --st-forest-ink:var(--text); --st-warm-paper:var(--bg); --st-soft-surface:var(--panel);
+  --st-paper-muted:var(--panel-2); --st-muted-ink:var(--sub); --st-line:var(--border);
 }
+
 html, body { width:100%; max-width:100%; min-width:320px; }
 html { background:var(--st-warm-paper); color-scheme:light; }
 html[data-theme="dark"] { color-scheme:dark; }
@@ -1481,3 +1443,80 @@ html[data-theme="dark"] .still-legal-page,html[data-theme="dark"] .legal-page{ba
  .still-auth-card{animation:none!important}
  .still-my-bookings-loading>div>div{animation:none!important}
 }
+
+/* STILL / SOLA reference parity — immutable brand colours, semantic themes and real app controls. */
+.still-interior-main :where(h1,h2,h3,h4),
+.still-about-content :where(h1,h2,h3,h4),
+.admin-reference-page :where(h1,h2,h3,h4) {
+  font-family:var(--display)!important; font-weight:400!important; letter-spacing:-.045em; text-wrap:balance;
+}
+.still-interior-main :where(h1,.display) { font-size:clamp(42px,5.5vw,74px); line-height:.96; }
+.still-interior-main :where(h2) { font-size:clamp(28px,3.6vw,44px); line-height:1.02; }
+.still-interior-main :where(h3,h4) { line-height:1.12; }
+.still-interior-main :where(.page-shell) { width:100%; min-width:0; padding:calc(var(--header,86px) + 46px) 0 88px; background:var(--bg); color:var(--text); }
+.still-interior-main :where(.page-shell > .wrap,.page-shell > .max-w-6xl,.page-shell > .max-w-7xl) { width:min(var(--max,1440px),calc(100% - 64px)); max-width:var(--max,1440px); margin-inline:auto; }
+.still-interior-main :where(.page-top) { margin-bottom:38px; }
+.still-interior-main :where(.page-top h1) { max-width:850px; font:400 clamp(46px,6.2vw,82px)/.92 var(--display)!important; letter-spacing:-.06em; }
+.still-interior-main :where(.page-top p:not(.eyebrow)) { max-width:620px; margin-top:15px; color:var(--sub); font-size:13px; line-height:1.85; }
+.still-interior-main :where(.panel,.detail-panel,.auth-card,.voucher,.legal-copy) { border:1px solid var(--border)!important; border-radius:var(--radius-xl,24px)!important; background:var(--panel)!important; color:var(--text); box-shadow:var(--shadow-sm); }
+.still-interior-main :where(input,select,textarea) { min-height:46px; border:1px solid var(--border)!important; border-radius:10px; background:var(--panel)!important; color:var(--text)!important; }
+.still-interior-main :where(input,select,textarea)::placeholder { color:var(--sub)!important; opacity:.75; }
+.still-interior-main :where(input:focus,select:focus,textarea:focus) { outline:none; border-color:var(--coral)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 15%,transparent); }
+.still-interior-main :where(.filter-row) { display:flex; flex-wrap:wrap; gap:9px; }
+.still-interior-main :where(.chip) { min-height:38px; padding:9px 15px; border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--text); font:10px var(--mono); letter-spacing:.09em; text-transform:uppercase; }
+.still-interior-main :where(.chip.active,.chip[aria-pressed="true"]) { border-color:var(--forest); background:var(--forest); color:var(--paper); }
+.still-interior-main :where(.form-note) { color:var(--sub); font-size:11px; line-height:1.75; }
+.still-interior-main :where(.text-link) { color:var(--text); border-color:var(--text); }
+
+/* All primary cyan/teal/emerald filled action buttons become the approved Volt CTA.
+   The foreground stays Forest Ink in both themes; disabled buttons preserve their affordance. */
+.still-interior-main :where(button[class~="bg-teal-500"],button[class~="bg-teal-600"],button[class~="bg-teal-700"],button[class~="bg-cyan-600"],button[class~="bg-cyan-700"],button[class~="bg-cyan-800"],button[class~="bg-emerald-600"],button[class~="bg-emerald-700"]),
+.still-interior-main :where(a[class~="bg-teal-500"],a[class~="bg-teal-600"],a[class~="bg-teal-700"],a[class~="bg-cyan-600"],a[class~="bg-cyan-700"],a[class~="bg-cyan-800"],a[class~="bg-emerald-600"],a[class~="bg-emerald-700"]),
+.admin-reference-page :where(button[class~="bg-teal-500"],button[class~="bg-teal-600"],button[class~="bg-teal-700"],button[class~="bg-cyan-600"],button[class~="bg-cyan-700"],button[class~="bg-cyan-800"],button[class~="bg-emerald-600"],button[class~="bg-emerald-700"]),
+.admin-reference-page :where(a[class~="bg-teal-500"],a[class~="bg-teal-600"],a[class~="bg-teal-700"],a[class~="bg-cyan-600"],a[class~="bg-cyan-700"],a[class~="bg-cyan-800"],a[class~="bg-emerald-600"],a[class~="bg-emerald-700"]) {
+  background:var(--volt)!important; background-image:none!important; color:var(--forest)!important;
+  border-color:var(--volt)!important; box-shadow:none!important;
+}
+.still-interior-main :where([class~="bg-teal-500"],[class~="bg-teal-600"],[class~="bg-teal-700"],[class~="bg-cyan-600"],[class~="bg-cyan-700"],[class~="bg-cyan-800"],[class~="bg-emerald-600"],[class~="bg-emerald-700"]),
+.admin-reference-page :where([class~="bg-teal-500"],[class~="bg-teal-600"],[class~="bg-teal-700"],[class~="bg-cyan-600"],[class~="bg-cyan-700"],[class~="bg-cyan-800"],[class~="bg-emerald-600"],[class~="bg-emerald-700"]) {
+  background-color:var(--volt)!important; color:var(--forest)!important; border-color:var(--volt)!important;
+}
+.still-interior-main :where([class~="text-teal-500"],[class~="text-teal-600"],[class~="text-teal-700"],[class~="text-teal-800"],[class~="text-cyan-500"],[class~="text-cyan-600"],[class~="text-cyan-700"],[class~="text-cyan-800"],[class~="text-emerald-600"],[class~="text-emerald-700"]),
+.admin-reference-page :where([class~="text-teal-500"],[class~="text-teal-600"],[class~="text-teal-700"],[class~="text-teal-800"],[class~="text-cyan-500"],[class~="text-cyan-600"],[class~="text-cyan-700"],[class~="text-cyan-800"],[class~="text-emerald-600"],[class~="text-emerald-700"]) { color:var(--coral)!important; }
+.still-interior-main :where([class~="bg-teal-50"],[class~="bg-teal-100"],[class~="bg-cyan-50"],[class~="bg-cyan-100"],[class~="bg-emerald-50"],[class~="bg-emerald-100"]),
+.admin-reference-page :where([class~="bg-teal-50"],[class~="bg-teal-100"],[class~="bg-cyan-50"],[class~="bg-cyan-100"],[class~="bg-emerald-50"],[class~="bg-emerald-100"]) { background:var(--panel-2)!important; color:var(--text)!important; border-color:var(--border)!important; }
+.still-interior-main :where([class~="text-slate-900"],[class~="text-slate-800"],[class~="text-gray-900"],[class~="text-gray-800"]),
+.admin-reference-page :where([class~="text-slate-900"],[class~="text-slate-800"],[class~="text-gray-900"],[class~="text-gray-800"]) { color:var(--text)!important; }
+.still-interior-main :where([class~="text-slate-700"],[class~="text-slate-600"],[class~="text-slate-500"],[class~="text-gray-700"],[class~="text-gray-600"],[class~="text-gray-500"]),
+.admin-reference-page :where([class~="text-slate-700"],[class~="text-slate-600"],[class~="text-slate-500"],[class~="text-gray-700"],[class~="text-gray-600"],[class~="text-gray-500"]) { color:var(--sub)!important; }
+.still-interior-main :where([class~="bg-white"],[class~="bg-white/40"],[class~="bg-white/50"],[class~="bg-white/60"],[class~="bg-white/70"],[class~="bg-white/80"],[class~="bg-white/90"]),
+.admin-reference-page :where([class~="bg-white"],[class~="bg-white/40"],[class~="bg-white/50"],[class~="bg-white/60"],[class~="bg-white/70"],[class~="bg-white/80"],[class~="bg-white/90"]) { background:var(--panel)!important; }
+.still-interior-main :where([class~="border-slate-100"],[class~="border-slate-200"],[class~="border-gray-100"],[class~="border-gray-200"],[class~="border-cyan-100"],[class~="border-cyan-200"],[class~="border-teal-100"],[class~="border-teal-200"]),
+.admin-reference-page :where([class~="border-slate-100"],[class~="border-slate-200"],[class~="border-gray-100"],[class~="border-gray-200"],[class~="border-cyan-100"],[class~="border-cyan-200"],[class~="border-teal-100"],[class~="border-teal-200"]) { border-color:var(--border)!important; }
+
+/* Admin views share the reference's editorial title, operational panels and table rhythm. */
+.admin-reference-page { width:min(100%,var(--max,1440px)); min-width:0; margin-inline:auto; color:var(--text); }
+.admin-reference-page :where(h1) { margin:0; color:var(--text)!important; font:400 clamp(38px,4.7vw,58px)/.96 var(--display)!important; letter-spacing:-.055em; }
+.admin-reference-page :where(h2) { color:var(--text)!important; font:400 clamp(23px,2.6vw,30px)/1.05 var(--display)!important; letter-spacing:-.035em; }
+.admin-reference-page :where(h3,h4) { color:var(--text)!important; font-family:var(--display)!important; font-weight:400!important; letter-spacing:-.025em; }
+.admin-reference-page :where(p) { line-height:1.75; }
+.admin-reference-page :where(.rounded-2xl,.rounded-3xl) { border-radius:18px!important; }
+.admin-reference-page :where(.shadow-lg,.shadow-xl,.shadow-2xl,.shadow-md) { box-shadow:var(--shadow-sm)!important; }
+.admin-reference-page :where(input,select,textarea) { min-height:44px; border:1px solid var(--border)!important; border-radius:10px!important; background:var(--bg)!important; color:var(--text)!important; box-shadow:none!important; }
+.admin-reference-page :where(input::placeholder,textarea::placeholder) { color:var(--sub)!important; opacity:.72; }
+.admin-reference-page :where(input:focus,select:focus,textarea:focus) { border-color:var(--coral)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 14%,transparent)!important; }
+.admin-reference-page :where(table) { width:100%; border-collapse:collapse; }
+.admin-reference-page :where(thead) { background:var(--panel-2)!important; color:var(--sub)!important; }
+.admin-reference-page :where(th) { font:9px var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+.admin-reference-page :where(td,th) { border-color:var(--border)!important; }
+.admin-reference-page :where(.divide-slate-100 > :not(:first-child)) { border-color:var(--border)!important; }
+.admin-reference-page :where(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) { outline:2px solid var(--coral); outline-offset:3px; }
+.admin-reference-page :where(button[class~="bg-gradient-to-r"],a[class~="bg-gradient-to-r"]) { background:var(--volt)!important; background-image:none!important; color:var(--forest)!important; border:1px solid var(--volt)!important; }
+@media(max-width:767px) {
+  .still-interior-main :where(.page-shell > .wrap,.page-shell > .max-w-6xl,.page-shell > .max-w-7xl) { width:calc(100% - 36px); }
+  .admin-reference-page :where(.grid-cols-4,.grid-cols-3) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:420px) {
+  .admin-reference-page :where(.grid-cols-4,.grid-cols-3,.grid-cols-2) { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) { .admin-reference-page :where(button,a) { transition:none!important; } }
