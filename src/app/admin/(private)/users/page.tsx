@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import {
@@ -80,7 +80,7 @@ export default function AdminUsers() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Fetch users
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     if (users.length === 0) setLoading(true);
     setRefreshing(true);
     setError("");
@@ -104,12 +104,12 @@ export default function AdminUsers() {
     } finally {
       setRefreshing(false);
     }
-  };
+  }, [usersPage, search, roleFilter, verifiedFilter]);
 
   useEffect(() => {
     const task = window.setTimeout(() => void fetchUsers(), 0);
     return () => window.clearTimeout(task);
-  }, [usersPage, search, roleFilter, verifiedFilter]);
+  }, [fetchUsers]);
 
   useEffect(() => { const task = window.setTimeout(() => setUsersPage(1), 0); return () => window.clearTimeout(task); }, [search, roleFilter, verifiedFilter]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion, Variants } from "framer-motion";
 import {
   CalendarCheck,
@@ -69,7 +69,7 @@ export default function AdminDashboard() {
   const [modalData, setModalData] = useState<DashboardModalRow[]>([]);
   const [modalRenderCell, setModalRenderCell] = useState<((item: DashboardModalRow, columnKey: string) => React.ReactNode) | undefined>(undefined);
 
-  const fetchDashboard = async (
+  const fetchDashboard = useCallback(async (
     range = chartRange,
     start?: string,
     end?: string,
@@ -103,9 +103,9 @@ export default function AdminDashboard() {
         setLoading(false);
       }
     }
-  };
+  }, [chartRange]);
 
-  useEffect(() => { const task = window.setTimeout(() => void fetchDashboard(), 0); return () => window.clearTimeout(task); }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchDashboard(), 0); return () => window.clearTimeout(task); }, [fetchDashboard]);
 
   const handleRangeChange = (range: string, start?: string, end?: string) => {
     setChartRange(range);
