@@ -13,37 +13,87 @@ const config: Record<Variant, { label: string; title: string; description: strin
 
 export default function PublicPageSkeleton({ variant = "generic" }: { variant?: Variant }) {
   const page = config[variant];
+  const home = variant === "home";
+  const about = variant === "about";
   const gallery = variant === "gallery";
   const split = variant === "contact" || variant === "booking" || variant === "room";
 
   return (
     <div role="status" aria-busy="true" aria-label={"Loading " + page.title} className={"still-public-skeleton still-public-skeleton-" + variant}>
       <div className="still-public-skeleton-inner">
-        <header className="still-public-skeleton-heading">
-          <span className="still-skeleton-kicker">{page.label}</span>
-          <span className="still-skeleton-title">{page.title}</span>
-          <span className="still-skeleton-copy">{page.description}</span>
-        </header>
-        {gallery ? (
-          <div className="still-public-skeleton-gallery">
-            {Array.from({ length: page.blocks }, (_, index) => <span key={index} />)}
-          </div>
-        ) : split ? (
-          <div className="still-public-skeleton-split">
-            <section><span /><span /><span /><span /></section>
-            <section><span /><span /><span /><span /><i /></section>
-          </div>
-        ) : (
+        {home ? (
           <>
-            <div className="still-public-skeleton-pill-row"><span /><span /><span /></div>
-            <div className="still-public-skeleton-cards">
+            <section className="still-public-skeleton-home-hero" aria-label="Homepage hero loading">
+              <span className="still-home-skeleton-media" aria-hidden="true" />
+              <div className="still-home-skeleton-copy">
+                <span className="still-skeleton-kicker">{page.label}</span>
+                <span className="still-home-skeleton-title" />
+                <span className="still-home-skeleton-description" />
+                <div className="still-home-skeleton-actions"><span /><span /></div>
+                <div className="still-home-skeleton-search">
+                  <div><span /><i /></div>
+                  <div><span /><i /></div>
+                  <div><span /><i /></div>
+                  <span className="still-home-skeleton-search-action" />
+                </div>
+              </div>
+              <span className="still-home-skeleton-progress" aria-hidden="true"><i /></span>
+            </section>
+            <div className="still-public-skeleton-home-support">
               {Array.from({ length: page.blocks }, (_, index) => (
-                <article key={index}>
-                  <span className="media" /><span className="kicker" /><span className="title" />
-                  <span className="copy" /><span className="copy short" />
-                </article>
+                <article key={index}><span /><i /><b /></article>
               ))}
             </div>
+          </>
+        ) : about ? (
+          <>
+            <section className="still-public-skeleton-about-hero" aria-label="About page loading">
+              <div className="still-public-skeleton-about-copy">
+                <span className="still-skeleton-kicker">{page.label}</span>
+                <span className="still-skeleton-title" />
+                <span className="still-skeleton-copy" />
+                <span className="still-skeleton-copy short" />
+                <div className="still-public-skeleton-about-actions"><span /><i /></div>
+                <div className="still-public-skeleton-about-meta"><span /><i /></div>
+              </div>
+              <span className="still-public-skeleton-about-image" />
+            </section>
+            <div className="still-public-skeleton-about-support">
+              <div><span /><i /><b /></div>
+              <div className="still-public-skeleton-about-cards">
+                {Array.from({ length: page.blocks }, (_, index) => <span key={index} />)}
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <header className="still-public-skeleton-heading">
+              <span className="still-skeleton-kicker">{page.label}</span>
+              <span className="still-skeleton-title">{page.title}</span>
+              <span className="still-skeleton-copy">{page.description}</span>
+            </header>
+            {gallery ? (
+              <div className="still-public-skeleton-gallery">
+                {Array.from({ length: page.blocks }, (_, index) => <span key={index} />)}
+              </div>
+            ) : split ? (
+              <div className="still-public-skeleton-split">
+                <section><span /><span /><span /><span /></section>
+                <section><span /><span /><span /><span /><i /></section>
+              </div>
+            ) : (
+              <>
+                <div className="still-public-skeleton-pill-row"><span /><span /><span /></div>
+                <div className="still-public-skeleton-cards">
+                  {Array.from({ length: page.blocks }, (_, index) => (
+                    <article key={index}>
+                      <span className="media" /><span className="kicker" /><span className="title" />
+                      <span className="copy" /><span className="copy short" />
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
