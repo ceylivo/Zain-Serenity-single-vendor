@@ -7,8 +7,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import RoomCard from "./RoomCard";
 
 
-const playfair = { className: "still-display" };
-const inter = { className: "still-sans" };
 
 interface RoomData {
   _id: string;

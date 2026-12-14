@@ -5,7 +5,6 @@ import User from "@/models/User";
 import Booking from "@/models/Booking";
 import mongoose from "mongoose";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";

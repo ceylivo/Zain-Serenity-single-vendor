@@ -29,7 +29,7 @@ export default function GalleryPage() {
         if (Array.isArray(data)) {
           // If viewing all, sort featured first
           const sorted = category === "all"
-            ? [...data].sort((a, b) => (a.category === "featured" ? -1 : 1))
+            ? [...data].sort((a, b) => Number(b.category === "featured") - Number(a.category === "featured"))
             : data;
           setImages(sorted);
         }

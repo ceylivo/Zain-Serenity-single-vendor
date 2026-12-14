@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Phone, Mail, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion"; // ✅ Variants import karo
@@ -97,7 +98,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand */}
         <motion.div custom={0} variants={columnVariants}>
-          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" className="still-footer-logo mb-5" />
+          <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" width={220} height={64} priority={false} className="still-footer-logo mb-5 h-auto w-[180px]" />
           <p className="still-footer-kicker">STAY · RELAX · ENJOY</p>
           <p className="still-demo-disclosure">Portfolio showcase · Property profile, imagery and sample content are illustrative until replaced with verified details.</p>
           <p className="text-gray-600 text-sm leading-relaxed">

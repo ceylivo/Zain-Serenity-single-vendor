@@ -1,5 +1,6 @@
 "use client";
 import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react"; // ← useEffect added
 import { useSession } from "next-auth/react";
 import DatePicker from "react-datepicker";
@@ -8,7 +9,7 @@ import "./datepicker-custom.css";
 import { motion, AnimatePresence } from "framer-motion";
 import { trackBeginCheckout, trackAddGuest } from "@/lib/ga4"; // ← GA4 tracking imports
 import {
-  CalendarDays, Users, DollarSign, AlertCircle,
+  CalendarDays, Users, AlertCircle,
   Plus, Minus, Star,
   MessageSquare, Loader2, ArrowLeft, Info, ChevronDown,
   Baby, Check
@@ -207,7 +208,7 @@ export default function BookingContent() {
         const data = await res.json();
         setError(data.error || "Booking failed. Please try again.");
       }
-    } catch (err) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -248,7 +249,7 @@ export default function BookingContent() {
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="relative h-32 w-full overflow-hidden rounded-xl bg-[var(--st-paper-muted)] sm:w-48">
               {roomImage ? (
-                <img src={roomImage} alt={roomName + " room"} className="h-full w-full object-cover" />
+                <Image src={roomImage} alt={roomName + " room"} fill unoptimized sizes="(max-width: 640px) 100vw, 192px" className="object-cover" />
               ) : (
                 <div role="img" aria-label="No room image supplied" className="grid h-full w-full place-items-center px-3 text-center">
                   <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">Room image not supplied</span>
