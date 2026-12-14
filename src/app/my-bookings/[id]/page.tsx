@@ -61,7 +61,7 @@ export default function GuestBookingDetailPage() {
 
   if (error || !booking) {
     return (
-      <div className="page-shell still-guest-booking-detail">
+      <div className="page-shell still-guest-booking-detail" data-sola-screen="guest-booking-detail">
         <div className="still-guest-booking-state">
           <p className="eyebrow">GUEST SPACE / RESERVATION</p>
           <h1>We couldn&apos;t find this stay.</h1>
