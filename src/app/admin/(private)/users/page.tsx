@@ -82,6 +82,7 @@ export default function AdminUsers() {
   const fetchUsers = async () => {
     if (users.length === 0) setLoading(true);
     setRefreshing(true);
+    setError("");
     try {
       const params = new URLSearchParams({ page: String(usersPage), limit: "50" });
       if (search.trim()) params.set("q", search.trim());
