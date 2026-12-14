@@ -35,10 +35,10 @@ export default function PropertySettingsPage() {
     {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
     <form onSubmit={save} className="space-y-6">
       <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="font-semibold text-slate-900">Homepage hero content</h2><p className="mt-1 text-sm text-slate-500">Edit the first scene headline and supporting copy shown over the hero video.</p>
+        <h2 className="font-semibold text-slate-900">Opening film scene</h2><p className="mt-1 text-sm text-slate-500">These fields update the small scene title and description beside the fixed STILL headline. They do not replace the main homepage headline.</p>
         <div className="mt-5 grid gap-4">
-          <label className="text-sm font-medium text-slate-700">Hero headline<input className={field} required maxLength={100} value={settings.heroTitle} onChange={(e) => update("heroTitle", e.target.value)}/></label>
-          <label className="text-sm font-medium text-slate-700">Hero supporting text<textarea className={field} rows={3} maxLength={240} value={settings.heroDescription} onChange={(e) => update("heroDescription", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700">Opening scene title<input className={field} required maxLength={100} value={settings.heroTitle} onChange={(e) => update("heroTitle", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700">Opening scene description<textarea className={field} rows={3} maxLength={240} value={settings.heroDescription} onChange={(e) => update("heroDescription", e.target.value)}/></label>
         </div>
       </section>
       <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">

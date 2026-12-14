@@ -30,10 +30,6 @@ const SPECIAL_REQUEST_OPTIONS = [
 export default function BookingContent() {
   const searchParams = useSearchParams();
   const roomId = searchParams.get("roomId") || "";
-  const requestedRoomName = searchParams.get("roomName") || "";
-  const requestedRoomImage = searchParams.get("image") || "/images/room-placeholder.jpg";
-  const requestedPricePerNight = Number(searchParams.get("price")) || 0;
-  const requestedRoomRating = Number(searchParams.get("rating")) || 0;
   const [roomDetails, setRoomDetails] = useState<{ name: string; price: number; discount?: number; image?: string; images?: string[]; capacity: number; rating?: number; amenities?: string[] } | null>(null);
   const [roomLoading, setRoomLoading] = useState(true);
   const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
@@ -61,10 +57,12 @@ export default function BookingContent() {
     return () => controller.abort();
   }, []);
 
-  const roomName = roomDetails?.name || requestedRoomName;
-  const roomImage = roomDetails?.image || roomDetails?.images?.[0] || requestedRoomImage;
-  const pricePerNight = roomDetails ? Number(roomDetails.price) * (1 - Math.min(100, Math.max(0, Number(roomDetails.discount || 0))) / 100) : requestedPricePerNight;
-  const roomRating = roomDetails?.rating ?? requestedRoomRating;
+  const roomName = roomDetails?.name || "";
+  const roomImage = roomDetails?.image || roomDetails?.images?.[0] || "";
+  const pricePerNight = roomDetails
+    ? Number(roomDetails.price) * (1 - Math.min(100, Math.max(0, Number(roomDetails.discount || 0))) / 100)
+    : 0;
+  const roomRating = roomDetails?.rating;
 
   const { data: session } = useSession();
   const router = useRouter();
@@ -245,21 +243,29 @@ export default function BookingContent() {
           className="bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6 mb-8"
         >
           <div className="flex flex-col sm:flex-row gap-6">
-            <div className="relative w-full sm:w-48 h-32 rounded-xl overflow-hidden">
-              <img src={roomImage} alt={roomName} className="w-full h-full object-cover" />
+            <div className="relative h-32 w-full overflow-hidden rounded-xl bg-[var(--st-paper-muted)] sm:w-48">
+              {roomImage ? (
+                <img src={roomImage} alt={roomName + " room"} className="h-full w-full object-cover" />
+              ) : (
+                <div role="img" aria-label="No room image supplied" className="grid h-full w-full place-items-center px-3 text-center">
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">Room image not supplied</span>
+                </div>
+              )}
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-bold text-gray-800">{roomName}</h1>
-              <div className="flex items-center gap-1 mt-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    size={16}
-                    className={i < roomRating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}
-                  />
-                ))}
-                <span className="text-sm text-gray-500 ml-2">({roomRating}/5)</span>
-              </div>
+              {typeof roomRating === "number" && Number.isFinite(roomRating) && (
+                <div className="mt-1 flex items-center gap-1" aria-label={"Guest rating " + roomRating.toFixed(1) + " out of 5"}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      size={16}
+                      className={i < roomRating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}
+                    />
+                  ))}
+                  <span className="ml-2 text-sm text-gray-500">({roomRating.toFixed(1)}/5)</span>
+                </div>
+              )}
               <p className="text-teal-600 font-bold text-2xl mt-2">
                 {money(pricePerNight)}
                 <span className="text-sm text-gray-500 font-normal"> / night</span>

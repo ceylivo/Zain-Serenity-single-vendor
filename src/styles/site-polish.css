@@ -1099,3 +1099,45 @@ html[data-theme="dark"] .contact-input-wrap input,html[data-theme="dark"] .conta
 @media(prefers-reduced-motion:reduce) {
   .admin-theme .still-sidebar .admin-nav-link { transition:none!important; }
 }
+
+
+/* Honest, theme-aware fallback for the shared illustrative room concept. */
+.still-room-3d-skeleton {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:24px;
+  background:var(--st-paper-muted);
+  color:var(--st-muted-ink);
+}
+.still-room-3d-skeleton-mark {
+  width:72px;
+  height:72px;
+  border:1px solid var(--st-line);
+  border-radius:50%;
+  background:linear-gradient(145deg,var(--st-soft-surface),var(--st-paper-muted));
+  box-shadow:inset 0 0 0 10px color-mix(in srgb,var(--st-line) 35%,transparent);
+}
+.still-room-3d-skeleton-kicker,.still-room-3d-skeleton-line {
+  display:block;
+  height:9px;
+  border-radius:999px;
+  background:var(--st-soft-surface);
+  position:relative;
+  overflow:hidden;
+}
+.still-room-3d-skeleton-kicker { width:128px; }
+.still-room-3d-skeleton-line { width:min(220px,75%); }
+.still-room-3d-skeleton-kicker::after,.still-room-3d-skeleton-line::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(217,251,98,.18),transparent);
+  animation:admin-skeleton-sheen 1.7s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce) {
+  .still-room-3d-skeleton-kicker::after,.still-room-3d-skeleton-line::after { animation:none!important; }
+}

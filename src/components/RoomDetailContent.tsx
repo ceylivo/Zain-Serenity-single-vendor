@@ -153,14 +153,13 @@ function BookedCalendar({ bookings, timezone }: { bookings: BookingData[]; timez
   );
 }
 
-// ---------- 3D VIEWER PLACEHOLDER ----------
 function ThreeDPlaceholder() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-teal-50/30 to-white rounded-3xl">
-      <div className="flex flex-col items-center gap-2">
-        <div className="w-8 h-8 border-4 border-teal-200 border-t-teal-500 rounded-full animate-spin" />
-        <p className="text-teal-600 text-xs font-medium">Loading 3D Room</p>
-      </div>
+    <div className="still-room-3d-skeleton absolute inset-0" role="status" aria-busy="true" aria-label="Preparing interactive concept model">
+      <div className="still-room-3d-skeleton-mark" aria-hidden="true" />
+      <span className="still-room-3d-skeleton-kicker" aria-hidden="true" />
+      <span className="still-room-3d-skeleton-line" aria-hidden="true" />
+      <span className="sr-only">Preparing illustrative room model…</span>
     </div>
   );
 }
@@ -511,8 +510,11 @@ export default function RoomDetailContent({
 
           <div className="flex flex-col w-full min-w-0">
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
-              <Box className="text-teal-600" /> 3D Room View
+              <Box className="text-teal-600" /> Interactive 3D concept
             </h2>
+            <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
+              Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
+            </p>
             <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />

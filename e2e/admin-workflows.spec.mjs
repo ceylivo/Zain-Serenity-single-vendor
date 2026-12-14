@@ -12,7 +12,7 @@ test("admin can edit homepage hero content and save property settings", async ({
   await signInAsAdmin(page);
   await page.goto("/admin/settings");
   await expect(page.getByRole("heading", { name: /property settings/i })).toBeVisible();
-  const heroHeadline = page.getByLabel("Hero headline");
+  const heroHeadline = page.getByLabel("Opening scene title");
   await expect(heroHeadline).toHaveValue("A place to pause");
   await heroHeadline.fill("A Place to Exhale");
   await page.getByLabel("Instagram profile URL").fill("https://instagram.com/zainsserenity-demo");
