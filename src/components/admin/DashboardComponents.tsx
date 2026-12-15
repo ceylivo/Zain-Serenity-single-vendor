@@ -237,6 +237,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
         <span className="flex items-center gap-1.5">
           <span className="is-booked" aria-hidden="true" /> Booked
         </span>
+        <span className="flex items-center gap-1.5"><span className="is-housekeeping" aria-hidden="true" /> Maintenance</span>
         <span className="flex items-center gap-1.5">
           <span className="is-unavailable" aria-hidden="true" /> Unavailable
         </span>
@@ -370,9 +371,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className={`px-3 py-1.5 text-xs border rounded-xl bg-white/80 backdrop-blur focus:ring-2 focus:ring-cyan-400 focus:border-transparent ${
-              currentRange === "custom" ? "border-cyan-300" : "border-cyan-100"
-            }`}
+            className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
           />
           <button
             onClick={applyCustomRange}
