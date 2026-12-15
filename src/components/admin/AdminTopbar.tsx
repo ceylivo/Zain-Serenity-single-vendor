@@ -126,7 +126,7 @@ export default function AdminTopbar({
           <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
-        <div className="still-topbar-date flex items-center gap-1 text-slate-500 border-l border-slate-200 pl-2 sm:pl-3 ml-1">
+        <div className="still-topbar-date flex items-center gap-1 pl-2 sm:pl-3 ml-1">
           <Clock size={13} className="still-topbar-date-icon sm:w-4 sm:h-4" />
           <span className="still-topbar-date-copy text-[10px] sm:text-xs font-medium tabular-nums">
             {dateString} · {timeString}
@@ -189,7 +189,7 @@ export default function AdminTopbar({
                             : `/admin`
                         }
                         onClick={() => setNotifOpen(false)}
-                        className="flex items-start gap-3 px-4 py-3 still-admin-notification-item transition border-b border-cyan-100/30 last:border-none"
+                        className="still-admin-notification-item flex items-start gap-3 px-4 py-3 transition last:border-none"
                       >
                         <div className="still-topbar-notification-icon-wrap mt-0.5">
                           {notif.type === "booking_pending" ? (
@@ -260,7 +260,7 @@ export default function AdminTopbar({
                 className="admin-topbar-popover still-topbar-account-popover absolute right-0 mt-2 w-48 sm:w-56 max-w-[calc(100vw-24px)] rounded-2xl z-50 overflow-hidden"
               >
                 <div className="still-topbar-popover-header px-4 py-3">
-                  <p className="text-sm font-semibold text-slate-800">{user?.name}</p>
+                  <p className="still-topbar-popover-title text-sm font-semibold">{user?.name}</p>
                   <p className="still-topbar-account-email text-xs truncate">{user?.email}</p>
                 </div>
                 <Link
