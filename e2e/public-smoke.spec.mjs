@@ -228,3 +228,20 @@ test("room category chips filter the live room catalogue", async ({ page }) => {
   await all.click();
   await expect(all).toHaveAttribute("aria-pressed", "true");
 });
+
+test("room catalogue service failures show a retry state instead of a false empty result", async ({ page }) => {
+  await page.route("**/api/rooms*", (route) => route.fulfill({
+    status: 503,
+    contentType: "application/json",
+    body: JSON.stringify({ error: "E2E room service outage" }),
+  }));
+  await page.goto("/rooms");
+  await expect(page.getByRole("heading", { name: "Room catalogue unavailable." })).toBeVisible();
+  await expect(page.getByText("E2E room service outage")).toBeVisible();
+  const retry = page.getByRole("button", { name: /try again/i });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/api/rooms*");
+  await retry.click();
+  await expect(page.getByRole("link", { name: "View details for E2E Test Room" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Room catalogue unavailable." })).toHaveCount(0);
+});
