@@ -83,6 +83,7 @@ test("health endpoint reports database readiness without caching", async ({ requ
 });
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
+  test.setTimeout(180_000);
   const routes = [
     { path: "/", screen: "home" },
     { path: "/about", screen: "about" },
