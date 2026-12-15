@@ -272,7 +272,7 @@ export default function RoomDetailContent({
           <div>
             <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
             <h1>A closer look<br />at the <em>stay.</em></h1>
-            <p>{room.description?.trim() || "Explore the room, review its included features and check the property availability calendar before choosing your stay dates."}</p>
+            <p>Explore the photos, room specifications, amenities and live availability for {room.name} before choosing your stay dates.</p>
           </div>
           <span className="still-room-detail-index">ACCOMMODATION / {room.roomType || "ROOM"}</span>
         </header>
@@ -283,7 +283,7 @@ export default function RoomDetailContent({
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="still-room-detail-gallery room-gallery-main lg:col-span-3 space-y-4 w-full min-w-0"
+            className="still-room-detail-gallery room-gallery-main space-y-4 w-full min-w-0"
           >
             <div
               className="relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden shadow-2xl border border-white/60 cursor-zoom-in group"
@@ -375,6 +375,50 @@ export default function RoomDetailContent({
                 <ChevronRight size={18} className="text-teal-600" />
               </div>
             </div>
+            <section className="still-room-detail-description panel">
+              <div
+                ref={descriptionRef}
+                className="relative overflow-hidden"
+                style={{ maxHeight: "6rem" }}
+              >
+                <p className="text-gray-600 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+                  {room.description}
+                </p>
+                {isDescriptionLong && (
+                  <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white/80 to-transparent pointer-events-none" />
+                )}
+              </div>
+              {isDescriptionLong && (
+                <button
+                  onClick={() => setReadMoreOpen(true)}
+                  className="mt-2 text-teal-600 hover:text-teal-800 text-sm font-semibold flex items-center gap-1"
+                >
+                  Read More <ChevronRight size={16} />
+                </button>
+              )}
+            </section>
+
+
+            {room.amenities && room.amenities.length > 0 && (
+              <div className="still-room-detail-amenities amenity-list mt-6">
+                <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base">Amenities</h3>
+                <div className="flex flex-wrap gap-2">
+                  {room.amenities.map((a) => {
+                    const Icon = featuredAmenitiesIcons[a] || Check;
+                    return (
+                      <motion.span
+                        key={a}
+                        whileHover={{ scale: 1.05 }}
+                        className="inline-flex items-center gap-1.5 bg-white/80 border border-gray-200 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-gray-700"
+                      >
+                        <Icon size={14} className="text-teal-600" /> {a}
+                      </motion.span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
           </motion.div>
 
           {/* RIGHT: Room Info Card */}
@@ -382,7 +426,7 @@ export default function RoomDetailContent({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="still-room-detail-panel detail-panel panel lg:col-span-2 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-xl flex flex-col w-full min-w-0"
+            className="still-room-detail-panel detail-panel panel still-room-detail-summary flex flex-col w-full min-w-0"
           >
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {room.isNew && (
@@ -429,30 +473,6 @@ export default function RoomDetailContent({
               )}
             </div>
 
-            {/* Description with preserved formatting and Read More */}
-            <div className="mt-5">
-              <div
-                ref={descriptionRef}
-                className="relative overflow-hidden"
-                style={{ maxHeight: "6rem" }}
-              >
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line text-sm sm:text-base">
-                  {room.description}
-                </p>
-                {isDescriptionLong && (
-                  <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white/80 to-transparent pointer-events-none" />
-                )}
-              </div>
-              {isDescriptionLong && (
-                <button
-                  onClick={() => setReadMoreOpen(true)}
-                  className="mt-2 text-teal-600 hover:text-teal-800 text-sm font-semibold flex items-center gap-1"
-                >
-                  Read More <ChevronRight size={16} />
-                </button>
-              )}
-            </div>
-
             <div className="spec-grid mt-6 grid grid-cols-2 gap-2 sm:gap-3">
               {room.capacity && (
                 <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 bg-teal-50/50 rounded-xl p-2.5 sm:p-3">
@@ -479,26 +499,6 @@ export default function RoomDetailContent({
                 </div>
               )}
             </div>
-
-            {room.amenities && room.amenities.length > 0 && (
-              <div className="amenity-list mt-6">
-                <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base">Amenities</h3>
-                <div className="flex flex-wrap gap-2">
-                  {room.amenities.map((a) => {
-                    const Icon = featuredAmenitiesIcons[a] || Check;
-                    return (
-                      <motion.span
-                        key={a}
-                        whileHover={{ scale: 1.05 }}
-                        className="inline-flex items-center gap-1.5 bg-white/80 border border-gray-200 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-gray-700"
-                      >
-                        <Icon size={14} className="text-teal-600" /> {a}
-                      </motion.span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             <motion.div
               whileHover={{ scale: 1.02 }}
@@ -537,7 +537,7 @@ export default function RoomDetailContent({
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
               Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
             </p>
-            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
+            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
@@ -554,7 +554,7 @@ export default function RoomDetailContent({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="still-room-detail-reviews panel bg-white/50 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-8 shadow-xl w-full"
+          className="still-room-detail-reviews panel w-full"
         >
           <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 md:mb-8 flex items-center gap-2">
             <Star className="text-yellow-500 fill-yellow-400" /> Guest Reviews
