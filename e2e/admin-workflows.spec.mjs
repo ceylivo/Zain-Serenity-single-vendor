@@ -287,7 +287,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
         if (route.screen === "admin-dashboard") {
-          const heading = page.getByRole("heading", { name: /Good morning\\./i });
+          const heading = page.getByRole("heading", { name: /Good morning\./i });
           await expect(heading).toBeVisible();
           await expect(heading).toContainText("Here's the picture.");
           const values = page.locator(".still-dashboard-metric-value");
