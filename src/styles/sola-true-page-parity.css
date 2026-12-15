@@ -232,14 +232,29 @@ body { font-family:var(--sola-ui); }
 .still-auth-page .still-auth-card p:not(.eyebrow) { color:var(--sola-muted);line-height:1.8; }
 .still-auth-page .still-auth-card form { display:grid;gap:16px; }
 .still-auth-page .still-auth-card form .relative.group { min-width:0; }
-.still-auth-page .still-auth-card form input:not([type=checkbox]) { min-height:50px;padding-left:44px; }
-.still-auth-page .still-auth-card form button[type=submit] { min-height:50px;border-radius:999px;background:var(--sola-ink)!important;color:var(--sola-paper)!important;font:9px var(--sola-mono);letter-spacing:.12em;text-transform:uppercase; }
-.still-auth-page .still-auth-card form button[type=submit]:hover { background:var(--sola-volt)!important;color:var(--sola-ink)!important; }
+.still-auth-page .still-auth-card form input:not([type=checkbox]) {
+  min-height:50px;
+  padding-left:44px;
+  border:1px solid var(--sola-line)!important;
+  border-radius:12px!important;
+  background:var(--sola-paper-muted)!important;
+  color:var(--sola-ink)!important;
+  box-shadow:none!important;
+  outline:none!important;
+}
+.still-auth-page .still-auth-card form input:not([type=checkbox]):focus {
+  border-color:var(--sola-moss)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--sola-volt) 28%,transparent)!important;
+}
+.still-auth-page .still-auth-card form input:not([type=checkbox])::placeholder { color:var(--sola-muted)!important;opacity:.8; }
+.still-auth-page .still-auth-card form button[type=submit] { min-height:50px;border-radius:999px;background:var(--sola-volt)!important;border:1px solid var(--sola-volt)!important;color:var(--sola-ink)!important;font:9px var(--sola-mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:none!important; }
+.still-auth-page .still-auth-card form button[type=submit]:hover:not(:disabled) { filter:brightness(.97);transform:translateY(-1px); }
+.still-auth-page .still-auth-card form button[type=submit]:disabled { cursor:not-allowed;opacity:.56; }
 .still-auth-page .still-auth-card a { color:var(--sola-ink); }
 .still-auth-page .still-auth-card a:hover { color:var(--sola-coral); }
 .still-auth-page .still-auth-card .text-teal-600,.still-auth-page .still-auth-card svg.text-teal-600 { color:var(--sola-coral)!important; }
 .still-auth-page .still-auth-card .bg-green-50,.still-auth-page .still-auth-card .bg-red-50 { background:var(--sola-paper-muted)!important;border-color:var(--sola-line)!important;color:var(--sola-ink)!important; }
-.still-auth-page .still-auth-card .bg-teal-600 { background:var(--sola-ink)!important;color:var(--sola-paper)!important; }
+.still-auth-page .still-auth-card .bg-teal-600 { background:var(--sola-volt)!important;color:var(--sola-ink)!important; }
 
 /* Guest account pages and printable document. */
 .still-my-bookings-page .guest-booking { width:min(980px,calc(100% - 64px)); }
