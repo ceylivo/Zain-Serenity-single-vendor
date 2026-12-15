@@ -320,8 +320,8 @@ test("guest booking history, reservation detail and printable voucher are respon
   const printableCard = page.locator(".still-booking-list-card").filter({ hasText: "Dedicated printable voucher E2E fixture" });
   await expect(printableCard).toBeVisible();
   await page.getByLabel("Filter reservations by status").selectOption("expired");
-  await expect(page.getByText("No reservations match this filter.")).toBeVisible();
-  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.locator(".still-bookings-empty-copy")).toContainText("No reservations match");
+  await page.locator(".still-bookings-toolbar .still-bookings-clear-all").click();
   await expect(printableCard).toBeVisible();
 
   const routes = [
@@ -434,7 +434,7 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeHidden();
   await expect(page.locator(".still-voucher-document").first()).toBeVisible();
-  await expect(page.locator(".still-voucher-reference")).toContainText("00000018");
+  await expect(page.locator(".still-voucher-document .still-voucher-reference").first()).toContainText("00000018");
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
 });
