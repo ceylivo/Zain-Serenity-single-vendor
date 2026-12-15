@@ -44,6 +44,7 @@ export default function MyBookingsPage() {
   const [cancellationReason, setCancellationReason] = useState("");
   const [cancellationBusy, setCancellationBusy] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
+  const [bookingsError, setBookingsError] = useState("");
   const [propertyTodayKey, setPropertyTodayKey] = useState("");
 
   useEffect(() => {
@@ -64,13 +65,16 @@ export default function MyBookingsPage() {
   // Fetch bookings from API
   const fetchBookings = useCallback(async () => {
     setRefreshing(true);
+    setBookingsError("");
     try {
-      const res = await fetch("/api/bookings");
+      const res = await fetch("/api/bookings", { cache: "no-store" });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "We couldn’t refresh your reservations.");
       const list = Array.isArray(data) ? data : [];
       setBookings(list);
       setLoading(false);
-    } catch {
+    } catch (cause) {
+      setBookingsError(cause instanceof Error ? cause.message : "We couldn’t refresh your reservations.");
       setLoading(false);
     } finally {
       setRefreshing(false);
@@ -88,12 +92,16 @@ export default function MyBookingsPage() {
     async function loadInitialBookings() {
       setRefreshing(true);
       try {
+        setBookingsError("");
         const response = await fetch("/api/bookings", { cache: "no-store", signal: controller.signal });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Unable to load bookings.");
+        if (!response.ok) throw new Error(data.error || "Unable to load reservations.");
         if (!controller.signal.aborted) setBookings(Array.isArray(data) ? data : []);
-      } catch {
-        if (!controller.signal.aborted) setBookings([]);
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          setBookings([]);
+          setBookingsError(cause instanceof Error ? cause.message : "Unable to load reservations.");
+        }
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
