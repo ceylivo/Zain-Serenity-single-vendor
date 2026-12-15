@@ -195,17 +195,20 @@ test("admin room and housekeeping changes respect an active booking lock", async
   expect(task.status()).toBe(409);
 });
 
-test("admin pages remain horizontally contained on a narrow mobile viewport", async ({ page }) => {
+test("admin login, all private admin routes and guest reservation documents remain contained on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/admin/login");
+  await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(320);
+
   await signInAsAdmin(page);
   await page.goto("/admin/bookings");
   const exportLink = page.getByRole("link", { name: "Export CSV" });
   await expect(exportLink).toBeVisible();
   await expect(exportLink).toHaveAttribute("href", "/api/admin/bookings/export");
-  await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto("/admin/login");
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(320);
+
   const routes = [
     { path: "/admin", screen: "admin-dashboard" },
     { path: "/admin/bookings", screen: "admin-bookings" },
@@ -229,36 +232,43 @@ test("admin pages remain horizontally contained on a narrow mobile viewport", as
     { path: "/admin/rooms/new", screen: "admin-room-new" },
     { path: "/admin/demo", screen: "admin-demo" },
   ];
-  for (const route of routes) {
-    await page.goto(route.path);
-    await expect(page.locator(".still-admin-main")).toBeVisible();
-    await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
-    await expect.poll(
-      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-      { message: route.path + " should not overflow horizontally at 320px" }
-    ).toBeLessThanOrEqual(320);
+  for (const theme of ["light", "dark"]) {
+    for (const route of routes) {
+      await page.goto(route.path);
+      await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+      await expect(page.locator(".still-admin-main")).toBeVisible();
+      await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+      await expect.poll(
+        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+        { message: route.path + " should not overflow horizontally at 320px in " + theme + " mode" }
+      ).toBeLessThanOrEqual(320);
+    }
   }
 });
 
-test("guest reservation detail and printable voucher remain accessible and contained for the booking owner", async ({ page }) => {
+test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }) => {
   await signInAsAdmin(page);
   await page.setViewportSize({ width: 320, height: 740 });
-  const bookingId = "650000000000000000000003";
-  await page.goto("/my-bookings/" + bookingId);
-  await expect(page.locator('[data-sola-route="guest-booking-detail"]')).toBeVisible();
-  await expect(page.locator(".still-guest-booking-detail")).toBeVisible();
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(320);
+  const bookingId = "650000000000000000000018";
+  const routes = [
+    { path: "/my-bookings", screen: "my-bookings", selector: ".still-my-bookings-page" },
+    { path: "/my-bookings/" + bookingId, screen: "guest-booking-detail", selector: ".still-guest-booking-detail" },
+    { path: "/my-bookings/" + bookingId + "/voucher", screen: "voucher", selector: ".still-voucher" },
+  ];
 
-  await page.goto("/my-bookings/" + bookingId + "/voucher");
-  await expect(page.locator('[data-sola-route="voucher"]')).toBeVisible();
-  await expect(page.locator(".still-voucher")).toBeVisible();
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(320);
+  for (const theme of ["light", "dark"]) {
+    for (const route of routes) {
+      await page.goto(route.path);
+      await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+      await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+      await expect(page.locator(route.selector)).toBeVisible();
+      await expect.poll(
+        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+        { message: route.path + " should not overflow horizontally in " + theme + " mode" }
+      ).toBeLessThanOrEqual(320);
+    }
+  }
 });
-
 
 test("admin workspace exposes and persists the shared appearance control", async ({ page }) => {
   await page.goto("/admin/login");
