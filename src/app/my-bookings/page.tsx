@@ -140,21 +140,19 @@ export default function MyBookingsPage() {
 
   return (
     <div className="still-my-bookings-page page-shell min-h-screen py-16" data-sola-screen="my-bookings">
-      <div className="wrap guest-booking max-w-4xl mx-auto px-4">
+      <div className="wrap guest-booking still-bookings-inner mx-auto px-4">
         {/* Header */}
         <div className="page-top flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl font-bold text-gray-800"
-          >
-            My <span className="text-teal-600">Bookings</span>
-          </motion.h1>
+          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="still-bookings-heading">
+            <p className="eyebrow">GUEST SPACE / YOUR STAYS</p>
+            <h1>My <em>bookings.</em></h1>
+            <p>Keep your reservation details, documents and conversations together.</p>
+          </motion.div>
 
           <div className="flex items-center gap-3">
             {/* Status filter */}
-            <div className="flex items-center gap-2 bg-white/70 backdrop-blur-md border border-white/80 rounded-xl px-4 py-2 text-sm text-gray-700 shadow-sm">
-              <Filter size={16} className="text-teal-600" />
+            <label className="still-bookings-filter">
+              <Filter size={16} aria-hidden="true" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -169,7 +167,8 @@ export default function MyBookingsPage() {
                 <option value="no_show">No-show</option>
                 <option value="expired">Expired</option>
               </select>
-            </div>
+              <span className="sr-only">Filter reservations by status</span>
+            </label>
 
             {/* Refresh button – only spins during fetch */}
             <motion.button
@@ -177,8 +176,9 @@ export default function MyBookingsPage() {
               whileTap={{ scale: 0.95 }}
               onClick={fetchBookings}
               disabled={refreshing}
-              className="p-3 bg-white/70 backdrop-blur-md border border-white/80 rounded-xl text-teal-600 shadow-sm hover:shadow-md transition-shadow disabled:opacity-70"
+              className="still-bookings-refresh"
               title="Refresh bookings"
+              aria-label="Refresh bookings"
             >
               <RefreshCw
                 size={18}
@@ -188,25 +188,31 @@ export default function MyBookingsPage() {
           </div>
         </div>
 
-        {actionMessage && <p role="status" className="mb-4 rounded-xl border border-cyan-100 bg-cyan-50 px-4 py-3 text-sm text-cyan-900">{actionMessage}</p>}
+        {actionMessage && <p role="status" className="still-bookings-feedback is-success">{actionMessage}</p>}
+        {bookingsError && (
+          <div role="alert" className="still-bookings-feedback is-error">
+            <span>{bookingsError}</span>
+            <button type="button" onClick={fetchBookings} disabled={refreshing} className="still-bookings-retry">{refreshing ? "Retrying…" : "Try again"}</button>
+          </div>
+        )}
 
         {/* Bookings list */}
-        {filteredBookings.length === 0 ? (
+        {!bookingsError && filteredBookings.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center py-20 bg-white/50 backdrop-blur-lg rounded-3xl border border-white/80"
+            className="still-bookings-empty"
           >
-            <Calendar className="w-12 h-12 text-teal-300 mx-auto mb-4" />
-            <p className="text-gray-500">
+            <span className="still-bookings-empty-icon"><Calendar size={24} aria-hidden="true" /></span>
+            <p className="still-bookings-empty-copy">
               {statusFilter === "all"
-                ? "No bookings yet. Start exploring our rooms!"
-                : "No bookings match this filter."}
+                ? "No reservations yet. Discover a room and plan your next stay."
+                : "No reservations match this filter."}
             </p>
             {statusFilter !== "all" && (
               <button
                 onClick={() => setStatusFilter("all")}
-                className="mt-3 text-teal-600 text-sm underline"
+                className="still-bookings-clear-filter"
               >
                 Clear filter
               </button>
@@ -224,43 +230,43 @@ export default function MyBookingsPage() {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: index * 0.05, duration: 0.3 }}
                   whileHover={{ y: -2, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
-                  className="bg-white/80 backdrop-blur-xl border border-white/80 rounded-2xl p-6 shadow-md"
+                  className="still-booking-list-card"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex-1">
-                      <h3 className="text-xl font-semibold text-gray-800 mb-2">
+                      <h3 className="still-booking-list-room-title">
                         {booking.roomName || "Room"}
                       </h3>
-                      <div className="grid sm:grid-cols-2 gap-2 text-sm text-gray-600">
+                      <div className="still-booking-list-facts">
                         <div className="flex items-center gap-2">
-                          <Calendar size={16} className="text-teal-500" />
+                          <Calendar size={16} className="still-booking-list-fact-icon" />
                           <span>
                             {formatStayDate(booking.checkIn)} –{" "}
                             {formatStayDate(booking.checkOut)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Users size={16} className="text-teal-500" />
+                          <Users size={16} className="still-booking-list-fact-icon" />
                           <span>
                             {booking.guests} guest{booking.guests > 1 ? "s" : ""}
                           </span>
                         </div>
                         {booking.children !== undefined && booking.children > 0 && (
                           <div className="flex items-center gap-2">
-                            <Baby size={16} className="text-teal-500" />
+                            <Baby size={16} className="still-booking-list-fact-icon" />
                             <span>
                               {booking.children} child{booking.children > 1 ? "ren" : ""}
                             </span>
                           </div>
                         )}
                         <div className="flex items-center gap-2">
-                          <DollarSign size={16} className="text-teal-500" />
+                          <DollarSign size={16} className="still-booking-list-fact-icon" />
                           <span className="font-bold text-teal-700">
                             {formatCurrency(booking.totalPrice, booking.currency || "USD")}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Clock size={16} className="text-teal-500" />
+                          <Clock size={16} className="still-booking-list-fact-icon" />
                           <span>
                             Booked {new Date(booking.createdAt).toLocaleDateString()}
                           </span>
