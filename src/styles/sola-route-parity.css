@@ -580,7 +580,7 @@ body{min-width:320px;overflow-x:clip}
  .sola-homepage .hero-search{width:280px;right:24px}
  .sola-homepage .hero h1{max-width:70%;font-size:clamp(65px,7.4vw,100px)}
  .sola-homepage .why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sola-homepage .search-band-inner{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sola-homepage .search-band-inner{grid-template-columns:minmax(180px,1.1fr) repeat(3,minmax(0,1fr)) auto;gap:10px}
  .sola-homepage .room-collection-footer{flex-wrap:wrap}
  .still-rooms-page .room-list{grid-template-columns:repeat(2,minmax(0,1fr))}
  .still-room-detail .room-detail-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)}
@@ -653,7 +653,8 @@ body{min-width:320px;overflow-x:clip}
  .sola-homepage .why-card{min-height:208px;padding:18px}
  .sola-homepage .why-card .line-icon{margin:20px 0 16px}
  .sola-homepage .search-band-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sola-homepage .search-band-inner>:first-child,.sola-homepage .search-band-inner>button{grid-column:1/-1}
+ .sola-homepage .search-band-inner>:first-child{grid-column:1/-1}
+ .sola-homepage .search-band .still-search-panel>button[type="submit"]{grid-column:2;min-width:0;padding-inline:9px;font-size:8px;white-space:normal}
  .sola-homepage .rooms-showcase .room-cards{grid-template-columns:minmax(0,1fr)}
  .sola-homepage .rooms-showcase .room-card:first-child{grid-column:auto}
  .sola-homepage .rooms-showcase .room-image,.sola-homepage .rooms-showcase .room-card:first-child .room-image{height:245px}
