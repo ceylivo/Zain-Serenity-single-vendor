@@ -286,8 +286,7 @@ export default function RoomDetailContent({
             className="still-room-detail-gallery room-gallery-main space-y-4 w-full min-w-0"
           >
             <div
-              className="relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden shadow-2xl border border-white/60 cursor-zoom-in group"
-              onClick={() => setLightboxOpen(true)}
+              className="still-room-detail-image-stage relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden group" role="group" aria-label={room.name + " photo gallery"}
             >
               {/* AnimatePresence for smooth crossfade */}
               <AnimatePresence mode="wait">
@@ -311,12 +310,9 @@ export default function RoomDetailContent({
                 </motion.div>
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                className="absolute top-4 right-4 bg-white/60 backdrop-blur-sm p-2 rounded-full shadow"
-              >
-                <Maximize2 size={18} className="text-gray-700" />
-              </motion.div>
+              <motion.button type="button" whileHover={{ scale: 1.08 }} onClick={() => setLightboxOpen(true)} className="still-room-detail-zoom absolute top-4 right-4" aria-label="Open full-size room photos">
+                <Maximize2 size={18} aria-hidden="true" />
+              </motion.button>
 
               {/* Image navigation arrows (transparent) */}
               <button
@@ -338,20 +334,11 @@ export default function RoomDetailContent({
             {/* Horizontal scrollable thumbnail row with hint */}
             <div className="room-thumbs relative group w-full overflow-hidden">
               <div
-                className="flex overflow-x-auto gap-2 sm:gap-3 py-2 px-1 scrollbar-thin scrollbar-thumb-teal-200 scrollbar-track-transparent touch-pan-x"
+                className="still-room-detail-thumbnails flex overflow-x-auto gap-2 sm:gap-3 py-2 px-1 touch-pan-x"
                 style={{ scrollbarWidth: "thin", WebkitOverflowScrolling: "touch" }}
               >
                 {galleryImages.map((img, idx) => (
-                  <motion.div
-                    key={idx}
-                    whileHover={{ scale: 1.04, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setSelectedImage(idx)}
-                    className={`relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl overflow-hidden cursor-pointer border-2 transition-all ${
-                      selectedImage === idx
-                        ? "border-teal-500 shadow-lg shadow-teal-100"
-                        : "border-white/60 hover:border-teal-300"
-                    }`}
+                  <motion.button key={idx} type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => setSelectedImage(idx)} aria-label={"Show room photo " + (idx + 1)} aria-pressed={selectedImage === idx} className="still-room-detail-thumbnail relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl overflow-hidden"
                   >
                     <Image
                       src={img}
@@ -363,35 +350,37 @@ export default function RoomDetailContent({
                       loading="lazy"
                     />
                     {idx === 0 && (
-                      <span className="absolute top-1 left-1 bg-teal-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                      <span className="still-room-detail-main-tag absolute top-1 left-1">
                         Main
                       </span>
                     )}
-                  </motion.div>
+                  </motion.button>
                 ))}
               </div>
               {/* Scroll hint - visible on mobile/touch devices */}
-              <div className="sm:hidden absolute right-0 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm rounded-full p-1 shadow-md pointer-events-none">
-                <ChevronRight size={18} className="text-teal-600" />
+              <div className="still-room-detail-thumbs-hint sm:hidden absolute right-0 top-1/2 -translate-y-1/2 p-1 pointer-events-none" aria-hidden="true">
+                <ChevronRight size={18} />
               </div>
             </div>
             <section className="still-room-detail-description panel">
+              <p className="eyebrow">ROOM DESCRIPTION</p>
+              <h2 className="still-room-detail-description-heading">A space to settle in.</h2>
               <div
                 ref={descriptionRef}
                 className="relative overflow-hidden"
                 style={{ maxHeight: "6rem" }}
               >
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+                <p className="still-room-detail-description-copy">
                   {room.description}
                 </p>
                 {isDescriptionLong && (
-                  <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white/80 to-transparent pointer-events-none" />
+                  <div className="still-room-description-fade absolute bottom-0 left-0 right-0 h-8 pointer-events-none" />
                 )}
               </div>
               {isDescriptionLong && (
                 <button
                   onClick={() => setReadMoreOpen(true)}
-                  className="mt-2 text-teal-600 hover:text-teal-800 text-sm font-semibold flex items-center gap-1"
+                  className="still-room-description-more mt-2 flex items-center gap-1"
                 >
                   Read More <ChevronRight size={16} />
                 </button>
@@ -401,7 +390,7 @@ export default function RoomDetailContent({
 
             {room.amenities && room.amenities.length > 0 && (
               <div className="still-room-detail-amenities amenity-list mt-6">
-                <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base">Amenities</h3>
+                <h3 className="still-room-detail-amenities-heading">Amenities</h3>
                 <div className="flex flex-wrap gap-2">
                   {room.amenities.map((a) => {
                     const Icon = featuredAmenitiesIcons[a] || Check;
@@ -409,9 +398,9 @@ export default function RoomDetailContent({
                       <motion.span
                         key={a}
                         whileHover={{ scale: 1.05 }}
-                        className="inline-flex items-center gap-1.5 bg-white/80 border border-gray-200 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-gray-700"
+                        className="still-room-detail-amenity"
                       >
-                        <Icon size={14} className="text-teal-600" /> {a}
+                        <Icon size={14} aria-hidden="true" /> {a}
                       </motion.span>
                     );
                   })}
