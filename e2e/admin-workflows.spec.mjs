@@ -270,7 +270,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
-  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   const bookingId = "650000000000000000000018";
   const routes = [
     { path: "/my-bookings", screen: "my-bookings", selector: ".still-my-bookings-page" },
@@ -353,7 +353,7 @@ test("admin primary lists show retry states instead of false empty results on AP
 });
 
 test("guest reservation workspace distinguishes API outages from an empty booking history", async ({ page }) => {
-  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   await page.route("**/api/bookings", (route) => route.fulfill({
     status: 503,
     contentType: "application/json",
@@ -371,7 +371,7 @@ test("guest reservation workspace distinguishes API outages from an empty bookin
 });
 
 test("guest voucher keeps its booking facts readable and hides navigation controls in print layout", async ({ page }) => {
-  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   await page.goto("/my-bookings/650000000000000000000018/voucher");
   await expect(page.locator(".still-voucher-document")).toBeVisible();
   await expect(page.getByText("Dedicated printable voucher E2E fixture")).toHaveCount(0);
