@@ -300,3 +300,25 @@ test("room 3D concept stays present without external HDRI services", async ({ pa
     return await viewer.locator("canvas").count() + await viewer.locator(".still-room-3d-fallback").count();
   }).toBeGreaterThan(0);
 });
+
+test("homepage availability search uses the full reference grid on desktop and stays contained on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const fields = page.locator("#stay-search .still-search-panel > div");
+  await expect(fields).toHaveCount(3);
+  const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
+    const rect = node.getBoundingClientRect();
+    return { top: rect.top, width: rect.width };
+  }));
+  const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
+  expect(submit).not.toBeNull();
+  const tops = [...desktopRects.map((rect) => rect.top), submit?.y || 0];
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
+  expect(desktopRects.every((rect) => rect.width > 110)).toBeTruthy();
+
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(375);
+  await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+});
