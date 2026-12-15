@@ -130,7 +130,7 @@ export default function MyBookingsPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="w-full h-24 bg-white/60 backdrop-blur-lg border border-white/80 rounded-2xl animate-pulse"
+              className="still-bookings-skeleton-card"
             />
           ))}
         </div>
@@ -149,7 +149,7 @@ export default function MyBookingsPage() {
             <p>Keep your reservation details, documents and conversations together.</p>
           </motion.div>
 
-          <div className="flex items-center gap-3">
+          <div className="still-booking-list-actions">
             {/* Status filter */}
             <label className="still-bookings-filter">
               <Filter size={16} aria-hidden="true" />
@@ -261,7 +261,7 @@ export default function MyBookingsPage() {
                         )}
                         <div className="flex items-center gap-2">
                           <DollarSign size={16} className="still-booking-list-fact-icon" />
-                          <span className="font-bold text-teal-700">
+                          <span className="still-booking-list-total">
                             {formatCurrency(booking.totalPrice, booking.currency || "USD")}
                           </span>
                         </div>
@@ -275,9 +275,9 @@ export default function MyBookingsPage() {
                           <div className="flex items-start gap-2 col-span-2 mt-1">
                             <MessageSquare
                               size={16}
-                              className="text-teal-500 mt-0.5"
+                              className="still-booking-list-fact-icon mt-0.5"
                             />
-                            <span className="text-gray-500">
+                            <span className="still-booking-list-note">
                               {booking.specialRequests}
                             </span>
                           </div>
@@ -285,26 +285,24 @@ export default function MyBookingsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <a href={`/my-bookings/${booking._id}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">Booking details</a>
-                      <a href={`/api/bookings/${booking._id}/invoice`} className="inline-flex items-center gap-2 rounded-full border border-cyan-200 px-3 py-2 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-50">Invoice PDF</a>
+                      <a href={`/my-bookings/${booking._id}`} className="still-booking-action">Booking details</a>
+                      <a href={`/api/bookings/${booking._id}/invoice`} className="still-booking-action">Invoice PDF</a>
                       {["confirmed", "checked_in", "checked_out"].includes(booking.status) && (
-                        <a href={`/my-bookings/${booking._id}/voucher`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
+                        <a href={`/my-bookings/${booking._id}/voucher`} target="_blank" rel="noreferrer" className="still-booking-action">
                           <Ticket size={14} /> Voucher
                         </a>
                       )}
                       <motion.span
                         whileHover={{ scale: 1.05 }}
-                        className={`px-4 py-2 rounded-full text-xs font-bold capitalize tracking-wide ${
-                          ["confirmed", "checked_in", "checked_out"].includes(booking.status) ? "bg-green-100 text-green-700" : ["cancelled", "no_show", "expired"].includes(booking.status) ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
-                        }`}
+                        className={"still-booking-status-pill " + (["confirmed", "checked_in", "checked_out"].includes(booking.status) ? "is-confirmed" : ["cancelled", "no_show", "expired"].includes(booking.status) ? "is-cancelled" : "is-pending")}
                       >{booking.status}</motion.span>
-                      {booking.cancellationRequest?.status === "pending" && <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Cancellation pending</span>}
-                      {booking.cancellationRequest?.status === "rejected" && <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">Request declined</span>}
-                      {(booking.status === "confirmed" || booking.status === "pending") && propertyTodayKey && new Date(booking.checkIn).toISOString().slice(0, 10) > propertyTodayKey && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="rounded-full border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Request cancellation</button>}
+                      {booking.cancellationRequest?.status === "pending" && <span className="still-booking-request-status is-pending">Cancellation pending</span>}
+                      {booking.cancellationRequest?.status === "rejected" && <span className="still-booking-request-status is-rejected">Request declined</span>}
+                      {(booking.status === "confirmed" || booking.status === "pending") && propertyTodayKey && new Date(booking.checkIn).toISOString().slice(0, 10) > propertyTodayKey && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="still-booking-action is-danger">Request cancellation</button>}
                     </div>
-                    {cancellationId === booking._id && <div className="mt-4 space-y-2 rounded-xl border border-rose-100 bg-rose-50/50 p-4">
-                      <label className="block text-xs font-semibold text-slate-700">Reason for cancellation request<textarea rows={2} maxLength={500} value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Please tell us why you need to cancel." className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-cyan-500"/></label>
-                      <div className="flex justify-end gap-2"><button type="button" onClick={() => setCancellationId(null)} className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Keep booking</button><button type="button" disabled={cancellationBusy || !cancellationReason.trim()} onClick={async () => { setCancellationBusy(true); setActionMessage(""); try { const response = await fetch(`/api/bookings/${booking._id}/cancellation`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: cancellationReason }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to submit request."); setActionMessage("Cancellation request submitted for property review."); setCancellationId(null); await fetchBookings(); } catch (cause) { setActionMessage(cause instanceof Error ? cause.message : "Unable to submit request."); } finally { setCancellationBusy(false); } }} className="rounded-lg bg-cyan-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{cancellationBusy ? "Submitting…" : "Submit request"}</button></div>
+                    {cancellationId === booking._id && <div className="still-booking-cancellation-editor">
+                      <label className="still-booking-cancellation-label">Reason for cancellation request<textarea rows={2} maxLength={500} value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Please tell us why you need to cancel." className="still-booking-cancellation-textarea"/></label>
+                      <div className="still-booking-cancellation-actions"><button type="button" onClick={() => setCancellationId(null)} className="still-booking-cancel-edit">Keep booking</button><button type="button" disabled={cancellationBusy || !cancellationReason.trim()} onClick={async () => { setCancellationBusy(true); setActionMessage(""); try { const response = await fetch(`/api/bookings/${booking._id}/cancellation`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: cancellationReason }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to submit request."); setActionMessage("Cancellation request submitted for property review."); setCancellationId(null); await fetchBookings(); } catch (cause) { setActionMessage(cause instanceof Error ? cause.message : "Unable to submit request."); } finally { setCancellationBusy(false); } }} className="still-booking-submit-cancellation">{cancellationBusy ? "Submitting…" : "Submit request"}</button></div>
                     </div>}
                   </div>
                 </motion.div>
