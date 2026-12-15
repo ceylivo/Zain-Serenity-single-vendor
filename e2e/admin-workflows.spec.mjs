@@ -452,3 +452,14 @@ test("admin dashboard uses the approved editorial heading and keeps KPI values o
     return style.whiteSpace === "nowrap" && node.scrollWidth <= node.clientWidth + 1;
   }))).toBeTruthy();
 });
+
+test("admin gallery loads every seeded local thumbnail without blank media cards", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  await page.goto("/admin/gallery");
+  await revealPageForScreenshot(page);
+  const thumbnails = page.locator('.admin-gallery-grid img[alt*="E2E visual fixture"]');
+  await expect(thumbnails).toHaveCount(9);
+  await expect.poll(async () => thumbnails.evaluateAll((images) =>
+    images.every((image) => image.complete && image.naturalWidth > 0)
+  )).toBeTruthy();
+});
