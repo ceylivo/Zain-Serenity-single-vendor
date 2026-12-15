@@ -83,17 +83,35 @@ test("health endpoint reports database readiness without caching", async ({ requ
 });
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
-  const routes = ["/", "/about", "/contact", "/gallery", "/booking", "/rooms", "/rooms/650000000000000000000005", "/login", "/register", "/forgot-password", "/my-bookings", "/privacy", "/terms", "/cookie-preferences"];
+  const routes = [
+    { path: "/", screen: "home" },
+    { path: "/about", screen: "about" },
+    { path: "/contact", screen: "contact" },
+    { path: "/gallery", screen: "gallery" },
+    { path: "/booking", screen: "booking" },
+    { path: "/rooms", screen: "rooms" },
+    { path: "/rooms/650000000000000000000005", screen: "room-detail" },
+    { path: "/login", screen: "login" },
+    { path: "/register", screen: "register" },
+    { path: "/forgot-password", screen: "forgot-password" },
+    { path: "/reset-password?email=e2e@example.test&token=invalid", screen: "reset-password" },
+    { path: "/my-bookings", screen: "my-bookings" },
+    { path: "/my-bookings/650000000000000000000003", screen: "guest-booking-detail" },
+    { path: "/privacy", screen: "privacy" },
+    { path: "/terms", screen: "terms" },
+    { path: "/cookie-preferences", screen: "cookie-preferences" },
+  ];
   for (const width of [320, 375, 768]) {
     await page.setViewportSize({ width, height: 820 });
-    for (const route of routes) {
-      const response = await page.goto(route);
-      expect(response?.status(), route + " should load at " + width + "px").toBe(200);
+    for (const item of routes) {
+      const response = await page.goto(item.path);
+      expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
+      await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
       await expect.poll(
         () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-        { message: route + " should not overflow horizontally at " + width + "px" }
+        { message: item.path + " should not overflow horizontally at " + width + "px" }
       ).toBeLessThanOrEqual(width);
-      if (route === "/" && width <= 360) {
+      if (item.path === "/" && width <= 360) {
         await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
         await expect(page.locator(".mobile-menu").first()).toBeVisible();
       }
