@@ -380,7 +380,7 @@ export default function BookingContent() {
               />
             </div>
             <div>
-              <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
+              <label className="still-booking-label">
                 <CalendarDays size={18} className="still-booking-field-icon" aria-hidden="true" /> Check-out
               </label>
               <DatePicker
@@ -391,7 +391,7 @@ export default function BookingContent() {
                 endDate={checkOut}
                 minDate={checkIn || today}
                 placeholderText="Select check-out"
-                className="w-full bg-white/80 border border-gray-200 rounded-xl px-4 py-3.5 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 placeholder-gray-400 transition-all"
+                className="still-booking-date-input"
                 dateFormat="dd MMM yyyy"
                 calendarClassName="still-datepicker"
                 required
@@ -401,7 +401,7 @@ export default function BookingContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
+              <label className="still-booking-label">
                 <Users size={18} className="still-booking-field-icon" aria-hidden="true" /> Guests
               </label>
               <div className="flex items-center gap-4">
@@ -409,34 +409,34 @@ export default function BookingContent() {
                   <Minus size={18} />
                 </button>
                 <span className="still-booking-stepper-value">{guests}</span>
-                <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= maxAdults} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= maxAdults} className="still-booking-stepper-button">
                   <Plus size={18} />
                 </button>
                 <span className="still-booking-field-help">Max {maxAdults}</span>
               </div>
             </div>
             <div>
-              <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
+              <label className="still-booking-label">
                 <Baby size={18} className="still-booking-field-icon" aria-hidden="true" /> Children
               </label>
               <div className="flex items-center gap-4">
-                <button type="button" onClick={() => handleChildrenChange(-1)} disabled={children <= 0} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleChildrenChange(-1)} disabled={children <= 0} className="still-booking-stepper-button">
                   <Minus size={18} />
                 </button>
-                <span className="text-xl font-semibold text-gray-800 w-8 text-center">{children}</span>
-                <button type="button" onClick={() => handleChildrenChange(1)} disabled={children >= maxChildren} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <span className="still-booking-stepper-value">{children}</span>
+                <button type="button" onClick={() => handleChildrenChange(1)} disabled={children >= maxChildren} className="still-booking-stepper-button">
                   <Plus size={18} />
                 </button>
-                <span className="text-sm text-gray-500">Max {maxChildren}</span>
+                <span className="still-booking-max-note">Max {maxChildren}</span>
               </div>
             </div>
           </div>
 
-          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="font-semibold text-gray-800">Enhance your stay</h3><p className="text-sm text-gray-500">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`still-booking-addon ${selected ? "is-selected" : ""}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="still-booking-checkbox"/><span className="min-w-0 flex-1"><span className="still-booking-addon-title">{item.name}</span><span className="still-booking-addon-description">{item.description}</span><span className="still-booking-addon-rate">{money(item.price)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
+          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="still-booking-addon-heading">Enhance your stay</h3><p className="still-booking-addon-intro">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`still-booking-addon ${selected ? "is-selected" : ""}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="still-booking-checkbox"/><span className="min-w-0 flex-1"><span className="still-booking-addon-title">{item.name}</span><span className="still-booking-addon-description">{item.description}</span><span className="still-booking-addon-rate">{money(item.price)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
           {propertySettings.arrivalInstructions && <aside className="still-booking-arrival"><h3 className="still-booking-arrival-title">Arrival information</h3><p className="still-booking-arrival-copy">{propertySettings.arrivalInstructions}</p><p className="still-booking-arrival-times">Check-in: {propertySettings.checkInTime} · Check-out: {propertySettings.checkOutTime}</p></aside>}
 
           <div>
-            <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
+            <label className="still-booking-label">
               <MessageSquare size={18} className="still-booking-field-icon" aria-hidden="true" /> Special Requests
             </label>
             <div className="flex flex-wrap gap-2 mb-3">
