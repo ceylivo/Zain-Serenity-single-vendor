@@ -189,7 +189,7 @@ export default function AdminTopbar({
                             : `/admin`
                         }
                         onClick={() => setNotifOpen(false)}
-                        className="flex items-start gap-3 px-4 py-3 hover:bg-cyan-50/60 transition border-b border-cyan-100/30 last:border-none"
+                        className="flex items-start gap-3 px-4 py-3 still-admin-notification-item transition border-b border-cyan-100/30 last:border-none"
                       >
                         <div className="mt-0.5">
                           {notif.type === "booking_pending" ? (
@@ -221,7 +221,7 @@ export default function AdminTopbar({
                   <Link
                     href="/admin/bookings"
                     onClick={() => setNotifOpen(false)}
-                    className="block text-center text-xs text-cyan-700 font-medium py-2 border-t border-cyan-100/50 hover:bg-cyan-50/60 transition"
+                    className="block text-center text-xs text-cyan-700 font-medium py-2 border-t border-cyan-100/50 still-admin-notification-footer transition"
                   >
                     View all bookings
                   </Link>
