@@ -207,36 +207,56 @@ test("admin pages remain horizontally contained on a narrow mobile viewport", as
     () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
   ).toBeLessThanOrEqual(320);
   const routes = [
-    "/admin",
-    "/admin/bookings",
-    "/admin/bookings/650000000000000000000006",
-    "/admin/rooms",
-    "/admin/rooms/650000000000000000000002/edit",
-    "/admin/gallery",
-    "/admin/settings",
-    "/admin/housekeeping",
-    "/admin/messages",
-    "/admin/payments",
-    "/admin/users",
-    "/admin/cancellations",
-    "/admin/reviews",
-    "/admin/enquiries",
-    "/admin/audit-logs",
-    "/admin/analytics",
-    "/admin/reports",
-    "/admin/visitors",
-    "/admin/emails",
-    "/admin/rooms/new",
-    "/admin/demo",
+    { path: "/admin", screen: "admin-dashboard" },
+    { path: "/admin/bookings", screen: "admin-bookings" },
+    { path: "/admin/bookings/650000000000000000000006", screen: "admin-booking-detail" },
+    { path: "/admin/rooms", screen: "admin-rooms" },
+    { path: "/admin/rooms/650000000000000000000002/edit", screen: "admin-room-edit" },
+    { path: "/admin/gallery", screen: "admin-gallery" },
+    { path: "/admin/settings", screen: "admin-settings" },
+    { path: "/admin/housekeeping", screen: "admin-housekeeping" },
+    { path: "/admin/messages", screen: "admin-messages" },
+    { path: "/admin/payments", screen: "admin-payments" },
+    { path: "/admin/users", screen: "admin-users" },
+    { path: "/admin/cancellations", screen: "admin-cancellations" },
+    { path: "/admin/reviews", screen: "admin-reviews" },
+    { path: "/admin/enquiries", screen: "admin-enquiries" },
+    { path: "/admin/audit-logs", screen: "admin-audit-logs" },
+    { path: "/admin/analytics", screen: "admin-analytics" },
+    { path: "/admin/reports", screen: "admin-reports" },
+    { path: "/admin/visitors", screen: "admin-visitors" },
+    { path: "/admin/emails", screen: "admin-emails" },
+    { path: "/admin/rooms/new", screen: "admin-room-new" },
+    { path: "/admin/demo", screen: "admin-demo" },
   ];
   for (const route of routes) {
-    await page.goto(route);
+    await page.goto(route.path);
     await expect(page.locator(".still-admin-main")).toBeVisible();
+    await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
     await expect.poll(
       () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-      { message: route + " should not overflow horizontally at 320px" }
+      { message: route.path + " should not overflow horizontally at 320px" }
     ).toBeLessThanOrEqual(320);
   }
+});
+
+test("guest reservation detail and printable voucher remain accessible and contained for the booking owner", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  const bookingId = "650000000000000000000003";
+  await page.goto("/my-bookings/" + bookingId);
+  await expect(page.locator('[data-sola-route="guest-booking-detail"]')).toBeVisible();
+  await expect(page.locator(".still-guest-booking-detail")).toBeVisible();
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(320);
+
+  await page.goto("/my-bookings/" + bookingId + "/voucher");
+  await expect(page.locator('[data-sola-route="voucher"]')).toBeVisible();
+  await expect(page.locator(".still-voucher")).toBeVisible();
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(320);
 });
 
 
