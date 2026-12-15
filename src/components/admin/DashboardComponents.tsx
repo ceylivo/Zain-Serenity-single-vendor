@@ -134,6 +134,13 @@ export const SummaryCard = ({ title, value, icon: Icon, sub, onClick }: { title:
     transition={{ duration: 0.4, ease: "easeOut" }}
     whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(23,33,27,0.12)" } : {}}
     onClick={onClick}
+    role={onClick ? "button" : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onKeyDown={(event) => {
+      if (!onClick || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      onClick();
+    }}
     className={`metric still-dashboard-metric relative group flex items-center rounded-3xl p-4 sm:p-5 transition-all duration-200 ${
       onClick ? "cursor-pointer" : "cursor-default"
     }`}
