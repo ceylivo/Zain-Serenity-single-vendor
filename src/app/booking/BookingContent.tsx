@@ -259,7 +259,7 @@ export default function BookingContent() {
         </header>
         <Link
           href={`/rooms/${roomId}`}
-          className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition"
+          className="still-booking-back-link"
         >
           <ArrowLeft size={16} /> Back to room
         </Link>
@@ -268,7 +268,7 @@ export default function BookingContent() {
         <motion.aside
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="booking-room-summary detail-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6"
+          className="booking-room-summary detail-panel panel still-booking-summary-card"
           aria-label="Reservation summary"
         >
           <p className="eyebrow">RESERVATION SUMMARY</p>
@@ -290,26 +290,26 @@ export default function BookingContent() {
                     <Star
                       key={i}
                       size={16}
-                      className={i < roomRating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}
+                      className={i < roomRating ? "still-booking-star is-active" : "still-booking-star"}
                     />
                   ))}
-                  <span className="ml-2 text-sm text-gray-500">({roomRating.toFixed(1)}/5)</span>
+                  <span className="still-booking-room-rating-copy">({roomRating.toFixed(1)}/5)</span>
                 </div>
               )}
-              <p className="text-teal-600 font-bold text-2xl mt-2">
+              <p className="still-booking-room-rate">
                 {money(pricePerNight)}
-                <span className="text-sm text-gray-500 font-normal"> / night</span>
+                <span className="still-booking-room-rate-unit"> / night</span>
               </p>
               <div className="flex flex-wrap gap-3 mt-3" aria-label="Room amenities">
                 {roomDetails?.amenities?.length ? (
                   roomDetails.amenities.slice(0, 5).map((amenity, i) => (
-                    <div key={amenity + "-" + i} className="flex min-w-0 items-center gap-1.5 text-gray-600 text-sm">
-                      <Check size={14} className="text-teal-600" aria-hidden="true" />
+                    <div key={amenity + "-" + i} className="still-booking-room-amenity">
+                      <Check size={14} className="still-booking-room-amenity-icon" aria-hidden="true" />
                       <span>{amenity}</span>
                     </div>
                   ))
                 ) : (
-                  <span className="text-sm text-gray-500">Room amenities have not been listed for this room.</span>
+                  <span className="still-booking-room-empty">Room amenities have not been listed for this room.</span>
                 )}
               </div>
             </div>
@@ -353,17 +353,17 @@ export default function BookingContent() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="booking-form-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl space-y-6"
+          className="booking-form-panel panel still-booking-form-panel"
         >
           <div className="still-booking-form-heading"><p className="eyebrow">YOUR STAY / DETAILS</p><h2>Reservation details.</h2></div>
           <div className="steps" aria-label="Reservation steps"><span className="active">01 · Your stay</span><span className="active">02 · Details</span><span>03 · Review</span></div>
-          {roomLoading && <p className="text-sm text-teal-700">Verifying current room price and availability details…</p>}
-          <p className="text-gray-500 text-sm -mt-2 mb-4">Fill in the details to confirm your stay.</p>
+          {roomLoading && <p className="still-booking-loading-note">Verifying current room price and availability details…</p>}
+          <p className="still-booking-form-copy">Fill in the details to confirm your stay.</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
-                <CalendarDays size={18} className="text-teal-600" /> Check-in
+              <label className="still-booking-field-label">
+                <CalendarDays size={18} className="still-booking-field-icon" aria-hidden="true" /> Check-in
               </label>
               <DatePicker
                 selected={checkIn}
@@ -373,15 +373,15 @@ export default function BookingContent() {
                 endDate={checkOut}
                 minDate={today}
                 placeholderText="Select check-in"
-                className="w-full bg-white/80 border border-gray-200 rounded-xl px-4 py-3.5 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 placeholder-gray-400 transition-all"
+                className="still-datepicker-input"
                 dateFormat="dd MMM yyyy"
-                calendarClassName="light-calendar"
+                calendarClassName="still-datepicker"
                 required
               />
             </div>
             <div>
               <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
-                <CalendarDays size={18} className="text-teal-600" /> Check-out
+                <CalendarDays size={18} className="still-booking-field-icon" aria-hidden="true" /> Check-out
               </label>
               <DatePicker
                 selected={checkOut}
@@ -402,22 +402,22 @@ export default function BookingContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
-                <Users size={18} className="text-teal-600" /> Guests
+                <Users size={18} className="still-booking-field-icon" aria-hidden="true" /> Guests
               </label>
               <div className="flex items-center gap-4">
-                <button type="button" onClick={() => handleGuestChange(-1)} disabled={guests <= 1} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleGuestChange(-1)} disabled={guests <= 1} className="still-booking-stepper-button">
                   <Minus size={18} />
                 </button>
-                <span className="text-xl font-semibold text-gray-800 w-8 text-center">{guests}</span>
+                <span className="still-booking-stepper-value">{guests}</span>
                 <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= maxAdults} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
                   <Plus size={18} />
                 </button>
-                <span className="text-sm text-gray-500">Max {maxAdults}</span>
+                <span className="still-booking-field-help">Max {maxAdults}</span>
               </div>
             </div>
             <div>
               <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
-                <Baby size={18} className="text-teal-600" /> Children
+                <Baby size={18} className="still-booking-field-icon" aria-hidden="true" /> Children
               </label>
               <div className="flex items-center gap-4">
                 <button type="button" onClick={() => handleChildrenChange(-1)} disabled={children <= 0} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
@@ -432,12 +432,12 @@ export default function BookingContent() {
             </div>
           </div>
 
-          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="font-semibold text-gray-800">Enhance your stay</h3><p className="text-sm text-gray-500">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${selected ? "border-cyan-400 bg-cyan-50/70" : "border-gray-200 bg-white hover:border-cyan-200"}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="mt-1 accent-cyan-700"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-gray-800">{item.name}</span><span className="mt-1 block text-xs text-gray-500">{item.description}</span><span className="mt-2 block text-sm font-bold text-cyan-800">{money(item.price)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
-          {propertySettings.arrivalInstructions && <aside className="rounded-xl border border-cyan-100 bg-cyan-50/60 p-4"><h3 className="text-sm font-semibold text-cyan-900">Arrival information</h3><p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-cyan-900/80">{propertySettings.arrivalInstructions}</p><p className="mt-2 text-xs text-cyan-800">Check-in: {propertySettings.checkInTime} · Check-out: {propertySettings.checkOutTime}</p></aside>}
+          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="font-semibold text-gray-800">Enhance your stay</h3><p className="text-sm text-gray-500">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`still-booking-addon ${selected ? "is-selected" : ""}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="still-booking-checkbox"/><span className="min-w-0 flex-1"><span className="still-booking-addon-title">{item.name}</span><span className="still-booking-addon-description">{item.description}</span><span className="still-booking-addon-rate">{money(item.price)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
+          {propertySettings.arrivalInstructions && <aside className="still-booking-arrival"><h3 className="still-booking-arrival-title">Arrival information</h3><p className="still-booking-arrival-copy">{propertySettings.arrivalInstructions}</p><p className="still-booking-arrival-times">Check-in: {propertySettings.checkInTime} · Check-out: {propertySettings.checkOutTime}</p></aside>}
 
           <div>
             <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
-              <MessageSquare size={18} className="text-teal-600" /> Special Requests
+              <MessageSquare size={18} className="still-booking-field-icon" aria-hidden="true" /> Special Requests
             </label>
             <div className="flex flex-wrap gap-2 mb-3">
               {SPECIAL_REQUEST_OPTIONS.map((option) => (
@@ -445,11 +445,7 @@ export default function BookingContent() {
                   key={option}
                   type="button"
                   onClick={() => toggleRequestOption(option)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition border ${
-                    selectedRequests.includes(option)
-                      ? "bg-teal-500 text-white border-teal-500 shadow-sm"
-                      : "bg-white text-gray-600 border-gray-200 hover:border-teal-300"
-                  }`}
+                  className={`still-booking-request-option ${selectedRequests.includes(option) ? "is-selected" : ""}`}
                 >
                   {selectedRequests.includes(option) && <Check size={12} />}
                   {option}
@@ -461,7 +457,7 @@ export default function BookingContent() {
               value={customRequest}
               onChange={(e) => setCustomRequest(e.target.value)}
               placeholder="Any other special requests? (optional)"
-              className="w-full bg-white/80 border border-gray-200 rounded-xl px-4 py-3.5 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 resize-none transition-all"
+              className="still-booking-textarea"
             />
           </div>
 
@@ -473,7 +469,7 @@ export default function BookingContent() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl"
+                className="still-booking-error"
               >
                 <AlertCircle size={18} />
                 {error}
@@ -486,7 +482,7 @@ export default function BookingContent() {
             whileTap={{ scale: 0.99 }}
             type="submit"
             disabled={loading || roomLoading || !roomDetails || nights <= 0}
-            className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white py-4 rounded-xl font-bold text-lg shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+            className="still-booking-submit"
           >
             {loading ? (
               <>
