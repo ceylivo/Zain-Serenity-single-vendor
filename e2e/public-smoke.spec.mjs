@@ -312,12 +312,12 @@ test("homepage availability search uses the full reference grid on desktop and s
   await expect(fields).toHaveCount(3);
   const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
     const rect = node.getBoundingClientRect();
-    return { top: rect.top, width: rect.width };
+    return { top: rect.top, height: rect.height, width: rect.width };
   }));
   const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
   expect(submit).not.toBeNull();
-  const tops = [...desktopRects.map((rect) => rect.top), submit?.y || 0];
-  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
+  const centers = [...desktopRects.map((rect) => rect.top + rect.height / 2), (submit?.y || 0) + (submit?.height || 0) / 2];
+  expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(4);
   expect(desktopRects.every((rect) => rect.width > 110)).toBeTruthy();
 
   await page.setViewportSize({ width: 375, height: 900 });
