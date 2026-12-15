@@ -196,12 +196,18 @@ test("admin room and housekeeping changes respect an active booking lock", async
 });
 
 test("admin login and all private admin routes remain contained on mobile", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto("/admin/login");
-  await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(320);
+  for (const theme of ["light", "dark"]) {
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/admin/login");
+      await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+      await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
+      await expect.poll(
+        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+        { message: "admin login should not overflow at " + width + "px in " + theme + " mode" }
+      ).toBeLessThanOrEqual(width);
+    }
+  }
 
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   await page.goto("/admin/bookings");
@@ -233,22 +239,24 @@ test("admin login and all private admin routes remain contained on mobile", asyn
     { path: "/admin/demo", screen: "admin-demo" },
   ];
   for (const theme of ["light", "dark"]) {
-    for (const route of routes) {
-      await page.goto(route.path);
-      await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
-      await expect(page.locator(".still-admin-main")).toBeVisible();
-      await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
-      await expect.poll(
-        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-        { message: route.path + " should not overflow horizontally at 320px in " + theme + " mode" }
-      ).toBeLessThanOrEqual(320);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of routes) {
+        await page.goto(route.path);
+        await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+        await expect(page.locator(".still-admin-main")).toBeVisible();
+        await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+        await expect.poll(
+          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+          { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(width);
+      }
     }
   }
 });
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }) => {
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
-  await page.setViewportSize({ width: 320, height: 740 });
   const bookingId = "650000000000000000000018";
   const routes = [
     { path: "/my-bookings", screen: "my-bookings", selector: ".still-my-bookings-page" },
@@ -257,15 +265,18 @@ test("guest booking history, reservation detail and printable voucher are respon
   ];
 
   for (const theme of ["light", "dark"]) {
-    for (const route of routes) {
-      await page.goto(route.path);
-      await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
-      await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
-      await expect(page.locator(route.selector).last()).toBeVisible();
-      await expect.poll(
-        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-        { message: route.path + " should not overflow horizontally in " + theme + " mode" }
-      ).toBeLessThanOrEqual(320);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of routes) {
+        await page.goto(route.path);
+        await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+        await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+        await expect(page.locator(route.selector).last()).toBeVisible();
+        await expect.poll(
+          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+          { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(width);
+      }
     }
   }
 });
