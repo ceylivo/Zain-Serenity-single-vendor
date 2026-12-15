@@ -326,3 +326,17 @@ test("homepage availability search uses the full reference grid on desktop and s
   ).toBeLessThanOrEqual(375);
   await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
 });
+
+test("homepage featured collection renders three active room cards with local photographs", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const cards = page.locator(".still-featured-rooms .room-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ hasText: "Lagoon View Suite" })).toBeVisible();
+  await expect(cards.filter({ hasText: "Garden Residence" })).toBeVisible();
+  await expect(cards.filter({ hasText: "Coastal Villa" })).toBeVisible();
+  const loadedImages = await cards.locator("img").evaluateAll((images) =>
+    images.length === 3 && images.every((image) => image.complete && image.naturalWidth > 0)
+  );
+  expect(loadedImages).toBeTruthy();
+});
