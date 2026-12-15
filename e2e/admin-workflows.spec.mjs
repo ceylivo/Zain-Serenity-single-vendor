@@ -1,5 +1,32 @@
 import { test, expect } from "@playwright/test";
 
+async function revealPageForScreenshot(page) {
+  await page.evaluate(async () => {
+    const previousBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    const step = Math.max(320, Math.floor(window.innerHeight * 0.75));
+    let y = 0;
+    let stableBottomFrames = 0;
+    while (stableBottomFrames < 2) {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      y = Math.min(y + step, maxScroll);
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      if (y >= Math.max(0, document.documentElement.scrollHeight - window.innerHeight)) {
+        stableBottomFrames += 1;
+      } else {
+        stableBottomFrames = 0;
+      }
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    window.scrollTo(0, 0);
+    document.documentElement.style.scrollBehavior = previousBehavior;
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+  });
+}
+
 async function signInAsAdmin(page, email = process.env.E2E_ADMIN_EMAIL, password = process.env.E2E_ADMIN_PASSWORD) {
   await page.goto("/admin/login");
   await page.locator('input[type="email"]').fill(email);
@@ -210,6 +237,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
         { message: "admin login should not overflow at " + width + "px in " + theme + " mode" }
       ).toBeLessThanOrEqual(width);
+      await revealPageForScreenshot(page);
       await page.screenshot({
         path: testInfo.outputPath("admin-login-" + theme + "-" + width + ".png"),
         fullPage: true,
@@ -263,6 +291,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
+        await revealPageForScreenshot(page);
         await page.screenshot({
           path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
           fullPage: true,
@@ -299,6 +328,7 @@ test("guest booking history, reservation detail and printable voucher are respon
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
+        await revealPageForScreenshot(page);
         await page.screenshot({
           path: testInfo.outputPath("guest-" + route.screen + "-" + theme + "-" + width + ".png"),
           fullPage: true,
@@ -382,7 +412,7 @@ test("guest reservation workspace distinguishes API outages from an empty bookin
 test("guest voucher keeps its booking facts readable and hides navigation controls in print layout", async ({ page }) => {
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   await page.goto("/my-bookings/650000000000000000000018/voucher");
-  await expect(page.locator(".still-voucher-document")).toBeVisible();
+  await expect(page.locator(".still-voucher-document").first()).toBeVisible();
   await expect(page.getByText("Dedicated printable voucher E2E fixture")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
   await page.emulateMedia({ media: "print" });
