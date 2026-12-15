@@ -346,18 +346,14 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
   ];
 
   return (
-    <div className="chart-wrap">
-      <div className="admin-toolbar flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
-        <div className="flex bg-white/80 backdrop-blur rounded-xl p-1 gap-1 border border-cyan-100/60 shadow-sm">
+    <div className="still-dashboard-chart chart-wrap">
+      <div className="still-dashboard-chart-toolbar admin-toolbar flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
+        <div className="still-dashboard-range-switcher flex rounded-xl p-1 gap-1">
           {ranges.map((r) => (
             <button
               key={r.value}
               onClick={() => onRangeChange(r.value)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                currentRange === r.value
-                  ? "bg-gradient-to-r from-[#05668D] to-[#00A8CC] text-white shadow-md shadow-cyan-200/50"
-                  : "text-slate-600 hover:text-cyan-700"
-              }`}
+              className={"still-dashboard-range-button px-3 py-1.5 text-xs font-semibold rounded-lg transition-all" + (currentRange === r.value ? " is-active" : "")}
             >
               {r.label}
             </button>
@@ -368,9 +364,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className={`px-3 py-1.5 text-xs border rounded-xl bg-white/80 backdrop-blur focus:ring-2 focus:ring-cyan-400 focus:border-transparent ${
-              currentRange === "custom" ? "border-cyan-300" : "border-cyan-100"
-            }`}
+            className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
           />
           <input
             type="date"
@@ -383,7 +377,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
           <button
             onClick={applyCustomRange}
             disabled={!startDate || !endDate}
-            className="px-4 py-1.5 text-xs font-bold bg-gradient-to-r from-[#05668D] to-[#00A8CC] text-white rounded-xl hover:shadow-lg hover:shadow-cyan-200/50 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="still-dashboard-range-apply px-4 py-1.5 text-xs font-bold rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Apply
           </button>
@@ -391,30 +385,30 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
       </div>
 
       {!data || data.length === 0 ? (
-        <div className="h-[280px] flex items-center justify-center text-slate-400 font-medium">
+        <div className="still-dashboard-chart-empty h-[280px] flex items-center justify-center font-medium">
           No revenue data available.
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
             <defs>
-              <linearGradient id="oceanRevenueFill" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="stillRevenueFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#D9FB62" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#00A8CC" stopOpacity={0.02} />
+                <stop offset="100%" stopColor="#A8B2A4" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--st-line)" />
             <XAxis
               dataKey="date"
               tickFormatter={(dateStr) =>
                 new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" })
               }
-              tick={{ fontSize: 12, fill: "var(--sub)" }}
+              tick={{ fontSize: 12, fill: "var(--st-muted-ink)" }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 12, fill: "#64748b" }}
+              tick={{ fontSize: 12, fill: "var(--st-muted-ink)" }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(value) => formatCurrency(value, currency)}
@@ -424,7 +418,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
               type="monotone"
               dataKey="total"
               stroke="none"
-              fill="url(#oceanRevenueFill)"
+              fill="url(#stillRevenueFill)"
               fillOpacity={1}
             />
             <Line
@@ -433,7 +427,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
               stroke="#D9FB62"
               strokeWidth={3}
               dot={false}
-              activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
+              activeDot={{ r: 5, stroke: "var(--st-soft-surface)", strokeWidth: 2 }}
             />
           </LineChart>
         </ResponsiveContainer>
