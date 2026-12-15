@@ -393,7 +393,7 @@ export default function BookingContent() {
                 placeholderText="Select check-out"
                 className="w-full bg-white/80 border border-gray-200 rounded-xl px-4 py-3.5 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 placeholder-gray-400 transition-all"
                 dateFormat="dd MMM yyyy"
-                calendarClassName="light-calendar"
+                calendarClassName="still-datepicker"
                 required
               />
             </div>
