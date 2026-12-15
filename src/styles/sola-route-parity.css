@@ -373,7 +373,7 @@ body{min-width:320px;overflow-x:clip}
 
 /* Guest bookings and detail */
 .still-my-bookings-page{width:100%;min-width:0}
-.still-my-bookings-page .guest-booking{width:100%}
+.still-my-bookings-page .still-bookings-inner{width:100%}
 .still-my-bookings-page .page-top{align-items:flex-end}
 .still-my-bookings-page .page-top h1{font:400 clamp(46px,6vw,74px)/.92 var(--display)!important;color:var(--text)!important;letter-spacing:-.06em}
 .still-my-bookings-intro{max-width:530px;margin-top:12px;color:var(--sub);font-size:12px;line-height:1.8}
@@ -715,7 +715,7 @@ body{min-width:320px;overflow-x:clip}
  .still-about-cta{align-items:flex-start;flex-direction:column}
  .still-auth-page{padding:calc(var(--header,68px) + 24px) 16px 40px}
  .still-auth-card{padding:24px!important}
- .still-my-bookings-page .guest-booking{width:calc(100% - 32px)}
+ .still-my-bookings-page .still-bookings-inner{width:calc(100% - 32px)}
  .still-my-bookings-page .guest-booking-list>*{padding:17px!important}
  .still-my-bookings-page .guest-booking-list>* >div:last-child{justify-content:flex-start}
  .still-guest-booking-inner{width:calc(100% - 36px)}
