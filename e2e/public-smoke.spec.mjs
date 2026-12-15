@@ -334,6 +334,7 @@ test("homepage availability search uses the full reference grid on desktop and s
 test("homepage featured collection renders three active room cards with local photographs", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await revealPageForScreenshot(page);
   const cards = page.locator(".still-featured-rooms .room-card");
   await expect(cards).toHaveCount(3);
   await expect(cards.filter({ hasText: "Lagoon View Suite" })).toBeVisible();
