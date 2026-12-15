@@ -119,7 +119,7 @@ export const RatingStars = ({ rating }: { rating: number }) => (
         key={i}
         size={14}
         fill={i < rating ? "#f59e0b" : "none"}
-        className={i < rating ? "text-amber-500" : "text-slate-300"}
+        className={i < rating ? "still-dashboard-star is-active" : "still-dashboard-star"}
         strokeWidth={1.5}
       />
     ))}
@@ -127,28 +127,27 @@ export const RatingStars = ({ rating }: { rating: number }) => (
 );
 
 // ---------- SummaryCard (STILL / SOLA) ----------
-export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
+export const SummaryCard = ({ title, value, icon: Icon, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, ease: "easeOut" }}
     whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(23,33,27,0.12)" } : {}}
     onClick={onClick}
-    className={`metric relative group flex items-center bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-4 sm:p-5 shadow-lg shadow-cyan-100/40 transition-all duration-200 ${
+    className={`metric still-dashboard-metric relative group flex items-center rounded-3xl p-4 sm:p-5 transition-all duration-200 ${
       onClick ? "cursor-pointer" : "cursor-default"
     }`}
   >
     <div className="min-w-0 flex-1">
-      <p className="text-xs sm:text-sm font-semibold text-slate-500 tracking-wide uppercase">{title}</p>
-      <p className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">{value}</p>
-      {sub && <p className="text-xs text-slate-400 mt-1 font-medium">{sub}</p>}
+      <p className="still-dashboard-metric-label text-xs sm:text-sm font-semibold tracking-wide uppercase">{title}</p>
+      <p className="still-dashboard-metric-value text-xl sm:text-2xl font-bold mt-1">{value}</p>
+      {sub && <p className="still-dashboard-metric-sub text-xs mt-1 font-medium">{sub}</p>}
     </div>
-    <div className={`p-2.5 sm:p-3 rounded-2xl ${bg} ml-3 flex-shrink-0 shadow-inner`}>
-      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${color}`} />
+    <div className="still-dashboard-metric-icon ml-3 flex-shrink-0"><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
     </div>
     {onClick && (
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="text-xs bg-gradient-to-r from-[#D9FB62] to-[#D9FB62] text-[#17211B] px-2 py-0.5 rounded-full shadow-sm">
+        <span className="still-dashboard-view-hint text-xs px-2 py-0.5 rounded-full">
           View
         </span>
       </div>
@@ -158,42 +157,23 @@ export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick 
 
 // ---------- Status Badge ----------
 export const StatusBadge = ({ status }: { status: string }) => {
-  const config: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
-    pending: {
-      bg: "bg-yellow-100 border-yellow-200",
-      text: "text-yellow-800",
-      icon: <Clock size={14} className="mr-1" />,
-    },
-    confirmed: {
-      bg: "bg-green-100 border-green-200",
-      text: "text-green-800",
-      icon: <BadgeCheck size={14} className="mr-1" />,
-    },
-    cancelled: {
-      bg: "bg-red-100 border-red-200",
-      text: "text-red-800",
-      icon: <AlertTriangle size={14} className="mr-1" />,
-    },
-    checkedin: {
-      bg: "bg-blue-100 border-blue-200",
-      text: "text-blue-800",
-      icon: <CalendarCheck size={14} className="mr-1" />,
-    },
-    completed: {
-      bg: "bg-cyan-100 border-cyan-200",
-      text: "text-cyan-800",
-      icon: <TrendingUp size={14} className="mr-1" />,
-    },
+  const normalized = status.toLowerCase().replace(/[_\s-]/g, "");
+  const config: Record<string, { tone: string; icon: React.ReactNode }> = {
+    pending: { tone: "is-pending", icon: <Clock size={14} aria-hidden="true" /> },
+    confirmed: { tone: "is-confirmed", icon: <BadgeCheck size={14} aria-hidden="true" /> },
+    cancelled: { tone: "is-cancelled", icon: <AlertTriangle size={14} aria-hidden="true" /> },
+    checkedin: { tone: "is-checked-in", icon: <CalendarCheck size={14} aria-hidden="true" /> },
+    checkedout: { tone: "is-completed", icon: <BadgeCheck size={14} aria-hidden="true" /> },
+    completed: { tone: "is-completed", icon: <TrendingUp size={14} aria-hidden="true" /> },
+    expired: { tone: "is-expired", icon: <Clock size={14} aria-hidden="true" /> },
+    noshow: { tone: "is-cancelled", icon: <AlertTriangle size={14} aria-hidden="true" /> },
   };
-  const { bg, text, icon } = config[status] || {
-    bg: "bg-slate-100 border-slate-200",
-    text: "text-slate-800",
-    icon: null,
-  };
+  const selected = config[normalized] || { tone: "is-neutral", icon: null };
+  const label = status.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${bg} ${text}`}>
-      {icon}
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+    <span className={"still-dashboard-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold " + selected.tone}>
+      {selected.icon}
+      {label}
     </span>
   );
 };
