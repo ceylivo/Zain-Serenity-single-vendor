@@ -82,8 +82,8 @@ test("health endpoint reports database readiness without caching", async ({ requ
   expect(health.responseTimeMs).toEqual(expect.any(Number));
 });
 
-test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
-  test.setTimeout(180_000);
+test("public pages remain horizontally contained at mobile widths", async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
   const routes = [
     { path: "/", screen: "home" },
     { path: "/about", screen: "about" },
@@ -112,6 +112,14 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
+        if (width === 375 || width === 1440) {
+          await page.screenshot({
+            path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
+            fullPage: true,
+            animations: "disabled",
+            caret: "hide",
+          });
+        }
         if (item.path === "/" && width <= 360) {
           await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
           await expect(page.locator(".mobile-menu").first()).toBeVisible();
