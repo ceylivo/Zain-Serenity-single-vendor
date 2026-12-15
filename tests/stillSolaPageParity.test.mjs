@@ -95,6 +95,7 @@ test("public and admin shells expose the canonical route identity, including loa
   assert.match(publicShell, /data-sola-route=\{screenId/);
   assert.match(adminShell, /getStillSolaScreenId\(pathname\)/);
   assert.match(adminShell, /data-sola-route=\{screenId/);
+  assert.match(adminShell, /className="admin-route admin-route-scope"/, "Every private admin screen must inherit the reference route scope");
   assert.match(adminShell, /AdminLoadingScreen screenId=\{screenId\}/);
   assert.match(adminLogin, /data-sola-route="admin-login"/);
 });
