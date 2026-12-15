@@ -417,7 +417,7 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeHidden();
-  await expect(page.locator(".still-voucher-document")).toBeVisible();
+  await expect(page.locator(".still-voucher-document").first()).toBeVisible();
   await expect(page.locator(".still-voucher-reference")).toContainText("00000018");
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
