@@ -144,7 +144,6 @@ export const SummaryCard = ({ title, value, icon: Icon, sub, onClick }: { title:
       {sub && <p className="still-dashboard-metric-sub text-xs mt-1 font-medium">{sub}</p>}
     </div>
     <div className="still-dashboard-metric-icon ml-3 flex-shrink-0"><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
-    </div>
     {onClick && (
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
         <span className="still-dashboard-view-hint text-xs px-2 py-0.5 rounded-full">
