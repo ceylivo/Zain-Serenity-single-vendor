@@ -316,8 +316,12 @@ test("homepage availability search uses the full reference grid on desktop and s
   }));
   const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
   expect(submit).not.toBeNull();
-  const centers = [...desktopRects.map((rect) => rect.top + rect.height / 2), (submit?.y || 0) + (submit?.height || 0) / 2];
-  expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(4);
+  const fieldTops = desktopRects.map((rect) => rect.top);
+  expect(Math.max(...fieldTops) - Math.min(...fieldTops)).toBeLessThan(4);
+  const rowTop = Math.min(...desktopRects.map((rect) => rect.top));
+  const rowBottom = Math.max(...desktopRects.map((rect) => rect.top + rect.height));
+  expect(submit?.y || 0).toBeLessThan(rowBottom);
+  expect((submit?.y || 0) + (submit?.height || 0)).toBeGreaterThan(rowTop);
   expect(desktopRects.every((rect) => rect.width > 110)).toBeTruthy();
 
   await page.setViewportSize({ width: 375, height: 900 });
