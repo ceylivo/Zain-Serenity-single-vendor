@@ -609,3 +609,287 @@ html[data-theme=dark] .admin-reference-page .admin-route :where(.bg-slate-900,.b
   .sola-homepage .hero { min-height:860px; }
   .sola-homepage .hero h1 { font-size:clamp(58px,15vw,82px); }
 }
+
+
+
+/* Shared reservation conversation — guest and admin use the same semantic surface. */
+.still-booking-messages {
+  display:grid;
+  gap:16px;
+  min-width:0;
+  padding:clamp(16px,2vw,24px);
+  border:1px solid var(--st-line);
+  border-radius:22px;
+  background:var(--st-soft-surface);
+  color:var(--st-forest-ink);
+  box-shadow:0 12px 34px rgba(23,33,27,.055);
+}
+.still-booking-messages-header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  min-width:0;
+}
+.still-booking-messages-kicker {
+  margin:0 0 7px;
+  color:var(--st-muted-ink);
+  font:8px/1.4 var(--st-mono);
+  letter-spacing:.16em;
+}
+.still-booking-messages-title {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0;
+  color:var(--st-forest-ink);
+  font:400 clamp(22px,2.4vw,28px)/1.1 Georgia,serif;
+  letter-spacing:-.035em;
+}
+.still-booking-messages-title svg { flex:none;color:var(--st-clay-coral); }
+.still-booking-messages-copy { margin:7px 0 0;color:var(--st-muted-ink);font-size:12px;line-height:1.65; }
+.still-booking-messages-refresh {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:42px;
+  height:42px;
+  border:1px solid var(--st-line);
+  border-radius:50%;
+  background:var(--st-warm-paper);
+  color:var(--st-forest-ink);
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.still-booking-messages-refresh:hover { background:var(--st-paper-muted);border-color:var(--st-moss-mineral);transform:translateY(-1px); }
+.still-booking-messages-feed {
+  display:grid;
+  align-content:start;
+  gap:11px;
+  width:100%;
+  min-width:0;
+  min-height:150px;
+  max-height:min(420px,58vh);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(12px,2vw,18px);
+  border:1px solid var(--st-line);
+  border-radius:15px;
+  background:var(--st-paper-muted);
+}
+.still-booking-messages-empty { align-self:center;margin:0;padding:32px 12px;text-align:center;color:var(--st-muted-ink);font-size:12px; }
+.still-booking-message {
+  width:fit-content;
+  max-width:min(86%,680px);
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid var(--st-line);
+  border-radius:15px 15px 15px 5px;
+  background:var(--st-soft-surface);
+  color:var(--st-forest-ink);
+  box-shadow:0 3px 12px rgba(23,33,27,.035);
+}
+.still-booking-message[data-own="true"] {
+  justify-self:end;
+  border-color:var(--st-deep-forest);
+  border-radius:15px 15px 5px 15px;
+  background:var(--st-deep-forest);
+  color:var(--st-warm-paper);
+}
+.still-booking-message-sender {
+  margin:0 0 6px;
+  color:var(--st-clay-coral);
+  font:8px/1.4 var(--st-mono);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.still-booking-message[data-own="true"] .still-booking-message-sender { color:var(--st-volt-citron); }
+.still-booking-message-copy {
+  margin:0;
+  color:inherit;
+  font-size:13px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.still-booking-message-time {
+  display:block;
+  margin-top:8px;
+  color:inherit;
+  opacity:.68;
+  font:9px/1.4 var(--st-mono);
+  text-align:right;
+}
+.still-booking-message-composer {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  gap:9px;
+  min-width:0;
+}
+.still-booking-message-input {
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  padding:12px 15px;
+  border:1px solid var(--st-line);
+  border-radius:12px;
+  background:var(--st-warm-paper);
+  color:var(--st-forest-ink);
+  font:13px/1.4 var(--st-sans);
+  outline:none;
+}
+.still-booking-message-input::placeholder { color:var(--st-muted-ink);opacity:.78; }
+.still-booking-message-input:focus { border-color:var(--st-moss-mineral);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-volt-citron) 35%,transparent); }
+.still-booking-message-send {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:104px;
+  min-height:48px;
+  padding:11px 16px;
+  border:1px solid var(--st-volt-citron);
+  border-radius:999px;
+  background:var(--st-volt-citron);
+  color:var(--st-forest-ink);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.06em;
+  transition:filter .18s,transform .18s;
+}
+.still-booking-message-send:hover:not(:disabled) { filter:brightness(.97);transform:translateY(-1px); }
+.still-booking-message-send:disabled { cursor:not-allowed;opacity:.48; }
+.still-booking-message-error { margin:0;color:#B64F3B;font-size:12px;line-height:1.5; }
+
+html[data-theme="dark"] .still-booking-messages { box-shadow:0 14px 34px rgba(0,0,0,.18); }
+html[data-theme="dark"] .still-booking-message[data-own="true"] { background:#223129;border-color:#344338; }
+html[data-theme="dark"] .still-booking-message-input { background:#0E1510; }
+
+@media (max-width:560px) {
+  .still-booking-messages { gap:13px;padding:15px;border-radius:17px; }
+  .still-booking-messages-header { gap:9px; }
+  .still-booking-messages-title { font-size:22px; }
+  .still-booking-messages-copy { max-width:34ch; }
+  .still-booking-messages-refresh { width:40px;height:40px; }
+  .still-booking-messages-feed { max-height:52vh;padding:10px; }
+  .still-booking-message { max-width:94%;padding:10px 12px; }
+  .still-booking-message-copy { font-size:12px; }
+  .still-booking-message-composer { grid-template-columns:minmax(0,1fr); }
+  .still-booking-message-send { width:100%; }
+}
+
+/* Room review capture — editorial card, accessible rating and theme-aware fields. */
+.still-review-login-prompt,
+.still-review-form {
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--st-line);
+  border-radius:22px;
+  background:var(--st-soft-surface);
+  color:var(--st-forest-ink);
+  box-shadow:0 12px 34px rgba(23,33,27,.055);
+}
+.still-review-login-prompt {
+  display:grid;
+  justify-items:center;
+  gap:12px;
+  margin-top:18px;
+  padding:clamp(22px,4vw,34px);
+  text-align:center;
+}
+.still-review-login-icon {
+  display:grid;
+  place-items:center;
+  width:52px;
+  height:52px;
+  border:1px solid var(--st-line);
+  border-radius:50%;
+  background:var(--st-paper-muted);
+  color:var(--st-forest-ink);
+}
+.still-review-login-icon-mark { color:var(--st-clay-coral); }
+.still-review-login-copy { max-width:48ch;margin:0;color:var(--st-muted-ink);font-size:13px;line-height:1.7; }
+.still-review-login-link { color:var(--st-forest-ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--st-clay-coral);text-underline-offset:4px; }
+.still-review-form { margin-top:18px;padding:clamp(18px,3vw,30px); }
+.still-review-form-rule { position:absolute;inset:0 0 auto;height:3px;background:var(--st-volt-citron); }
+.still-review-form-header { display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:23px; }
+.still-review-form-title { display:flex;align-items:center;gap:9px;margin:0;color:var(--st-forest-ink);font:400 clamp(21px,2.4vw,27px)/1.1 Georgia,serif; }
+.still-review-form-title-icon { color:var(--st-clay-coral);fill:color-mix(in srgb,var(--st-clay-coral) 22%,transparent); }
+.still-review-form-description { margin:7px 0 0;color:var(--st-muted-ink);font-size:12px;line-height:1.6; }
+.still-review-form-guest { display:flex;align-items:center;gap:8px;max-width:190px;padding:8px 11px;border:1px solid var(--st-line);border-radius:999px;background:var(--st-warm-paper); }
+.still-review-form-guest-icon { flex:none;color:var(--st-clay-coral); }
+.still-review-form-guest-name { overflow:hidden;color:var(--st-muted-ink);font-size:10px;font-weight:600;text-overflow:ellipsis;white-space:nowrap; }
+.still-review-feedback { display:flex;align-items:flex-start;gap:9px;margin:0 0 17px;padding:12px 14px;border:1px solid var(--st-line);border-radius:12px;font-size:12px;line-height:1.55; }
+.still-review-feedback.is-success { border-color:#B9CBB7;background:#EEF4EA;color:#294A34; }
+.still-review-feedback.is-error { border-color:#E7B8A9;background:#FBEEE9;color:#8A3829; }
+.still-review-form-fields { display:grid;gap:19px; }
+.still-review-rating-row { display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+.still-review-rating-caption { color:var(--st-muted-ink);font-size:12px;font-weight:600; }
+.still-review-rating-stars { display:flex;align-items:center;gap:4px; }
+.still-review-star {
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:var(--st-moss-mineral);
+  font-size:27px;
+  line-height:1;
+  transition:color .15s,background .15s,transform .15s;
+}
+.still-review-star.is-active { color:var(--st-clay-coral); }
+.still-review-star.is-inactive:hover { color:var(--st-clay-coral);background:var(--st-paper-muted); }
+.still-review-rating-label-pill { padding:6px 10px;border:1px solid var(--st-line);border-radius:999px;background:var(--st-paper-muted);color:var(--st-muted-ink);font-size:10px;font-weight:600; }
+.still-review-textarea-wrap { position:relative;min-width:0; }
+.still-review-textarea-icon { position:absolute;top:13px;left:13px;color:var(--st-muted-ink); }
+.still-review-textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:118px;
+  resize:vertical;
+  padding:13px 44px 30px 40px;
+  border:1px solid var(--st-line);
+  border-radius:13px;
+  background:var(--st-warm-paper);
+  color:var(--st-forest-ink);
+  font:13px/1.6 var(--st-sans);
+  outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.still-review-textarea::placeholder { color:var(--st-muted-ink);opacity:.78; }
+.still-review-textarea:focus { border-color:var(--st-moss-mineral);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-volt-citron) 35%,transparent); }
+.still-review-char-count { position:absolute;right:13px;bottom:10px;color:var(--st-muted-ink);font:9px var(--st-mono);pointer-events:none; }
+.still-review-submit {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:max-content;
+  max-width:100%;
+  min-height:46px;
+  padding:11px 20px;
+  border:1px solid var(--st-volt-citron);
+  border-radius:999px;
+  background:var(--st-volt-citron);
+  color:var(--st-forest-ink);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  transition:filter .18s,transform .18s;
+}
+.still-review-submit:hover:not(:disabled) { filter:brightness(.97);transform:translateY(-1px); }
+.still-review-submit:disabled { cursor:not-allowed;opacity:.58; }
+html[data-theme="dark"] .still-review-login-prompt,
+html[data-theme="dark"] .still-review-form { box-shadow:0 14px 34px rgba(0,0,0,.18); }
+html[data-theme="dark"] .still-review-feedback.is-success { border-color:#425746;background:#1A2A20;color:#C4DCC6; }
+html[data-theme="dark"] .still-review-feedback.is-error { border-color:#624139;background:#2C1D19;color:#F1B9A8; }
+@media (max-width:560px) {
+  .still-review-form-header { flex-direction:column; }
+  .still-review-submit { width:100%; }
+  .still-review-star { width:36px;height:36px; }
+}
