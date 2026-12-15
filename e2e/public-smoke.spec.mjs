@@ -100,19 +100,22 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
     { path: "/terms", screen: "terms" },
     { path: "/cookie-preferences", screen: "cookie-preferences" },
   ];
-  for (const width of [320, 375, 768]) {
-    await page.setViewportSize({ width, height: 820 });
-    for (const item of routes) {
-      const response = await page.goto(item.path);
-      expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
-      await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
-      await expect.poll(
-        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-        { message: item.path + " should not overflow horizontally at " + width + "px" }
-      ).toBeLessThanOrEqual(width);
-      if (item.path === "/" && width <= 360) {
-        await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
-        await expect(page.locator(".mobile-menu").first()).toBeVisible();
+  for (const theme of ["light", "dark"]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const item of routes) {
+        const response = await page.goto(item.path);
+        expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
+        await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+        await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
+        await expect.poll(
+          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+          { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(width);
+        if (item.path === "/" && width <= 360) {
+          await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
+          await expect(page.locator(".mobile-menu").first()).toBeVisible();
+        }
       }
     }
   }
