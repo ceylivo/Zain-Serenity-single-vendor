@@ -1,7 +1,7 @@
 export const STILL_SOLA_ROUTES = [
   { area: "guest", screen: "home", path: "/" },
   { area: "guest", screen: "rooms", path: "/rooms" },
-  { area: "guest", screen: "room-detail", path: "/rooms/[id]", match: /^\\/rooms\\/[^/]+$/ },
+  { area: "guest", screen: "room-detail", path: "/rooms/[id]", match: /^\/rooms\/[^/]+$/ },
   { area: "guest", screen: "booking", path: "/booking" },
   { area: "guest", screen: "gallery", path: "/gallery" },
   { area: "guest", screen: "about", path: "/about" },
@@ -11,8 +11,8 @@ export const STILL_SOLA_ROUTES = [
   { area: "guest", screen: "forgot-password", path: "/forgot-password" },
   { area: "guest", screen: "reset-password", path: "/reset-password" },
   { area: "guest", screen: "my-bookings", path: "/my-bookings" },
-  { area: "guest", screen: "guest-booking-detail", path: "/my-bookings/[id]", match: /^\\/my-bookings\\/[^/]+$/ },
-  { area: "guest", screen: "voucher", path: "/my-bookings/[id]/voucher", match: /^\\/my-bookings\\/[^/]+\\/voucher$/ },
+  { area: "guest", screen: "guest-booking-detail", path: "/my-bookings/[id]", match: /^\/my-bookings\/[^/]+$/ },
+  { area: "guest", screen: "voucher", path: "/my-bookings/[id]/voucher", match: /^\/my-bookings\/[^/]+\/voucher$/ },
   { area: "guest", screen: "privacy", path: "/privacy" },
   { area: "guest", screen: "terms", path: "/terms" },
   { area: "guest", screen: "cookie-preferences", path: "/cookie-preferences" },
@@ -21,7 +21,7 @@ export const STILL_SOLA_ROUTES = [
   { area: "admin", screen: "admin-analytics", path: "/admin/analytics" },
   { area: "admin", screen: "admin-audit-logs", path: "/admin/audit-logs" },
   { area: "admin", screen: "admin-bookings", path: "/admin/bookings" },
-  { area: "admin", screen: "admin-booking-detail", path: "/admin/bookings/[id]", match: /^\\/admin\\/bookings\\/[^/]+$/ },
+  { area: "admin", screen: "admin-booking-detail", path: "/admin/bookings/[id]", match: /^\/admin\/bookings\/[^/]+$/ },
   { area: "admin", screen: "admin-cancellations", path: "/admin/cancellations" },
   { area: "admin", screen: "admin-demo", path: "/admin/demo" },
   { area: "admin", screen: "admin-emails", path: "/admin/emails" },
@@ -34,7 +34,7 @@ export const STILL_SOLA_ROUTES = [
   { area: "admin", screen: "admin-reviews", path: "/admin/reviews" },
   { area: "admin", screen: "admin-rooms", path: "/admin/rooms" },
   { area: "admin", screen: "admin-room-new", path: "/admin/rooms/new" },
-  { area: "admin", screen: "admin-room-edit", path: "/admin/rooms/[id]/edit", match: /^\\/admin\\/rooms\\/[^/]+\\/edit$/ },
+  { area: "admin", screen: "admin-room-edit", path: "/admin/rooms/[id]/edit", match: /^\/admin\/rooms\/[^/]+\/edit$/ },
   { area: "admin", screen: "admin-settings", path: "/admin/settings" },
   { area: "admin", screen: "admin-users", path: "/admin/users" },
   { area: "admin", screen: "admin-visitors", path: "/admin/visitors" },
@@ -43,7 +43,7 @@ export const STILL_SOLA_ROUTES = [
 export type StillSolaScreenId = (typeof STILL_SOLA_ROUTES)[number]["screen"];
 
 export function getStillSolaScreenId(pathname: string): StillSolaScreenId | null {
-  const path = (pathname.split(/[?#]/, 1)[0] || "/").replace(/\\/+$/, "") || "/";
+  const path = (pathname.split(/[?#]/, 1)[0] || "/").replace(/\/+$/, "") || "/";
   const exact = STILL_SOLA_ROUTES.find((route) => !("match" in route) && route.path === path);
   if (exact) return exact.screen;
 
