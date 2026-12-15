@@ -197,11 +197,13 @@ test("admin room and housekeeping changes respect an active booking lock", async
 
 test("admin login and all private admin routes remain contained on mobile", async ({ page }, testInfo) => {
   test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/admin/login");
-      await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15000 });
       await expect.poll(
@@ -247,14 +249,16 @@ test("admin login and all private admin routes remain contained on mobile", asyn
     { path: "/admin/demo", screen: "admin-demo" },
   ];
   for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         await page.goto(route.path);
-        await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+        await expect(page.locator(".admin-reference-page > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
@@ -272,6 +276,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   const bookingId = "650000000000000000000018";
   const routes = [
@@ -281,11 +286,12 @@ test("guest booking history, reservation detail and printable voucher are respon
   ];
 
   for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         await page.goto(route.path);
-        await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(route.selector).last()).toBeVisible();
         await expect(page.locator('[aria-busy="true"], .still-my-bookings-loading')).toHaveCount(0, { timeout: 15000 });
