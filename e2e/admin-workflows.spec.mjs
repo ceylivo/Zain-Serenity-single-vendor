@@ -286,12 +286,30 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+        if (route.screen === "admin-dashboard") {
+          const heading = page.getByRole("heading", { name: /Good morning\\./i });
+          await expect(heading).toBeVisible();
+          await expect(heading).toContainText("Here's the picture.");
+          const values = page.locator(".still-dashboard-metric-value");
+          await expect(values.first()).toBeVisible();
+          await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
+            const style = getComputedStyle(node);
+            return style.whiteSpace === "nowrap" && node.getBoundingClientRect().height <= 30 && node.scrollHeight <= node.clientHeight + 1;
+          }))).toBeTruthy();
+        }
         await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
         await revealPageForScreenshot(page);
+        if (route.screen === "admin-gallery") {
+          const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");
+          await expect(thumbnails).toHaveCount(9);
+          await expect.poll(async () => thumbnails.evaluateAll((images) =>
+            images.every((img) => img.complete && img.naturalWidth > 0)
+          )).toBeTruthy();
+        }
         await page.screenshot({
           path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
           fullPage: true,
@@ -437,29 +455,4 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
   await expect(page.locator(".still-voucher-document .still-voucher-reference").first()).toContainText("00000018");
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
-});
-
-test("admin dashboard uses the approved editorial heading and keeps KPI values on one line", async ({ page }) => {
-  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
-  await page.goto("/admin");
-  const heading = page.getByRole("heading", { name: /Good morning\./i });
-  await expect(heading).toBeVisible();
-  await expect(heading).toContainText("Here's the picture.");
-  const values = page.locator(".still-dashboard-metric-value");
-  await expect(values.first()).toBeVisible();
-  await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
-    const style = getComputedStyle(node);
-    return style.whiteSpace === "nowrap" && node.scrollWidth <= node.clientWidth + 1;
-  }))).toBeTruthy();
-});
-
-test("admin gallery loads every seeded local thumbnail without blank media cards", async ({ page }) => {
-  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
-  await page.goto("/admin/gallery");
-  await revealPageForScreenshot(page);
-  const thumbnails = page.locator('.admin-card-grid img[alt*="E2E visual fixture"]');
-  await expect(thumbnails).toHaveCount(9);
-  await expect.poll(async () => thumbnails.evaluateAll((images) =>
-    images.every((image) => image.complete && image.naturalWidth > 0)
-  )).toBeTruthy();
 });
