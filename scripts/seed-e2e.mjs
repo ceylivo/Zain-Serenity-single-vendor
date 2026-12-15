@@ -70,6 +70,20 @@ try {
   const futureGuardCheckOut = new Date(futureGuardCheckIn); futureGuardCheckOut.setUTCDate(futureGuardCheckOut.getUTCDate() + 1);
   await db.collection("bookings").updateOne({ _id: futureGuardBookingId }, { $set: { userId: adminId.toString(), roomId: readinessRoomId.toString(), checkIn: futureGuardCheckIn, checkOut: futureGuardCheckOut, guests: 1, children: 0, totalPrice: 140, subtotal: 140, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
 
+  const featuredRoomFixtures = [
+    { id: "650000000000000000000029", name: "Lagoon View Suite", description: "An airy suite with generous room to unwind.", price: 180, image: "/images/gallery/gallery-1.jpg", capacity: 2, roomType: "suite", bedType: "king", size: "380 sq ft", view: "Lagoon view" },
+    { id: "650000000000000000000030", name: "Garden Residence", description: "A calm residence framed by tropical greenery.", price: 165, image: "/images/gallery/gallery-2.jpg", capacity: 3, roomType: "deluxe", bedType: "queen", size: "340 sq ft", view: "Garden view" },
+    { id: "650000000000000000000031", name: "Coastal Villa", description: "An expansive villa for a slower coastal escape.", price: 240, image: "/images/gallery/gallery-3.jpg", capacity: 4, roomType: "villa", bedType: "king", size: "520 sq ft", view: "Ocean view" },
+  ];
+  for (const fixture of featuredRoomFixtures) {
+    const { id, ...room } = fixture;
+    await db.collection("rooms").updateOne(
+      { _id: new mongoose.Types.ObjectId(id) },
+      { $set: { ...room, images: [], amenities: ["WiFi", "Air conditioning"], status: "active", isFeatured: true, isNewRoom: false, rating: 0, discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } },
+      { upsert: true }
+    );
+  }
+
   const galleryFixtures = [
     { id: "650000000000000000000020", url: "/images/gallery/gallery-1.jpg", caption: "Ocean-facing suite / E2E visual fixture", category: "featured" },
     { id: "650000000000000000000021", url: "/images/gallery/gallery-2.jpg", caption: "Quiet interior / E2E visual fixture", category: "featured" },
