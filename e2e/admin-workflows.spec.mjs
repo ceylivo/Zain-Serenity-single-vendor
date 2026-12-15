@@ -258,7 +258,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
-        await expect(page.locator(".admin-reference-page > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
+        await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
