@@ -1610,3 +1610,151 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar { bo
   .still-room-detail .still-room-detail-reviews { padding:18px; }
   .still-room-detail .still-room-detail-review-card { padding:14px; }
 }
+
+
+/* Semantic STILL / SOLA admin shell and dashboard components. */
+.admin-theme .still-sidebar {
+  background:var(--st-deep-forest)!important;
+  color:var(--st-warm-paper);
+  border-right:1px solid rgba(168,178,164,.2);
+}
+.admin-theme .still-sidebar-header { border-bottom:1px solid rgba(168,178,164,.2); }
+.admin-theme .still-sidebar-close { color:var(--st-moss-mineral);transition:color .18s,background .18s; }
+.admin-theme .still-sidebar-close:hover { color:var(--st-volt-citron); }
+.admin-theme .still-sidebar-footer { border-top:1px solid rgba(168,178,164,.2); }
+.admin-theme .still-sidebar-backdrop { background:rgba(14,21,16,.64);backdrop-filter:blur(5px); }
+.admin-theme .still-topbar-date { border-left:1px solid var(--st-line);color:var(--st-muted-ink); }
+.admin-theme .still-topbar-date-icon { color:var(--st-clay-coral); }
+.admin-theme .still-topbar-date-copy { color:var(--st-muted-ink); }
+.admin-theme .still-topbar-menu-button {
+  display:grid;place-items:center;width:40px;height:40px;
+  border:1px solid var(--st-line);border-radius:50%;
+  background:var(--st-soft-surface);color:var(--st-forest-ink);
+}
+.admin-theme .still-topbar-menu-button:hover { background:var(--st-paper-muted); }
+.admin-theme .still-topbar-notifications-button,
+.admin-theme .still-topbar-account-button {
+  border:1px solid var(--st-line);
+  background:var(--st-soft-surface);
+  color:var(--st-forest-ink);
+  box-shadow:0 3px 12px rgba(23,33,27,.045);
+}
+.admin-theme .still-topbar-notifications-button:hover,
+.admin-theme .still-topbar-account-button:hover { border-color:var(--st-moss-mineral);background:var(--st-paper-muted); }
+.admin-theme .still-topbar-notification-count { border:2px solid var(--st-soft-surface);background:var(--st-clay-coral);color:#fff;font:700 9px var(--st-mono); }
+.admin-theme .still-topbar-notification-ping { border-color:var(--st-soft-surface);background:var(--st-clay-coral); }
+.admin-theme .admin-topbar-popover {
+  border:1px solid var(--st-line)!important;
+  background:var(--st-soft-surface)!important;
+  color:var(--st-forest-ink);
+  box-shadow:0 18px 48px rgba(14,21,16,.2)!important;
+  backdrop-filter:blur(18px);
+}
+.admin-theme .still-topbar-popover-header { border-bottom:1px solid var(--st-line); }
+.admin-theme .still-topbar-popover-title { color:var(--st-forest-ink); }
+.admin-theme .still-topbar-popover-count { color:var(--st-clay-coral); }
+.admin-theme .still-topbar-notification-empty { color:var(--st-muted-ink); }
+.admin-theme .still-topbar-empty-icon { color:var(--st-moss-mineral); }
+.admin-theme .still-topbar-notification-icon.is-warning { color:var(--st-clay-coral); }
+.admin-theme .still-topbar-notification-icon.is-info { color:var(--st-forest-ink); }
+.admin-theme .still-topbar-notification-title { color:var(--st-forest-ink);font-weight:650; }
+.admin-theme .still-topbar-notification-copy { color:var(--st-muted-ink);line-height:1.5; }
+.admin-theme .still-topbar-notification-chevron { color:var(--st-moss-mineral); }
+.admin-theme .still-topbar-account-avatar { border:1px solid var(--st-moss-mineral);background:var(--st-deep-forest);color:var(--st-volt-citron);font-weight:700; }
+.admin-theme .still-topbar-account-name { color:var(--st-forest-ink); }
+.admin-theme .still-topbar-account-chevron { color:var(--st-muted-ink); }
+.admin-theme .still-topbar-account-email { color:var(--st-muted-ink); }
+.admin-theme .still-topbar-menu-action { background:transparent;color:var(--st-forest-ink);text-align:left;font-size:12px; }
+.admin-theme .still-topbar-menu-action:hover { background:var(--st-paper-muted); }
+.admin-theme .still-topbar-menu-action.is-danger { color:#A94B38; }
+.admin-theme .still-topbar-menu-action.is-danger:hover { background:#FBEEE9;color:#8A3829; }
+.admin-theme .still-admin-notification-item { border-bottom:1px solid var(--st-line);color:var(--st-forest-ink); }
+.admin-theme .still-admin-notification-item:hover,
+.admin-theme .still-admin-notification-footer:hover { background:var(--st-paper-muted); }
+.admin-theme .still-admin-notification-footer { border-top:1px solid var(--st-line);color:var(--st-forest-ink); }
+
+/* Dashboard cards, status labels, tables and charts share one semantic surface system. */
+.admin-theme .still-dashboard-metric {
+  min-width:0;
+  border:1px solid var(--st-line);
+  background:var(--st-soft-surface);
+  color:var(--st-forest-ink);
+  box-shadow:0 9px 28px rgba(23,33,27,.055);
+}
+.admin-theme .still-dashboard-metric:hover { border-color:var(--st-moss-mineral);box-shadow:0 14px 34px rgba(23,33,27,.09); }
+.admin-theme .still-dashboard-metric-label { color:var(--st-muted-ink);font:8px var(--st-mono);letter-spacing:.12em; }
+.admin-theme .still-dashboard-metric-value { color:var(--st-forest-ink);font-family:var(--st-serif);font-weight:400!important;letter-spacing:-.035em; }
+.admin-theme .still-dashboard-metric-sub { color:var(--st-muted-ink); }
+.admin-theme .still-dashboard-metric-icon {
+  display:grid;place-items:center;width:46px;height:46px;
+  border:1px solid var(--st-line);border-radius:15px;
+  background:var(--st-paper-muted);color:var(--st-clay-coral);
+}
+.admin-theme .still-dashboard-view-hint { background:var(--st-volt-citron);color:var(--st-forest-ink);font:8px var(--st-mono);letter-spacing:.08em; }
+.admin-theme .still-dashboard-star { color:var(--st-moss-mineral); }
+.admin-theme .still-dashboard-star.is-active { color:var(--st-clay-coral); }
+.admin-theme .still-dashboard-status-badge { border:1px solid transparent;line-height:1.2; }
+.admin-theme .still-dashboard-status-badge.is-pending { border-color:#C7D4A3;background:#F1F5DF;color:#46522A; }
+.admin-theme .still-dashboard-status-badge.is-confirmed { border-color:#A8C5AC;background:#EDF4EA;color:#31533A; }
+.admin-theme .still-dashboard-status-badge.is-cancelled { border-color:#E7B8A9;background:#FBEEE9;color:#8A3829; }
+.admin-theme .still-dashboard-status-badge.is-checked-in { border-color:var(--st-moss-mineral);background:var(--st-paper-muted);color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-status-badge.is-completed { border-color:#A8C5AC;background:#EDF4EA;color:#31533A; }
+.admin-theme .still-dashboard-status-badge.is-expired,
+.admin-theme .still-dashboard-status-badge.is-neutral { border-color:var(--st-line);background:var(--st-paper-muted);color:var(--st-muted-ink); }
+.admin-theme .still-dashboard-empty { color:var(--st-muted-ink);font-size:12px; }
+.admin-theme .still-dashboard-table-wrap { max-width:100%;border:1px solid var(--st-line);background:var(--st-soft-surface); }
+.admin-theme .still-dashboard-table { width:100%;border-collapse:separate;border-spacing:0;color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-table-heading { background:var(--st-paper-muted);color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-table-heading th { padding:12px 14px;border-bottom:1px solid var(--st-line);font:8px var(--st-mono);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap; }
+.admin-theme .still-dashboard-sticky-heading { z-index:2;background:var(--st-paper-muted); }
+.admin-theme .still-dashboard-table-row { border-top:1px solid var(--st-line); }
+.admin-theme .still-dashboard-table-row td { border-top:1px solid var(--st-line);color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-table-row:hover { background:var(--st-paper-muted); }
+.admin-theme .still-dashboard-sticky-cell { z-index:1;background:var(--st-soft-surface); }
+.admin-theme .still-dashboard-table-row:hover .still-dashboard-sticky-cell { background:var(--st-paper-muted); }
+.admin-theme .still-dashboard-table-subtext { color:var(--st-muted-ink); }
+.admin-theme .still-dashboard-positive { color:#3D7551; }
+.admin-theme .still-dashboard-negative { color:#B64F3B; }
+.admin-theme .still-dashboard-availability-dot { width:20px;height:20px; }
+.admin-theme .still-dashboard-availability-dot.is-available { background:var(--st-volt-citron);border:1px solid #C3D96A; }
+.admin-theme .still-dashboard-availability-dot.is-booked { background:var(--st-clay-coral);border:1px solid #D86E53; }
+.admin-theme .still-dashboard-availability-dot.is-housekeeping { background:var(--st-moss-mineral);border:1px solid #8F9E90; }
+.admin-theme .still-dashboard-availability-dot.is-unavailable { background:var(--st-paper-muted);border:1px solid var(--st-line); }
+.admin-theme .still-dashboard-availability-legend { color:var(--st-muted-ink); }
+.admin-theme .still-dashboard-availability-legend .is-available,
+.admin-theme .still-dashboard-availability-legend .is-booked,
+.admin-theme .still-dashboard-availability-legend .is-housekeeping,
+.admin-theme .still-dashboard-availability-legend .is-unavailable {
+  display:inline-block;width:12px;height:12px;border:1px solid var(--st-line);border-radius:3px;
+}
+.admin-theme .still-dashboard-availability-legend .is-available { background:var(--st-volt-citron); }
+.admin-theme .still-dashboard-availability-legend .is-booked { background:var(--st-clay-coral); }
+.admin-theme .still-dashboard-availability-legend .is-housekeeping { background:var(--st-moss-mineral); }
+.admin-theme .still-dashboard-availability-legend .is-unavailable { background:var(--st-paper-muted); }
+.admin-theme .still-dashboard-chart-toolbar { align-items:center; }
+.admin-theme .still-dashboard-range-switcher { border:1px solid var(--st-line);background:var(--st-soft-surface); }
+.admin-theme .still-dashboard-range-button { background:transparent;color:var(--st-muted-ink); }
+.admin-theme .still-dashboard-range-button:hover { background:var(--st-paper-muted);color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-range-button.is-active { background:var(--st-forest-ink);color:var(--st-warm-paper); }
+.admin-theme .still-dashboard-date-input {
+  min-height:36px;border:1px solid var(--st-line);background:var(--st-soft-surface);
+  color:var(--st-forest-ink);outline:none;
+}
+.admin-theme .still-dashboard-date-input:focus { border-color:var(--st-moss-mineral);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-volt-citron) 30%,transparent); }
+.admin-theme .still-dashboard-range-apply { border:1px solid var(--st-volt-citron);background:var(--st-volt-citron);color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-chart-tooltip { border:1px solid var(--st-line);background:var(--st-soft-surface);color:var(--st-forest-ink);box-shadow:0 12px 30px rgba(14,21,16,.18); }
+.admin-theme .still-dashboard-chart-tooltip .still-dashboard-tooltip-value { color:var(--st-forest-ink); }
+.admin-theme .still-dashboard-chart-empty { color:var(--st-muted-ink); }
+html[data-theme="dark"] .admin-theme .still-dashboard-status-badge.is-pending { border-color:#59643A;background:#27301D;color:#D9E7A0; }
+html[data-theme="dark"] .admin-theme .still-dashboard-status-badge.is-confirmed,
+html[data-theme="dark"] .admin-theme .still-dashboard-status-badge.is-completed { border-color:#426048;background:#1B2B20;color:#C0D9C5; }
+html[data-theme="dark"] .admin-theme .still-dashboard-status-badge.is-cancelled { border-color:#68453B;background:#2C1D19;color:#F1B9A8; }
+html[data-theme="dark"] .admin-theme .still-dashboard-positive { color:#A8C5A6; }
+html[data-theme="dark"] .admin-theme .still-dashboard-negative { color:#F1B9A8; }
+html[data-theme="dark"] .admin-theme .still-topbar-menu-action.is-danger:hover { background:#2C1D19;color:#F1B9A8; }
+@media (max-width:640px) {
+  .admin-theme .still-dashboard-metric { padding:14px; }
+  .admin-theme .still-dashboard-metric-icon { width:38px;height:38px;border-radius:12px; }
+  .admin-theme .still-dashboard-table-wrap { overflow-x:auto;overscroll-behavior-x:contain; }
+  .admin-theme .still-dashboard-table { min-width:560px; }
+}
