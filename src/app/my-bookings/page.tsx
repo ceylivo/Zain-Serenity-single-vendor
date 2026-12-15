@@ -149,7 +149,7 @@ export default function MyBookingsPage() {
             <p>Keep your reservation details, documents and conversations together.</p>
           </motion.div>
 
-          <div className="still-booking-list-actions">
+          <div className="still-bookings-toolbar">
             {/* Status filter */}
             <label className="still-bookings-filter">
               <Filter size={16} aria-hidden="true" />
@@ -197,7 +197,7 @@ export default function MyBookingsPage() {
         )}
 
         {/* Bookings list */}
-        {!bookingsError && filteredBookings.length === 0 ? (
+        {bookingsError ? null : filteredBookings.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -284,7 +284,7 @@ export default function MyBookingsPage() {
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="still-booking-list-actions">
                       <a href={`/my-bookings/${booking._id}`} className="still-booking-action">Booking details</a>
                       <a href={`/api/bookings/${booking._id}/invoice`} className="still-booking-action">Invoice PDF</a>
                       {["confirmed", "checked_in", "checked_out"].includes(booking.status) && (
