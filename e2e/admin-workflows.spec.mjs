@@ -308,6 +308,22 @@ test("guest booking history, reservation detail and printable voucher are respon
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   const bookingId = "650000000000000000000018";
+  const reservationResponse = await page.request.get("/api/bookings");
+  expect(reservationResponse.ok()).toBeTruthy();
+  const reservations = await reservationResponse.json();
+  const printableBooking = reservations.find((booking) => booking._id === bookingId);
+  expect(printableBooking).toBeTruthy();
+  const bookingDay = new Date(printableBooking.checkIn).toISOString().slice(0, 10);
+  await page.goto("/my-bookings");
+  await page.getByLabel("CHECK-IN FROM").fill(bookingDay);
+  await page.getByLabel("CHECK-IN TO").fill(bookingDay);
+  const printableCard = page.locator(".still-booking-list-card").filter({ hasText: "Dedicated printable voucher E2E fixture" });
+  await expect(printableCard).toBeVisible();
+  await page.getByLabel("Filter reservations by status").selectOption("expired");
+  await expect(page.getByText("No reservations match this filter.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(printableCard).toBeVisible();
+
   const routes = [
     { path: "/my-bookings", screen: "my-bookings", selector: ".still-my-bookings-page" },
     { path: "/my-bookings/" + bookingId, screen: "guest-booking-detail", selector: ".still-guest-booking-detail" },
