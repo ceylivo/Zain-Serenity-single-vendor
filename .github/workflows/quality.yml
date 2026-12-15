@@ -64,6 +64,14 @@ jobs:
         run: node scripts/seed-e2e.mjs
       - name: Browser smoke and admin workflow tests
         run: npx playwright test
+      - name: Upload rendered STILL SOLA route review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: still-sola-route-review-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Report full dependency advisories
         if: always()
         run: |
