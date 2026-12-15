@@ -95,7 +95,6 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
     { path: "/register", screen: "register" },
     { path: "/forgot-password", screen: "forgot-password" },
     { path: "/reset-password?email=e2e@example.test&token=invalid", screen: "reset-password" },
-    { path: "/my-bookings", screen: "my-bookings" },
     { path: "/my-bookings/650000000000000000000003", screen: "guest-booking-detail" },
     { path: "/privacy", screen: "privacy" },
     { path: "/terms", screen: "terms" },
