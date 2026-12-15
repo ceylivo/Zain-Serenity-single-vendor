@@ -69,6 +69,27 @@ try {
   const futureGuardCheckIn = new Date(now); futureGuardCheckIn.setUTCDate(futureGuardCheckIn.getUTCDate() + 30);
   const futureGuardCheckOut = new Date(futureGuardCheckIn); futureGuardCheckOut.setUTCDate(futureGuardCheckOut.getUTCDate() + 1);
   await db.collection("bookings").updateOne({ _id: futureGuardBookingId }, { $set: { userId: adminId.toString(), roomId: readinessRoomId.toString(), checkIn: futureGuardCheckIn, checkOut: futureGuardCheckOut, guests: 1, children: 0, totalPrice: 140, subtotal: 140, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+
+  const galleryFixtures = [
+    { id: "650000000000000000000020", url: "/images/gallery/gallery-1.jpg", caption: "Ocean-facing suite / E2E visual fixture", category: "featured" },
+    { id: "650000000000000000000021", url: "/images/gallery/gallery-2.jpg", caption: "Quiet interior / E2E visual fixture", category: "featured" },
+    { id: "650000000000000000000022", url: "/images/gallery/gallery-3.jpg", caption: "Garden residence / E2E visual fixture", category: "featured" },
+    { id: "650000000000000000000023", url: "/images/gallery/gallery-4.jpg", caption: "Coastal detail / E2E visual fixture", category: "featured" },
+    { id: "650000000000000000000024", url: "/images/gallery/gallery-5.jpg", caption: "Room collection / E2E visual fixture", category: "rooms" },
+    { id: "650000000000000000000025", url: "/images/gallery/gallery-6.jpg", caption: "Bathroom detail / E2E visual fixture", category: "bathroom" },
+    { id: "650000000000000000000026", url: "/images/gallery/gallery-7.jpg", caption: "Property exterior / E2E visual fixture", category: "exterior" },
+    { id: "650000000000000000000027", url: "/images/gallery/gallery-8.jpg", caption: "Guest amenities / E2E visual fixture", category: "amenities" },
+    { id: "650000000000000000000028", url: "/images/gallery/gallery-9.jpg", caption: "Pool / E2E visual fixture", category: "pool" },
+  ];
+  for (const fixture of galleryFixtures) {
+    const { id, ...image } = fixture;
+    await db.collection("galleryimages").updateOne(
+      { _id: new mongoose.Types.ObjectId(id) },
+      { $set: { ...image, uploadedBy: adminId.toString(), updatedAt: now }, $setOnInsert: { createdAt: now } },
+      { upsert: true }
+    );
+  }
+
 } finally {
   await mongoose.disconnect();
 }
