@@ -207,9 +207,9 @@ export default function MyBookingsPage() {
           >
             <span className="still-bookings-empty-icon"><Calendar size={24} aria-hidden="true" /></span>
             <p className="still-bookings-empty-copy">
-              {statusFilter === "all"
+              {!areBookingFiltersActive
                 ? "No reservations yet. Discover a room and plan your next stay."
-                : "No reservations match this filter."}
+                : "No reservations match your filters."}
             </p>
             {areBookingFiltersActive ? (
               <button type="button" onClick={clearBookingFilters} className="still-bookings-clear-filter">Clear filters</button>
