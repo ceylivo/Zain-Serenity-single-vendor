@@ -76,11 +76,11 @@ test("canonical route registry covers 39 unique guest and admin screens", async 
     assert.ok(screens.includes(screen), "Missing canonical route identity: " + screen);
   }
   for (const pattern of [
-    "match: /^\\\\/rooms\\\\/[^/]+$/",
-    "match: /^\\\\/my-bookings\\\\/[^/]+$/",
-    "match: /^\\\\/my-bookings\\\\/[^/]+\\\\/voucher$/",
-    "match: /^\\\\/admin\\\\/bookings\\\\/[^/]+$/",
-    "match: /^\\\\/admin\\\\/rooms\\\\/[^/]+\\\\/edit$/",
+    String.raw`match: /^\\/rooms\\/[^/]+$/`,
+    String.raw`match: /^\\/my-bookings\\/[^/]+$/`,
+    String.raw`match: /^\\/my-bookings\\/[^/]+\\/voucher$/`,
+    String.raw`match: /^\\/admin\\/bookings\\/[^/]+$/`,
+    String.raw`match: /^\\/admin\\/rooms\\/[^/]+\\/edit$/`,
   ]) {
     assert.ok(registry.includes(pattern), "Missing dynamic route matcher: " + pattern);
   }
