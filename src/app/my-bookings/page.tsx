@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -40,6 +41,8 @@ export default function MyBookingsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [checkInFrom, setCheckInFrom] = useState("");
+  const [checkInTo, setCheckInTo] = useState("");
   const [cancellationId, setCancellationId] = useState<string | null>(null);
   const [cancellationReason, setCancellationReason] = useState("");
   const [cancellationBusy, setCancellationBusy] = useState(false);
@@ -114,10 +117,19 @@ export default function MyBookingsPage() {
   }, [status, router]);
 
   // Derived filtered list (immediate, no extra state)
-  const filteredBookings = useMemo(() => {
-    if (statusFilter === "all") return bookings;
-    return bookings.filter((b) => b.status === statusFilter);
-  }, [bookings, statusFilter]);
+  const filteredBookings = useMemo(() => bookings.filter((booking) => {
+    const stayDate = booking.checkIn.slice(0, 10);
+    const matchesStatus = statusFilter === "all" || booking.status === statusFilter;
+    const matchesFrom = !checkInFrom || stayDate >= checkInFrom;
+    const matchesTo = !checkInTo || stayDate <= checkInTo;
+    return matchesStatus && matchesFrom && matchesTo;
+  }), [bookings, statusFilter, checkInFrom, checkInTo]);
+  const areBookingFiltersActive = statusFilter !== "all" || Boolean(checkInFrom || checkInTo);
+  const clearBookingFilters = () => {
+    setStatusFilter("all");
+    setCheckInFrom("");
+    setCheckInTo("");
+  };
 
   // Loading skeleton
   if (status === "loading" || loading) {
@@ -140,52 +152,42 @@ export default function MyBookingsPage() {
 
   return (
     <div className="still-my-bookings-page page-shell min-h-screen py-16" data-sola-screen="my-bookings">
-      <div className="wrap guest-booking still-bookings-inner mx-auto px-4">
+      <div className="wrap still-bookings-inner mx-auto px-4">
         {/* Header */}
-        <div className="page-top flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+                <div className="page-top still-bookings-page-top mb-5">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="still-bookings-heading">
             <p className="eyebrow">GUEST SPACE / YOUR STAYS</p>
             <h1>My <em>bookings.</em></h1>
             <p>Keep your reservation details, documents and conversations together.</p>
           </motion.div>
+        </div>
 
-          <div className="still-bookings-toolbar">
-            {/* Status filter */}
-            <label className="still-bookings-filter">
-              <Filter size={16} aria-hidden="true" />
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent outline-none text-sm font-medium cursor-pointer"
-              >
-                <option value="all">All Bookings</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="pending">Pending</option>
-                <option value="checked_in">Checked in</option>
-                <option value="checked_out">Checked out</option>
-                <option value="no_show">No-show</option>
-                <option value="expired">Expired</option>
-              </select>
-              <span className="sr-only">Filter reservations by status</span>
-            </label>
-
-            {/* Refresh button – only spins during fetch */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={fetchBookings}
-              disabled={refreshing}
-              className="still-bookings-refresh"
-              title="Refresh bookings"
-              aria-label="Refresh bookings"
-            >
-              <RefreshCw
-                size={18}
-                className={`${refreshing ? "animate-spin" : ""}`}
-              />
-            </motion.button>
-          </div>
+        <div className="still-bookings-toolbar" role="group" aria-label="Filter reservations">
+          <label className="still-bookings-filter">
+            <Filter size={16} aria-hidden="true" />
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter reservations by status">
+              <option value="all">All reservations</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="checked_in">Checked in</option>
+              <option value="checked_out">Checked out</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="no_show">No-show</option>
+              <option value="expired">Expired</option>
+            </select>
+          </label>
+          <label className="still-bookings-date-filter">
+            <span>CHECK-IN FROM</span>
+            <input type="date" value={checkInFrom} max={checkInTo || undefined} onChange={(event) => setCheckInFrom(event.target.value)} />
+          </label>
+          <label className="still-bookings-date-filter">
+            <span>CHECK-IN TO</span>
+            <input type="date" value={checkInTo} min={checkInFrom || undefined} onChange={(event) => setCheckInTo(event.target.value)} />
+          </label>
+          {areBookingFiltersActive && <button type="button" onClick={clearBookingFilters} className="still-bookings-clear-all">Clear filters</button>}
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={fetchBookings} disabled={refreshing} className="still-bookings-refresh" title="Refresh bookings" aria-label="Refresh bookings">
+            <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
+          </motion.button>
         </div>
 
         {actionMessage && <p role="status" className="still-bookings-feedback is-success">{actionMessage}</p>}
@@ -209,13 +211,10 @@ export default function MyBookingsPage() {
                 ? "No reservations yet. Discover a room and plan your next stay."
                 : "No reservations match this filter."}
             </p>
-            {statusFilter !== "all" && (
-              <button
-                onClick={() => setStatusFilter("all")}
-                className="still-bookings-clear-filter"
-              >
-                Clear filter
-              </button>
+            {areBookingFiltersActive ? (
+              <button type="button" onClick={clearBookingFilters} className="still-bookings-clear-filter">Clear filters</button>
+            ) : (
+              <Link href="/rooms" className="still-bookings-discover-link">Discover rooms <span aria-hidden="true">↗</span></Link>
             )}
           </motion.div>
         ) : (
