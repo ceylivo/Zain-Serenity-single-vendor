@@ -2368,3 +2368,43 @@ html[data-theme="dark"] .still-booking-page .still-booking-date-input {
 .still-room-3d-fallback-copy p {
   margin:0;color:#D9DED3;font-size:11px;line-height:1.75;
 }
+
+
+
+/* Keep the gallery narrative column flexible; the count must not squeeze the intro copy. */
+.still-gallery-page .still-gallery-page-top>div:first-child {
+  flex:1 1 auto;
+  width:100%;
+  max-width:900px;
+  min-width:min(0px,100%);
+}
+.still-gallery-page .still-gallery-page-top .still-gallery-title {
+  display:block;
+  width:100%;
+  max-width:900px;
+}
+.still-gallery-page .still-gallery-page-top .still-gallery-intro {
+  display:block!important;
+  width:min(590px,100%)!important;
+  max-width:590px!important;
+  min-width:0;
+  margin:0;
+  white-space:normal;
+  overflow-wrap:normal;
+  line-height:1.8!important;
+}
+.still-gallery-page .still-gallery-page-top .still-gallery-count {
+  flex:0 0 auto;
+  width:max-content;
+  max-width:100%;
+  white-space:nowrap;
+}
+@media(max-width:760px) {
+  .still-gallery-page .still-gallery-page-top>div:first-child {
+    width:100%;
+    max-width:none;
+  }
+  .still-gallery-page .still-gallery-page-top .still-gallery-intro {
+    width:min(590px,100%)!important;
+  }
+}
