@@ -1,5 +1,32 @@
 import { test, expect } from "@playwright/test";
 
+async function revealPageForScreenshot(page) {
+  await page.evaluate(async () => {
+    const previousBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    const step = Math.max(320, Math.floor(window.innerHeight * 0.75));
+    let y = 0;
+    let stableBottomFrames = 0;
+    while (stableBottomFrames < 2) {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      y = Math.min(y + step, maxScroll);
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      if (y >= Math.max(0, document.documentElement.scrollHeight - window.innerHeight)) {
+        stableBottomFrames += 1;
+      } else {
+        stableBottomFrames = 0;
+      }
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    window.scrollTo(0, 0);
+    document.documentElement.style.scrollBehavior = previousBehavior;
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+  });
+}
+
 test("home page renders the hospitality demo", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
@@ -116,6 +143,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
           { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
         if (width === 375 || width === 1440) {
+          await revealPageForScreenshot(page);
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
             fullPage: true,
