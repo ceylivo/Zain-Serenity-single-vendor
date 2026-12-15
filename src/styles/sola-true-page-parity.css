@@ -2281,3 +2281,23 @@ html[data-theme="dark"] .still-voucher-page .still-voucher-footer { background:v
 html[data-theme="dark"] .still-booking-page .still-booking-date-input {
   background:var(--st-deep-forest-2);border-color:var(--st-line);color:var(--st-forest-ink);
 }
+
+
+
+@media (max-width:760px) {
+  .still-my-bookings-page .still-bookings-page-top { display:block;align-items:flex-start;margin-bottom:18px; }
+  .still-my-bookings-page .still-bookings-toolbar {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
+  }
+  .still-my-bookings-page .still-bookings-filter { grid-column:1/-1;min-width:0; }
+  .still-my-bookings-page .still-bookings-date-filter { min-width:0; }
+  .still-my-bookings-page .still-bookings-clear-all { grid-column:1/-1; }
+  .still-my-bookings-page .still-bookings-refresh { justify-self:end; }
+}
+@media (max-width:520px) {
+  .still-my-bookings-page .still-bookings-toolbar { grid-template-columns:repeat(2,minmax(0,1fr));padding:11px;gap:8px; }
+  .still-my-bookings-page .still-bookings-date-filter { min-width:0;padding:0 3px; }
+  .still-my-bookings-page .still-bookings-date-filter input { min-width:0;padding:8px 6px;font-size:9px; }
+  .still-my-bookings-page .still-bookings-clear-all { width:100%; }
+  .still-my-bookings-page .still-bookings-refresh { width:100%;height:38px;border-radius:999px; }
+}
