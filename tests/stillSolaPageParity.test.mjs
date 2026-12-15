@@ -114,6 +114,13 @@ test("SOLA application stylesheet is loaded after the approved base theme layers
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, "SOLA parity layer must load after the shared theme layers");
 });
 
+test("route parity CSS uses valid single-escaped utility selectors", async () => {
+  const css = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /\\\\[:/]/, "Double-escaped class selectors can break the CSS parser");
+  assert.match(css, /still-admin-notification-item/);
+  assert.match(css, /still-admin-notification-footer/);
+});
+
 test("SOLA token palette and responsive/reduced-motion rules are present", async () => {
   const css = await readFile(new URL("../src/styles/sola-true-page-parity.css", import.meta.url), "utf8");
   for (const token of ["#17211B", "#F1EFE6", "#FBFAF5", "#D9FB62", "#E47A5F", "#0E1510", "#223129", "#D9DED3"]) {
