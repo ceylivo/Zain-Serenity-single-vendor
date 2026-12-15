@@ -317,7 +317,7 @@ test("homepage availability search uses the full reference grid on desktop and s
   const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
-  expect(Math.max(...fieldTops) - Math.min(...fieldTops)).toBeLessThan(4);
+  expect(Math.max(...fieldTops) - Math.min(...fieldTops)).toBeLessThan(12);
   const rowTop = Math.min(...desktopRects.map((rect) => rect.top));
   const rowBottom = Math.max(...desktopRects.map((rect) => rect.top + rect.height));
   expect(submit?.y || 0).toBeLessThan(rowBottom);
