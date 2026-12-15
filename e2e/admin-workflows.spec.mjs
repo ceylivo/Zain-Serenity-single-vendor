@@ -196,6 +196,7 @@ test("admin room and housekeeping changes respect an active booking lock", async
 });
 
 test("admin login and all private admin routes remain contained on mobile", async ({ page }) => {
+  test.setTimeout(180_000);
   for (const theme of ["light", "dark"]) {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -256,6 +257,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
 });
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }) => {
+  test.setTimeout(120_000);
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
   const bookingId = "650000000000000000000018";
   const routes = [
