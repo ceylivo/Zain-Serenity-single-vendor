@@ -278,7 +278,11 @@ test("room catalogue service failures show a retry state instead of a false empt
 });
 
 test("gallery renders seeded local imagery, category filters and an accessible lightbox", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/gallery");
+  const intro = page.locator(".still-gallery-intro");
+  await expect(intro).toBeVisible();
+  await expect.poll(async () => (await intro.boundingBox())?.width || 0).toBeGreaterThan(300);
   const tiles = page.locator(".still-gallery-tile");
   await expect(tiles).toHaveCount(4);
   await expect(page.locator(".still-gallery-tile-image").first()).toBeVisible();
