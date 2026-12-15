@@ -438,3 +438,17 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
 });
+
+test("admin dashboard uses the approved editorial heading and keeps KPI values on one line", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  await page.goto("/admin");
+  const heading = page.getByRole("heading", { name: /Good morning\./i });
+  await expect(heading).toBeVisible();
+  await expect(heading).toContainText("Here's the picture.");
+  const values = page.locator(".still-dashboard-metric-value");
+  await expect(values.first()).toBeVisible();
+  await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
+    const style = getComputedStyle(node);
+    return style.whiteSpace === "nowrap" && node.scrollWidth <= node.clientWidth + 1;
+  }))).toBeTruthy();
+});
