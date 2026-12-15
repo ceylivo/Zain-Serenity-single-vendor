@@ -43,7 +43,7 @@ body{min-width:320px;overflow-x:clip}
 .sola-homepage .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .sola-homepage .hero-search{position:absolute;right:32px;top:50%;bottom:auto;left:auto;transform:translateY(-10%);width:275px;max-width:calc(100% - 48px);border:1px solid rgba(241,239,230,.22);border-radius:22px;padding:22px;background:rgba(14,21,16,.36);backdrop-filter:blur(18px);z-index:4}
 .sola-homepage .hero-search h3{color:var(--paper);font:400 25px/1.1 var(--display);margin:12px 0 16px}
-.sola-homepage .hero-search .still-search-panel{display:grid;grid-template-columns:1fr;gap:11px}
+.sola-homepage .hero-search .still-search-panel{display:grid!important;grid-template-columns:1fr;gap:11px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
 .sola-homepage .hero-search .still-search-panel>*{min-width:0}
 .sola-homepage .hero-search .still-search-panel label{color:rgba(241,239,230,.65);font:9px var(--mono);letter-spacing:.13em;text-transform:uppercase}
 .sola-homepage .hero-search .still-search-panel :where(input,select){min-width:0;width:100%;min-height:42px;padding:9px 10px;border:1px solid rgba(241,239,230,.22)!important;border-radius:9px;background:rgba(241,239,230,.08)!important;color:var(--paper)!important;font-size:12px}
@@ -66,7 +66,7 @@ body{min-width:320px;overflow-x:clip}
 .sola-homepage .why-card h3{font-size:clamp(22px,2.2vw,29px)}
 .sola-homepage .search-band{padding:30px 0}
 .sola-homepage .search-band-inner{grid-template-columns:minmax(190px,1.1fr) repeat(3,minmax(0,1fr)) auto;gap:12px}
-.sola-homepage .search-band .still-search-panel{display:contents}
+.sola-homepage .search-band .still-search-panel{display:contents!important;grid-template-columns:none!important;gap:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
 .sola-homepage .search-band .still-search-panel>*{min-width:0}
 .sola-homepage .search-band .still-search-panel label{display:block;margin-bottom:6px}
 .sola-homepage .search-band .still-search-panel :where(input,select){width:100%;min-width:0;min-height:45px;border:1px solid rgba(23,33,27,.24)!important;border-radius:10px;padding:10px 11px;background:rgba(251,250,245,.55)!important;color:var(--forest)!important}
