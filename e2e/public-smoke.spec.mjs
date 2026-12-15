@@ -84,6 +84,7 @@ test("health endpoint reports database readiness without caching", async ({ requ
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }, testInfo) => {
   test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const routes = [
     { path: "/", screen: "home" },
     { path: "/about", screen: "about" },
@@ -101,12 +102,13 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
     { path: "/cookie-preferences", screen: "cookie-preferences" },
   ];
   for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const item of routes) {
         const response = await page.goto(item.path);
         expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
-        await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
         await expect(page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')).toHaveCount(0, { timeout: 15000 });
         await expect.poll(
