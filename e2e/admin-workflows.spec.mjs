@@ -195,7 +195,7 @@ test("admin room and housekeeping changes respect an active booking lock", async
   expect(task.status()).toBe(409);
 });
 
-test("admin login, all private admin routes and guest reservation documents remain contained on mobile", async ({ page }) => {
+test("admin login and all private admin routes remain contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/admin/login");
   await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
@@ -203,7 +203,7 @@ test("admin login, all private admin routes and guest reservation documents rema
     () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
   ).toBeLessThanOrEqual(320);
 
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   await page.goto("/admin/bookings");
   const exportLink = page.getByRole("link", { name: "Export CSV" });
   await expect(exportLink).toBeVisible();
@@ -247,13 +247,13 @@ test("admin login, all private admin routes and guest reservation documents rema
 });
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
   await page.setViewportSize({ width: 320, height: 740 });
   const bookingId = "650000000000000000000018";
   const routes = [
     { path: "/my-bookings", screen: "my-bookings", selector: ".still-my-bookings-page" },
     { path: "/my-bookings/" + bookingId, screen: "guest-booking-detail", selector: ".still-guest-booking-detail" },
-    { path: "/my-bookings/" + bookingId + "/voucher", screen: "voucher", selector: ".still-voucher" },
+    { path: "/my-bookings/" + bookingId + "/voucher", screen: "voucher", selector: ".booking-voucher article.still-voucher" },
   ];
 
   for (const theme of ["light", "dark"]) {
@@ -261,7 +261,7 @@ test("guest booking history, reservation detail and printable voucher are respon
       await page.goto(route.path);
       await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
       await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
-      await expect(page.locator(route.selector)).toBeVisible();
+      await expect(page.locator(route.selector).last()).toBeVisible();
       await expect.poll(
         () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
         { message: route.path + " should not overflow horizontally in " + theme + " mode" }
@@ -274,7 +274,7 @@ test("admin workspace exposes and persists the shared appearance control", async
   await page.goto("/admin/login");
   await page.evaluate(() => window.localStorage.removeItem("still-theme"));
   await page.reload();
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
   const themeToggle = page.locator(".still-topbar [data-theme-toggle]");
   await expect(themeToggle).toBeVisible();
   const current = await page.locator("html").getAttribute("data-theme");
@@ -289,7 +289,7 @@ test("admin workspace exposes and persists the shared appearance control", async
 
 
 test("admin primary lists show retry states instead of false empty results on API failure", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   const routes = [
     { path: "**/api/bookings", page: "/admin/bookings", title: /reservations unavailable/i },
     { path: "**/api/admin/users*", page: "/admin/users", title: /guest accounts unavailable/i },
