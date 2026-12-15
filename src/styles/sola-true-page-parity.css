@@ -2408,3 +2408,46 @@ html[data-theme="dark"] .still-booking-page .still-booking-date-input {
     width:min(590px,100%)!important;
   }
 }
+
+
+
+/* Admin dashboard editorial header and metric-value fit. */
+.admin-reference-page .still-dashboard-heading-copy { min-width:0; }
+.admin-reference-page .still-dashboard-heading-copy>.eyebrow {
+  margin:0 0 11px;color:var(--st-clay-coral)!important;
+  font:8px var(--st-mono);letter-spacing:.16em;text-transform:uppercase;
+}
+.admin-reference-page .still-dashboard-page-heading {
+  margin:0 0 9px;
+  color:var(--st-forest-ink)!important;
+  font:400 clamp(40px,4.8vw,66px)/.94 var(--st-serif)!important;
+  letter-spacing:-.06em;
+}
+.admin-reference-page .still-dashboard-page-heading em {
+  color:var(--st-clay-coral);font-style:italic;
+}
+.admin-reference-page .still-dashboard-page-description {
+  max-width:620px;margin:0;color:var(--st-muted-ink)!important;
+  font-size:12px;line-height:1.75;
+}
+.admin-reference-page .still-dashboard-metric-label {
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  color:var(--st-muted-ink)!important;
+  font:7px/1.35 var(--st-mono)!important;letter-spacing:.1em;
+  white-space:nowrap;word-break:normal;overflow-wrap:normal;
+}
+.admin-reference-page .still-dashboard-metric-value {
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  color:var(--st-forest-ink)!important;
+  font:400 clamp(17px,1.65vw,25px)/1 var(--st-serif)!important;
+  letter-spacing:-.035em;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.admin-reference-page .still-dashboard-metric-sub {
+  color:var(--st-muted-ink)!important;font-size:9px;line-height:1.4;
+}
+@media(max-width:760px) {
+  .admin-reference-page .still-dashboard-page-heading { font-size:clamp(36px,8vw,54px)!important; }
+  .admin-reference-page .still-dashboard-metric-label { font-size:6.5px!important; }
+  .admin-reference-page .still-dashboard-metric-value { font-size:clamp(17px,3vw,22px)!important; }
+}
