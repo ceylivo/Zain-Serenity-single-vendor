@@ -117,7 +117,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
     { path: "/about", screen: "about" },
     { path: "/contact", screen: "contact" },
     { path: "/gallery", screen: "gallery" },
-    { path: "/booking", screen: "booking" },
+    { path: "/booking?roomId=650000000000000000000005&checkIn=2027-03-20&checkOut=2027-03-21&guests=2", screen: "booking" },
     { path: "/rooms", screen: "rooms" },
     { path: "/rooms/650000000000000000000005", screen: "room-detail" },
     { path: "/login", screen: "login" },
@@ -275,4 +275,17 @@ test("room catalogue service failures show a retry state instead of a false empt
   await retry.click();
   await expect(page.getByRole("link", { name: "View details for E2E Test Room" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Room catalogue unavailable." })).toHaveCount(0);
+});
+
+test("gallery renders seeded local imagery, category filters and an accessible lightbox", async ({ page }) => {
+  await page.goto("/gallery");
+  const tiles = page.locator(".still-gallery-tile");
+  await expect(tiles).toHaveCount(4);
+  await expect(page.locator(".still-gallery-tile-image").first()).toBeVisible();
+  await tiles.first().click();
+  await expect(page.getByRole("dialog", { name: "Gallery image preview" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Gallery image preview" })).toHaveCount(0);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(tiles).toHaveCount(9);
 });
