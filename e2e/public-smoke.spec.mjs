@@ -289,3 +289,14 @@ test("gallery renders seeded local imagery, category filters and an accessible l
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(tiles).toHaveCount(9);
 });
+
+test("room 3D concept stays present without external HDRI services", async ({ page }) => {
+  await page.route("https://**", (route) => route.abort());
+  await page.goto("/rooms/650000000000000000000005");
+  const viewer = page.locator(".still-room-3d-viewer").first();
+  await expect(viewer).toBeVisible();
+  await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
+  await expect.poll(async () => {
+    return await viewer.locator("canvas").count() + await viewer.locator(".still-room-3d-fallback").count();
+  }).toBeGreaterThan(0);
+});
