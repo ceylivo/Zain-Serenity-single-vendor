@@ -369,13 +369,13 @@ test("guest reservation workspace distinguishes API outages from an empty bookin
     body: JSON.stringify({ error: "E2E reservation service outage" }),
   }));
   await page.goto("/my-bookings");
-  await expect(page.getByRole("alert")).toContainText("E2E reservation service outage");
+  await expect(page.locator(".still-bookings-feedback.is-error")).toContainText("E2E reservation service outage");
   await expect(page.getByText(/No reservations yet/i)).toHaveCount(0);
   const retry = page.getByRole("button", { name: /try again/i });
   await expect(retry).toBeVisible();
   await page.unroute("**/api/bookings");
   await retry.click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator(".still-bookings-feedback.is-error")).toHaveCount(0);
   await expect(page.getByText("E2E Test Room").first()).toBeVisible();
 });
 
