@@ -203,6 +203,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
       await page.goto("/admin/login");
       await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
       await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15000 });
       await expect.poll(
         () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
         { message: "admin login should not overflow at " + width + "px in " + theme + " mode" }
@@ -253,6 +254,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+        await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
@@ -286,6 +288,7 @@ test("guest booking history, reservation detail and printable voucher are respon
         await page.evaluate((appearance) => { document.documentElement.dataset.theme = appearance; }, theme);
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(route.selector).last()).toBeVisible();
+        await expect(page.locator('[aria-busy="true"], .still-my-bookings-loading')).toHaveCount(0, { timeout: 15000 });
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
