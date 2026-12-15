@@ -369,3 +369,17 @@ test("guest reservation workspace distinguishes API outages from an empty bookin
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByText("E2E Test Room").first()).toBeVisible();
 });
+
+test("guest voucher keeps its booking facts readable and hides navigation controls in print layout", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
+  await page.goto("/my-bookings/650000000000000000000018/voucher");
+  await expect(page.locator(".still-voucher-document")).toBeVisible();
+  await expect(page.getByText("Dedicated printable voucher E2E fixture")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeHidden();
+  await expect(page.locator(".still-voucher-document")).toBeVisible();
+  await expect(page.locator(".still-voucher-reference")).toContainText("00000018");
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
+});
