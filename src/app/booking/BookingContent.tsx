@@ -265,11 +265,13 @@ export default function BookingContent() {
         </Link>
 
         <div className="content-grid booking-content-grid">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="booking-room-summary detail-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6 mb-8"
+        <motion.aside
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="booking-room-summary detail-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6"
+          aria-label="Reservation summary"
         >
+          <p className="eyebrow">RESERVATION SUMMARY</p>
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="relative h-32 w-full overflow-hidden rounded-xl bg-[var(--st-paper-muted)] sm:w-48">
               {roomImage ? (
@@ -312,7 +314,39 @@ export default function BookingContent() {
               </div>
             </div>
           </div>
-        </motion.div>
+          <div className="still-booking-price-summary">
+            <p className="eyebrow">PRICE BREAKDOWN</p>
+            {nights > 0 ? (
+              <div className="still-booking-price-lines" aria-live="polite">
+                <div><span>{money(pricePerNight)} × {nights} night{nights !== 1 ? "s" : ""}</span><strong>{money(roomSubtotal)}</strong></div>
+                {selectedAddOns.map((item) => (
+                  <div key={item.id}>
+                    <span>{item.name}</span>
+                    <strong>{money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</strong>
+                  </div>
+                ))}
+                <div><span>Taxes &amp; fees ({propertySettings.taxRate}%)</span><strong>{money(tax)}</strong></div>
+                <div className="still-booking-price-total"><span>Total</span><strong>{money(total)}</strong></div>
+              </div>
+            ) : (
+              <p className="still-booking-price-empty">Choose check-in and check-out dates to calculate your stay total.</p>
+            )}
+          </div>
+          <div className="still-booking-policy">
+            <button type="button" onClick={() => setShowPolicy(!showPolicy)} aria-expanded={showPolicy}>
+              <span><Info size={15} aria-hidden="true" /> Cancellation policy</span>
+              <motion.span animate={{ rotate: showPolicy ? 180 : 0 }} transition={{ duration: 0.2 }}><ChevronDown size={16} /></motion.span>
+            </button>
+            <AnimatePresence>
+              {showPolicy && (
+                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+                  {propertySettings.cancellationPolicy}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
+          <p className="still-booking-payment-note">This is a reservation request. Payment is not processed through a gateway on this website.</p>
+        </motion.aside>
 
         <motion.form
           onSubmit={handleSubmit}
@@ -431,54 +465,7 @@ export default function BookingContent() {
             />
           </div>
 
-          {nights > 0 && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="bg-teal-50/60 backdrop-blur-sm border border-teal-100 rounded-2xl p-5 space-y-3"
-            >
-              <div className="flex justify-between text-gray-600">
-                <span>{money(pricePerNight)} × {nights} night{nights !== 1 ? "s" : ""}</span>
-                <span>{money(roomSubtotal)}</span>
-              </div>
-              {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>{money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</span></div>)}
-              <div className="flex justify-between text-gray-600">
-                <span>Taxes & fees ({propertySettings.taxRate}%)</span>
-                <span>{money(tax)}</span>
-              </div>
-              <hr className="border-teal-200" />
-              <div className="flex justify-between font-bold text-lg text-teal-800">
-                <span>Total</span>
-                <span>{money(total)}</span>
-              </div>
-            </motion.div>
-          )}
 
-          <div className="bg-amber-50/70 border border-amber-100 rounded-xl p-4">
-            <button
-              type="button"
-              onClick={() => setShowPolicy(!showPolicy)}
-              className="flex items-center gap-2 text-amber-700 font-medium text-sm w-full"
-            >
-              <Info size={16} />
-              Cancellation Policy
-              <motion.span animate={{ rotate: showPolicy ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <ChevronDown size={16} />
-              </motion.span>
-            </button>
-            <AnimatePresence>
-              {showPolicy && (
-                <motion.p
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="text-sm text-amber-600 mt-2 leading-relaxed"
-                >
-                  {propertySettings.cancellationPolicy}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </div>
 
           <AnimatePresence>
             {error && (
