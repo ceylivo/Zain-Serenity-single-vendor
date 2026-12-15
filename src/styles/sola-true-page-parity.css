@@ -2451,3 +2451,41 @@ html[data-theme="dark"] .still-booking-page .still-booking-date-input {
   .admin-reference-page .still-dashboard-metric-label { font-size:6.5px!important; }
   .admin-reference-page .still-dashboard-metric-value { font-size:clamp(17px,3vw,22px)!important; }
 }
+
+
+
+.still-room-3d-loading {
+  display:grid!important;
+  width:min(280px,calc(100vw - 48px));
+  padding:24px 26px!important;
+  border:1px solid rgba(217,222,211,.9)!important;
+  border-radius:18px!important;
+  background:rgba(251,250,245,.94)!important;
+  color:#17211B!important;
+  box-shadow:0 18px 52px rgba(14,21,16,.16)!important;
+  text-align:center;
+}
+.still-room-3d-loading>div:first-child {
+  width:34px;height:34px;margin:0 auto 14px;
+  border:2px solid #D9DED3!important;
+  border-top-color:#E47A5F!important;
+  border-radius:50%;
+}
+.still-room-3d-loading p:first-of-type {
+  margin:0 0 12px;
+  color:#17211B!important;
+  font:400 21px/1.1 var(--st-serif)!important;
+}
+.still-room-3d-loading p:last-child {
+  margin:8px 0 0;
+  color:#58635A!important;
+  font:8px var(--st-mono)!important;
+  letter-spacing:.12em;
+}
+.still-room-3d-loading>div:nth-of-type(2) {
+  width:100%!important;height:4px!important;
+  border-radius:99px;background:#E8E7DC!important;overflow:hidden;
+}
+.still-room-3d-loading>div:nth-of-type(2)>div {
+  border-radius:inherit;background:#D9FB62!important;
+}
