@@ -138,6 +138,9 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
         await expect(page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')).toHaveCount(0, { timeout: 15000 });
+        if (item.screen === "room-detail") {
+          await expect(page.locator(".still-room-3d-loading")).toHaveCount(0, { timeout: 12_000 });
+        }
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
