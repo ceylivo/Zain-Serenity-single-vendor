@@ -465,14 +465,17 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
     height:auto!important;
     max-height:none!important;
   }
+  .sola-homepage .hero-search {
+    bottom:56px!important;
+  }
 }
 
 /* Closed mobile admin navigation must leave no visible drawer edge behind. */
-.admin-theme > aside[aria-label="Mobile property navigation"][aria-hidden="true"] {
-  visibility:hidden;
-  pointer-events:none;
+aside[aria-label="Mobile property navigation"][aria-hidden="true"] {
+  visibility:hidden!important;
+  pointer-events:none!important;
 }
-.admin-theme > aside[aria-label="Mobile property navigation"][aria-hidden="false"] {
-  visibility:visible;
-  pointer-events:auto;
+aside[aria-label="Mobile property navigation"][aria-hidden="false"] {
+  visibility:visible!important;
+  pointer-events:auto!important;
 }
