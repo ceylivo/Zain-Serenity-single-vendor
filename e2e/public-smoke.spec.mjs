@@ -363,3 +363,19 @@ test("homepage featured collection renders three active room cards with local ph
   );
   expect(loadedImages).toBeTruthy();
 });
+
+
+test("unknown public routes such as /asd render the designed 404 at every responsive breakpoint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto("/asd");
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
+      await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+    }
+  }
+});
