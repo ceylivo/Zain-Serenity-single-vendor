@@ -475,7 +475,7 @@ export default function RoomDetailContent({
               {room.size && (
                 <div className="still-room-detail-spec">
                   <Ruler size={16} className="still-room-detail-spec-icon" />
-                  <span>{room.size}{/sq\\.?\\s*ft|m²|m2/i.test(room.size) ? "" : " sq. ft."}</span>
+                  <span>{room.size}{/sq\.?\s*ft|m²|m2/i.test(room.size) ? "" : " sq. ft."}</span>
                 </div>
               )}
               {room.roomType && (
