@@ -147,6 +147,9 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         ).toBeLessThanOrEqual(width);
         if (width === 375 || width === 1440) {
           await revealPageForScreenshot(page);
+          if (item.screen === "room-detail") {
+            await expect(page.locator(".still-room-3d-loading")).toHaveCount(0, { timeout: 12_000 });
+          }
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
             fullPage: true,
