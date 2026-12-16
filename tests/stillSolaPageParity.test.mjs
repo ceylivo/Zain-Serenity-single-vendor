@@ -152,3 +152,10 @@ test("responsive overflow is not hidden by global horizontal clipping", async ()
   assert.doesNotMatch(uxCss, /\.still-public-main\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(adminLayout, /overflow-x-(?:clip|hidden)/);
 });
+
+test("hero and secondary availability search layouts remain separately scoped", async () => {
+  const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
+  const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
+  assert.doesNotMatch(uxCss, /^\.still-search-panel\s*\{\s*display\s*:\s*grid!important;\s*grid-template-columns:/m);
+  assert.match(routeCss, /\.sola-homepage \.hero-search \.still-search-panel\s*\{[^}]*grid-template-columns:1fr/s);
+});
