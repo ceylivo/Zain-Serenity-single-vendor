@@ -466,3 +466,13 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
     max-height:none!important;
   }
 }
+
+/* Closed mobile admin navigation must leave no visible drawer edge behind. */
+.admin-theme > aside[aria-label="Mobile property navigation"][aria-hidden="true"] {
+  visibility:hidden;
+  pointer-events:none;
+}
+.admin-theme > aside[aria-label="Mobile property navigation"][aria-hidden="false"] {
+  visibility:visible;
+  pointer-events:auto;
+}
