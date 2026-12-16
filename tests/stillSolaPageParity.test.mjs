@@ -144,3 +144,11 @@ test("root loading boundary selects a route-specific skeleton for all 39 screens
   assert.match(adminLoginLoading, /still-admin-auth-skeleton/);
   assert.match(adminPrivateLoading, /AdminPageSkeleton/);
 });
+
+test("responsive overflow is not hidden by global horizontal clipping", async () => {
+  const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
+  const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(uxCss, /body\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
+  assert.doesNotMatch(uxCss, /\.still-public-main\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
+  assert.doesNotMatch(adminLayout, /overflow-x-(?:clip|hidden)/);
+});
