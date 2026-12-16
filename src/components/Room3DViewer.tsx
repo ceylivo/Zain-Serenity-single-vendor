@@ -1,5 +1,5 @@
 "use client";
-import { useRef, Suspense, Component } from "react";
+import { useRef, useState, useEffect, Suspense, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   useGLTF,
@@ -39,17 +39,36 @@ function BedModel() {
    ───────────────────────────────────── */
 function LoadingFallback() {
   const { progress } = useProgress();
+  const [stalled, setStalled] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setStalled(true), 8_000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  if (stalled) {
+    return (
+      <Html center>
+        <div className="still-room-3d-stalled" role="status" aria-live="polite" data-testid="room-3d-stalled">
+          <span className="still-room-3d-stalled-kicker">STILL / ROOM PREVIEW</span>
+          <strong>Interactive preview is taking longer than expected.</strong>
+          <p>The room photography and live availability above remain available for your stay planning.</p>
+        </div>
+      </Html>
+    );
+  }
+
   return (
     <Html center>
       <div className="still-room-3d-loading flex flex-col items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl px-8 py-6 shadow-lg border border-white/60" role="status" aria-live="polite">
         <div className="w-8 h-8 border-2 border-teal-300 border-t-teal-600 rounded-full animate-spin mb-4" />
         <p className="text-sm font-medium text-gray-600 mb-3">
-          Loading 3D Room…
+          Loading 3D room preview…
         </p>
         <div className="w-48 h-2 bg-gray-200 rounded-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
-            style={{ width: `${Math.round(progress)}%` }}
+            style={{ width: String(Math.round(progress)) + "%" }}
           />
         </div>
         <p className="text-xs text-gray-500 mt-2">{Math.round(progress)}%</p>
