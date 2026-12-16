@@ -461,7 +461,7 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
 /* Give the mobile hero copy and its stacked booking card separate vertical space. */
 @media(max-width:480px) {
   .sola-homepage .hero {
-    min-height:940px!important;
+    min-height:1040px!important;
     height:auto!important;
     max-height:none!important;
   }
