@@ -457,3 +457,12 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
   .admin-date-range-control { min-height:44px; padding-inline:7px; gap:6px; }
   .admin-date-range-control input { font-size:10px!important; }
 }
+
+/* Give the mobile hero copy and its stacked booking card separate vertical space. */
+@media(max-width:480px) {
+  .sola-homepage .hero {
+    min-height:940px!important;
+    height:auto!important;
+    max-height:none!important;
+  }
+}
