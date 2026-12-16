@@ -286,7 +286,8 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
     for (const width of [320, 375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
-      const guestSelect = page.locator("#stay-search .still-search-guests select");
+      const heroSearch = page.getByRole("complementary", { name: "Find your stay" });
+      const guestSelect = heroSearch.getByLabel("Number of guests");
       await expect(guestSelect).toBeVisible();
       const guestStyle = await guestSelect.evaluate((node) => ({
         color: getComputedStyle(node).color,
