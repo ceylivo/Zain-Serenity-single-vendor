@@ -292,6 +292,9 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await expect(heading).toContainText("Here's the picture.");
           const values = page.locator(".still-dashboard-metric-value");
           await expect(values.first()).toBeVisible();
+          if (width === 320) {
+            await expect.poll(async () => page.locator(".still-dashboard-metric-label").evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).wordBreak === "keep-all"))).toBeTruthy();
+          }
           await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
             return style.whiteSpace === "nowrap" && node.getBoundingClientRect().height <= 30 && node.scrollHeight <= node.clientHeight + 1;
