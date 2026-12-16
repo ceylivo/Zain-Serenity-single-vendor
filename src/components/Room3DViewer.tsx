@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useEffect, useCallback, Suspense, Component } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo, Suspense, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   useGLTF,
