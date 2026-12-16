@@ -135,12 +135,12 @@ test("SOLA token palette and responsive/reduced-motion rules are present", async
 test("root loading boundary selects a route-specific skeleton for all 39 screens", async () => {
   const loader = await readFile(new URL("../src/components/RouteLoadingSkeleton.tsx", import.meta.url), "utf8");
   const rootLoading = await readFile(new URL("../src/app/loading.tsx", import.meta.url), "utf8");
-  const adminSkeleton = await readFile(new URL("../src/components/admin/AdminPageSkeleton.tsx", import.meta.url), "utf8");
+  const adminLoginLoading = await readFile(new URL("../src/app/admin/(public)/login/loading.tsx", import.meta.url), "utf8");
+  const adminPrivateLoading = await readFile(new URL("../src/app/admin/(private)/loading.tsx", import.meta.url), "utf8");
   assert.match(rootLoading, /RouteLoadingSkeleton/);
   for (const screen of ["home", "rooms", "room-detail", "booking", "gallery", "about", "contact", "login", "register", "forgot-password", "reset-password", "my-bookings", "guest-booking-detail", "voucher", "privacy", "terms", "cookie-preferences"]) {
     assert.ok(loader.includes('"'+screen+'"'), "Missing guest skeleton mapping for "+screen);
   }
-  assert.match(loader, /AdminPageSkeleton/);
-  assert.match(adminSkeleton, /Administrator sign in/);
-  assert.match(adminSkeleton, /admin-skeleton-login/);
+  assert.match(adminLoginLoading, /still-admin-auth-skeleton/);
+  assert.match(adminPrivateLoading, /AdminPageSkeleton/);
 });
