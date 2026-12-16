@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useEffect, Suspense, Component } from "react";
+import { useRef, useState, useEffect, useCallback, Suspense, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   useGLTF,
@@ -13,9 +13,10 @@ import * as THREE from "three";
 /* ─────────────────────────────────────
    Bed Model (slight zoom applied)
    ───────────────────────────────────── */
-function BedModel() {
+function BedModel({ onReady }: { onReady: () => void }) {
   const { scene } = useGLTF("/models/bedroom.glb");
   const ref = useRef<THREE.Group>(null!);
+  useEffect(() => { onReady(); }, [onReady]);
 
   useFrame(({ clock }) => {
     if (ref.current) {
@@ -37,14 +38,17 @@ function BedModel() {
 /* ─────────────────────────────────────
    Loading fallback with progress bar
    ───────────────────────────────────── */
-function LoadingFallback() {
+function LoadingFallback({ onStalled }: { onStalled: () => void }) {
   const { progress } = useProgress();
   const [stalled, setStalled] = useState(false);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => setStalled(true), 8_000);
+    const timeout = window.setTimeout(() => {
+      setStalled(true);
+      onStalled();
+    }, 8_000);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [onStalled]);
 
   if (stalled) {
     return (
@@ -81,7 +85,7 @@ function LoadingFallback() {
    Error Boundary – if model fails to load
    ───────────────────────────────────── */
 class ModelErrorBoundary extends Component<
-  { children: React.ReactNode },
+  { children: React.ReactNode; onError: () => void },
   { hasError: boolean }
 > {
   constructor(props: { children: React.ReactNode }) {
@@ -91,6 +95,10 @@ class ModelErrorBoundary extends Component<
 
   static getDerivedStateFromError() {
     return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
   }
 
   render() {
@@ -113,16 +121,21 @@ class ModelErrorBoundary extends Component<
    Main 3D Viewer Component
    ───────────────────────────────────── */
 export default function Room3DViewer() {
+  const [previewState, setPreviewState] = useState<"loading" | "ready" | "stalled" | "error">("loading");
+  const handleReady = useCallback(() => setPreviewState("ready"), []);
+  const handleStalled = useCallback(() => setPreviewState((current) => current === "loading" ? "stalled" : current), []);
+  const handleError = useCallback(() => setPreviewState("error"), []);
+
   return (
-    <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
-      <ModelErrorBoundary>
+    <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group" data-preview-state={previewState}>
+      <ModelErrorBoundary onError={handleError}>
         <Canvas
           camera={{ position: [2.6, 1.3, 4.5], fov: 40 }}   // ⬅️ slight zoom in
           dpr={[1, 2]}
           shadows
           style={{ background: "transparent" }}
         >
-          <Suspense fallback={<LoadingFallback />}>
+          <Suspense fallback={<LoadingFallback onStalled={handleStalled} />}>
             <ambientLight intensity={0.6} />
             <directionalLight
               position={[10, 10, 5]}
@@ -138,7 +151,7 @@ export default function Room3DViewer() {
               far={4}
             />
             <hemisphereLight args={["#F1EFE6", "#223129", 1.15]} />
-            <BedModel />
+            <BedModel onReady={handleReady} />
             <OrbitControls
               enableZoom={true}
               enablePan={false}
