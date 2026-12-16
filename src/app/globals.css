@@ -12,3 +12,4 @@
 
 /* A consistent, quiet reveal curve for the existing Framer Motion components. */
 :root { --still-ease:cubic-bezier(.2,.72,.2,1); }
+@import "../styles/sola-ux-completion.css";
