@@ -296,13 +296,13 @@ html[data-theme=dark] .admin-theme .still-topbar .still-logo-dark{display:block!
 
 
 /* Homepage collection controls share the same surface and accent in both themes. */
-.still-featured-rooms :where(button.bg-white\\/90,button.bg-white\\/80) {
+.still-featured-rooms :where(button.bg-white\/90,button.bg-white\/80) {
   background:var(--panel) !important;
   color:var(--text) !important;
   border:1px solid var(--border) !important;
   box-shadow:var(--shadow-sm) !important;
 }
-.still-featured-rooms :where(button.bg-white\\/90,button.bg-white\\/80):hover {
+.still-featured-rooms :where(button.bg-white\/90,button.bg-white\/80):hover {
   background:var(--panel-2) !important;
   color:var(--text) !important;
   border-color:var(--coral) !important;
@@ -352,7 +352,7 @@ html[data-theme=dark] .still-featured-rooms .room-cards .still-room-card .room-d
 
 
 /* Admin filter surfaces and neutral information hierarchy adapt to both themes. */
-.admin-reference-page .admin-route :where(.bg-white,.bg-white\\/80,.bg-white\\/90) {
+.admin-reference-page .admin-route :where(.bg-white,.bg-white\/80,.bg-white\/90) {
   background-color:var(--panel,#FBFAF5) !important;
   color:var(--text,#17211B) !important;
   border-color:var(--border,#D9DED3) !important;
@@ -372,8 +372,8 @@ html[data-theme=dark] .still-featured-rooms .room-cards .still-room-card .room-d
   border-color:var(--border,#D9DED3) !important;
 }
 .admin-reference-page .admin-route :where(.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl) { box-shadow:var(--shadow-sm,0 10px 30px rgba(23,33,27,.07)) !important; }
-.admin-reference-page .admin-route .sm\\:hidden > div,
-.admin-reference-page .admin-route .hidden.sm\\:block > div {
+.admin-reference-page .admin-route .sm\:hidden > div,
+.admin-reference-page .admin-route .hidden.sm\:block > div {
   color:var(--text);
 }
 .admin-reference-page .admin-route .admin-toolbar :where(input,select) {
