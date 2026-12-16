@@ -278,7 +278,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   ];
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         const routeResponse = await page.goto(route.path);
@@ -365,7 +365,7 @@ test("guest booking history, reservation detail and printable voucher are respon
 
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         const routeResponse = await page.goto(route.path);
