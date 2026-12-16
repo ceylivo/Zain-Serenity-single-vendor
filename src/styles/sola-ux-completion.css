@@ -459,30 +459,30 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
 }
 
 
-/* Hero search contains three fields and one action; keep them on one row on desktop. */
-.still-search-panel {
+/* The wide secondary search band uses a horizontal three-field layout; the hero card stays stacked. */
+.search-band .still-search-panel {
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(120px,.78fr) auto!important;
   align-items:center!important;
 }
-.still-search-panel>div { min-width:0; }
+.search-band .still-search-panel>div { min-width:0; }
 @media(max-width:767px) {
-  .still-search-panel {
+  .search-band .still-search-panel {
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
     align-items:stretch!important;
     gap:10px!important;
   }
-  .still-search-panel>div:nth-child(3) { min-width:0; }
-  .still-search-panel>button[type=submit] { width:100%; min-width:0; }
+  .search-band .still-search-panel>div:nth-child(3) { min-width:0; }
+  .search-band .still-search-panel>button[type=submit] { width:100%; min-width:0; }
 }
 @media(max-width:420px) {
-  .still-search-panel {
+  .search-band .still-search-panel {
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
     padding:12px!important;
     gap:8px!important;
   }
-  .still-search-panel>div:nth-child(3) { grid-column:1; }
-  .still-search-panel>button[type=submit] { grid-column:2; }
+  .search-band .still-search-panel>div:nth-child(3) { grid-column:1; }
+  .search-band .still-search-panel>button[type=submit] { grid-column:2; }
 }
 
 
