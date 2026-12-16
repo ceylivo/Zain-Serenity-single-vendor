@@ -286,6 +286,17 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+        if (route.screen === "admin-dashboard" && width <= 768) {
+          const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
+          await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
+          await expect(mobileSidebar).toHaveCSS("visibility", "hidden");
+          await page.getByRole("button", { name: "Open sidebar" }).click();
+          await expect(mobileSidebar).toHaveAttribute("aria-hidden", "false");
+          await expect(mobileSidebar).toHaveCSS("visibility", "visible");
+          await page.getByRole("button", { name: "Close navigation menu" }).click();
+          await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
+          await expect(mobileSidebar).toHaveCSS("visibility", "hidden");
+        }
         if (route.screen === "admin-dashboard") {
           const heading = page.getByRole("heading", { name: /Good morning\./i });
           await expect(heading).toBeVisible();
