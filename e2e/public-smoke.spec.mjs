@@ -326,7 +326,7 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
 test("homepage availability search uses the full reference grid on desktop and stays contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  const fields = page.locator("#stay-search .still-search-panel > .still-search-field");
+  const fields = page.locator("#stay-search .still-search-panel > .still-search-checkin, #stay-search .still-search-panel > .still-search-checkout, #stay-search .still-search-panel > .still-search-guests");
   await expect(fields).toHaveCount(3);
   const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
     const rect = node.getBoundingClientRect();
