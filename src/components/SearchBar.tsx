@@ -68,6 +68,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
         <DatePicker
           id={checkInId}
           aria-label="Check-in date"
+          portalId={`${checkInId}-portal`}
           selected={checkIn}
           onChange={(date: Date | null) => {
             setCheckIn(date);
@@ -120,6 +121,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
         <DatePicker
           id={checkOutId}
           aria-label="Check-out date"
+          portalId={`${checkOutId}-portal`}
           selected={checkOut}
           onChange={(date: Date | null) => {
             setCheckOut(date);
