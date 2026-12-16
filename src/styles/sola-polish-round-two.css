@@ -200,3 +200,6 @@ html[data-theme=dark] .still-room-detail .still-room-3d-viewer{background:radial
  .admin-reference-page .still-dashboard-metric-label{font-size:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.still-room-detail .still-room-3d-viewer *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.still-about-content .still-about-primary-link,.still-about-content .still-about-cta-button{background:#D9FB62!important;color:#17211B!important;border-color:#D9FB62!important;text-shadow:none!important}
+.still-about-content .still-about-primary-link:hover,.still-about-content .still-about-cta-button:hover{background:#17211B!important;color:#F1EFE6!important;border-color:#17211B!important}
