@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 
 function describeRoute(pathname: string) {
+  if (pathname === "/admin/login") return { title: "Administrator sign in", label: "SECURE ACCESS / ADMIN", description: "Preparing secure access to the property workspace.", kind: "login" };
   if (pathname === "/admin") return { title: "Property overview", label: "OPERATIONS / OVERVIEW", description: "A live view of reservations, room readiness and guest activity.", kind: "dashboard" };
   if (pathname.startsWith("/admin/bookings")) return { title: pathname.includes("/bookings/") ? "Reservation details" : "Reservations", label: "GUEST OPERATIONS / BOOKINGS", description: "Review arrivals, departures, booking status and guest requests.", kind: "table" };
   if (pathname.startsWith("/admin/rooms/new") || pathname.includes("/edit")) return { title: "Room editor", label: "PROPERTY / ROOM INVENTORY", description: "Room details, availability, rates and guest-facing information.", kind: "form" };
@@ -32,7 +33,8 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 export default function AdminPageSkeleton() {
   const pathname = usePathname();
   const page = describeRoute(pathname || "/admin");
-  const isDashboard = page.kind === "dashboard";\n  const isLogin = page.kind === "login";
+  const isDashboard = page.kind === "dashboard";
+  const isLogin = page.kind === "login";
   const isForm = page.kind === "form";
   const isCards = page.kind === "cards" || page.kind === "gallery" || page.kind === "guide";
   const showToolbar = !["form", "board", "guide", "login"].includes(page.kind);
@@ -51,7 +53,16 @@ export default function AdminPageSkeleton() {
         <SkeletonBlock className="admin-skeleton-action" />
       </header>
 
-      {isLogin ? (\n        <div className="admin-skeleton-login admin-skeleton-panel">\n          <SkeletonBlock className="w-36 h-5" />\n          <SkeletonBlock className="w-56 max-w-full h-8" />\n          <SkeletonBlock className="w-full h-12" />\n          <SkeletonBlock className="w-full h-12" />\n          <SkeletonBlock className="w-full h-12" />\n          <SkeletonBlock className="w-32 mx-auto" />\n        </div>\n      ) : isDashboard && (
+      {isLogin ? (
+        <div className="admin-skeleton-login admin-skeleton-panel">
+          <SkeletonBlock className="w-36 h-5" />
+          <SkeletonBlock className="w-56 max-w-full h-8" />
+          <SkeletonBlock className="w-full h-12" />
+          <SkeletonBlock className="w-full h-12" />
+          <SkeletonBlock className="w-full h-12" />
+          <SkeletonBlock className="w-32 mx-auto" />
+        </div>
+      ) : isDashboard && (
         <div className="admin-skeleton-metrics">
           {Array.from({ length: 4 }, (_, index) => (
             <article className="admin-skeleton-panel" key={index}>
