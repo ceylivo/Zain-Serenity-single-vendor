@@ -59,15 +59,12 @@ export default function RoomsPage() {
   const checkOut = searchParams.get("checkOut") || "";
   const guests = searchParams.get("guests") || "";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
-  const [draftCheckIn, setDraftCheckIn] = useState(checkIn);
-  const [draftCheckOut, setDraftCheckOut] = useState(checkOut);
+  const currentDatesKey = `${checkIn}::${checkOut}`;
+  const [dateDraft, setDateDraft] = useState({ key: currentDatesKey, checkIn, checkOut });
+  const draftCheckIn = dateDraft.key === currentDatesKey ? dateDraft.checkIn : checkIn;
+  const draftCheckOut = dateDraft.key === currentDatesKey ? dateDraft.checkOut : checkOut;
   const nowForDateInput = new Date();
   const todayDateKey = `${nowForDateInput.getFullYear()}-${String(nowForDateInput.getMonth() + 1).padStart(2, "0")}-${String(nowForDateInput.getDate()).padStart(2, "0")}`;
-
-  useEffect(() => {
-    setDraftCheckIn(checkIn);
-    setDraftCheckOut(checkOut);
-  }, [checkIn, checkOut]);
 
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
@@ -144,8 +141,7 @@ export default function RoomsPage() {
 
   const clearDates = () => {
     setSearchError("");
-    setDraftCheckIn("");
-    setDraftCheckOut("");
+    setDateDraft({ key: currentDatesKey, checkIn: "", checkOut: "" });
     router.replace("/rooms");
   };
 
@@ -234,14 +230,13 @@ export default function RoomsPage() {
               <span>CHECK-IN</span>
               <input type="date" name="checkIn" value={draftCheckIn} min={todayDateKey} onChange={(event) => {
                 const nextDate = event.target.value;
-                setDraftCheckIn(nextDate);
-                if (draftCheckOut && nextDate >= draftCheckOut) setDraftCheckOut("");
+                setDateDraft({ key: currentDatesKey, checkIn: nextDate, checkOut: draftCheckOut && nextDate >= draftCheckOut ? "" : draftCheckOut });
                 setSearchError("");
               }} required aria-label="Check-in date" />
             </label>
             <label>
               <span>CHECK-OUT</span>
-              <input type="date" name="checkOut" value={draftCheckOut} min={draftCheckIn || todayDateKey} onChange={(event) => { setDraftCheckOut(event.target.value); setSearchError(""); }} required aria-label="Check-out date" />
+              <input type="date" name="checkOut" value={draftCheckOut} min={draftCheckIn || todayDateKey} onChange={(event) => { setDateDraft({ key: currentDatesKey, checkIn: draftCheckIn, checkOut: event.target.value }); setSearchError(""); }} required aria-label="Check-out date" />
             </label>
             <label>
               <span>GUESTS</span>

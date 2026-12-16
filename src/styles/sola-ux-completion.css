@@ -131,7 +131,7 @@ html[data-theme=dark] .admin-theme .still-topbar .still-logo-dark{display:block!
 .admin-reference-page .metric-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;gap:10px!important}
 .admin-reference-page .metric-grid>*{min-width:0}.admin-reference-page .metric-grid .metric,.admin-reference-page .metric-grid .still-dashboard-metric{min-width:0;min-height:96px;padding:13px!important;display:flex;align-items:center;gap:9px}
 .admin-reference-page .still-dashboard-metric-label{display:block;max-width:100%;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(8px,.58vw,10px)!important;line-height:1.35!important;letter-spacing:.07em!important}
-.admin-reference-page .still-dashboard-metric-value{display:block;max-width:100%;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(16px,1.35vw,25px)!important;line-height:1.12!important}
+.admin-reference-page .still-dashboard-metric-value{display:block;max-width:100%;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;overflow-wrap:normal;font-size:clamp(15px,1.2vw,23px)!important;line-height:1.12!important}
 .admin-reference-page .still-dashboard-metric-icon{width:34px!important;height:34px!important;flex:0 0 34px;border-radius:11px!important}
 .admin-reference-page .admin-route :where(.table-wrap,.table-scroll,.overflow-x-auto){max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:14px}
 .admin-reference-page .admin-route table,.admin-reference-page .admin-dashboard-page table{width:100%;min-width:520px!important;table-layout:auto}
