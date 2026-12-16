@@ -293,3 +293,59 @@ html[data-theme=dark] .admin-theme .still-topbar .still-logo-dark{display:block!
  .still-dashboard-range-field input { width:100%; min-width:0; }
  .still-dashboard-range-apply { grid-column:1/-1; width:100%; }
 }
+
+
+/* Homepage collection controls share the same surface and accent in both themes. */
+.still-featured-rooms :where(button.bg-white\\/90,button.bg-white\\/80) {
+  background:var(--panel) !important;
+  color:var(--text) !important;
+  border:1px solid var(--border) !important;
+  box-shadow:var(--shadow-sm) !important;
+}
+.still-featured-rooms :where(button.bg-white\\/90,button.bg-white\\/80):hover {
+  background:var(--panel-2) !important;
+  color:var(--text) !important;
+  border-color:var(--coral) !important;
+}
+.still-featured-rooms .room-cards .still-room-card { min-width:0; }
+.still-featured-rooms .room-cards .still-room-card .room-details-link {
+  min-height:44px;
+  padding-inline:16px;
+  background:var(--forest) !important;
+  color:var(--paper) !important;
+  border-color:var(--forest) !important;
+}
+html[data-theme=dark] .still-featured-rooms .room-cards .still-room-card .room-details-link {
+  background:var(--volt) !important;
+  color:var(--forest) !important;
+  border-color:var(--volt) !important;
+}
+.still-featured-rooms .room-cards .still-room-card :where(.room-card-description,.room-specs,.meta) {
+  color:var(--sub) !important;
+}
+.still-featured-rooms .room-cards .still-room-card .room-foot {
+  border-color:var(--border) !important;
+}
+/* Tables with four or fewer columns can fit phone widths without needless horizontal scrolling. */
+.admin-reference-page .admin-route table:not(:has(thead th:nth-child(n+5))),
+.admin-reference-page .admin-dashboard-page table:not(:has(thead th:nth-child(n+5))) {
+  min-width:100% !important;
+  table-layout:fixed;
+}
+.admin-reference-page .admin-route table:not(:has(thead th:nth-child(n+5))) th,
+.admin-reference-page .admin-route table:not(:has(thead th:nth-child(n+5))) td,
+.admin-reference-page .admin-dashboard-page table:not(:has(thead th:nth-child(n+5))) th,
+.admin-reference-page .admin-dashboard-page table:not(:has(thead th:nth-child(n+5))) td {
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+.admin-reference-page .admin-route table:has(thead th:nth-child(n+5)),
+.admin-reference-page .admin-dashboard-page table:has(thead th:nth-child(n+5)) {
+  min-width:520px;
+}
+@media(max-width:767px) {
+  .admin-reference-page .admin-route table:has(thead th:nth-child(n+5)),
+  .admin-reference-page .admin-dashboard-page table:has(thead th:nth-child(n+5)) {
+    min-width:460px !important;
+  }
+}
