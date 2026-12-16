@@ -406,3 +406,54 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
     gap:clamp(16px,1.5vw,28px) !important;
   }
 }
+
+
+/* Explicit visible labels for booking range controls. */
+.admin-date-range-field { display:grid; gap:5px; min-width:0; }
+.admin-date-range-field>span:first-child {
+  color:var(--sub,#58635A);
+  font:800 8px/1.2 var(--mono,ui-monospace,monospace);
+  letter-spacing:.12em;
+}
+.admin-date-range-field>input,
+.admin-date-range-control {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  min-height:44px;
+  width:100%;
+  padding:6px 9px;
+  border:1px solid var(--border,#D9DED3);
+  border-radius:11px;
+  background:var(--panel,#FBFAF5);
+  color:var(--text,#17211B);
+}
+.admin-date-range-control svg { flex:0 0 auto; color:var(--coral,#E47A5F); }
+.admin-date-range-control input {
+  min-width:0;
+  width:100%;
+  min-height:32px;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--text,#17211B)!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+}
+.admin-date-range-field>input { font-size:11px!important; }
+.admin-reference-page .admin-route :where(.bg-gradient-to-r) :where(.text-white,.text-slate-50) { color:var(--forest,#17211B)!important; }
+.admin-reference-page .admin-route :where(.bg-gradient-to-br) :where(.text-white,.text-slate-50) { color:var(--text,#17211B)!important; }
+.still-about-journey { width:100%; padding-inline:var(--st-ux-gutter); }
+.still-about-journey-grid {
+  width:100%;
+  max-width:none;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+  gap:clamp(14px,1.5vw,26px);
+}
+@media(max-width:767px) {
+  .admin-date-range-field { gap:4px; }
+  .admin-date-range-control { min-height:44px; padding-inline:7px; gap:6px; }
+  .admin-date-range-control input { font-size:10px!important; }
+}
