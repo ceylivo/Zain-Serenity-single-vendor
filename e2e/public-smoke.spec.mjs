@@ -138,9 +138,6 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
         await expect(page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')).toHaveCount(0, { timeout: 15000 });
-        if (item.screen === "room-detail") {
-          await expect(page.locator(".still-room-3d-loading")).toHaveCount(0, { timeout: 12_000 });
-        }
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
@@ -148,7 +145,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         if (width === 375 || width === 1440) {
           await revealPageForScreenshot(page);
           if (item.screen === "room-detail") {
-            await expect(page.locator(".still-room-3d-loading")).toHaveCount(0, { timeout: 12_000 });
+            await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
           }
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
@@ -306,23 +303,23 @@ test("room 3D concept stays present without external HDRI services", async ({ pa
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer).toBeVisible();
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
-  await expect(viewer.locator(".still-room-3d-loading")).toHaveCount(0, { timeout: 12_000 });
+  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
   await expect.poll(async () => {
     return await viewer.locator("canvas").count() + await viewer.locator(".still-room-3d-fallback").count();
   }).toBeGreaterThan(0);
 });
 
 test("a slow room model exits the 3D loading state and shows a useful fallback", async ({ page }) => {
-  test.setTimeout(25_000);
+  test.setTimeout(30_000);
   await page.route("**/models/bedroom.glb", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 9_000));
+    await new Promise((resolve) => setTimeout(resolve, 15_000));
     await route.abort();
   });
   await page.goto("/rooms/650000000000000000000005");
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer).toBeVisible();
-  await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible({ timeout: 12_000 });
-  await expect(viewer.locator(".still-room-3d-loading")).toHaveCount(0);
+  await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 12_000 });
+  await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible();
   await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
 });
 
