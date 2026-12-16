@@ -18,6 +18,8 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
   const guestsId = useId();
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
+  const checkInId = useId();
+  const checkOutId = useId();
   const [guests, setGuests] = useState("2");
   const [dateError, setDateError] = useState("");
   const today = new Date();
@@ -59,11 +61,13 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
     >
       {/* Check-in */}
       <div className="flex-1 relative min-w-0">
-        <label className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
+        <label htmlFor={checkInId} className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
           Check‑in
         </label>
         <Calendar className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" />
         <DatePicker
+          id={checkInId}
+          aria-label="Check-in date"
           selected={checkIn}
           onChange={(date: Date | null) => {
             setCheckIn(date);
@@ -93,7 +97,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           showPopperArrow={false}
           calendarClassName="still-datepicker"
           minDate={today}
-          maxDate={checkOut ? checkOut : undefined}
+          maxDate={checkOut ? new Date(checkOut.getFullYear(), checkOut.getMonth(), checkOut.getDate() - 1) : undefined}
           popperPlacement="bottom-start"
         />
         {checkIn && (
@@ -109,11 +113,13 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
 
       {/* Check-out */}
       <div className="flex-1 relative min-w-0">
-        <label className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
+        <label htmlFor={checkOutId} className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
           Check‑out
         </label>
         <Calendar className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" />
         <DatePicker
+          id={checkOutId}
+          aria-label="Check-out date"
           selected={checkOut}
           onChange={(date: Date | null) => {
             setCheckOut(date);

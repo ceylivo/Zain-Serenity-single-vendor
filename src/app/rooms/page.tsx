@@ -51,6 +51,13 @@ function ShimmerCard() {
   );
 }
 
+function getNextDateKey(dateKey: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  if (!year || !month || !day) return dateKey;
+  const next = new Date(year, month - 1, day + 1);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+}
+
 export default function RoomsPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -236,7 +243,7 @@ export default function RoomsPage() {
             </label>
             <label>
               <span>CHECK-OUT</span>
-              <input type="date" name="checkOut" value={draftCheckOut} min={draftCheckIn || todayDateKey} onChange={(event) => { setDateDraft({ key: currentDatesKey, checkIn: draftCheckIn, checkOut: event.target.value }); setSearchError(""); }} required aria-label="Check-out date" />
+              <input type="date" name="checkOut" value={draftCheckOut} min={draftCheckIn ? getNextDateKey(draftCheckIn) : todayDateKey} onChange={(event) => { setDateDraft({ key: currentDatesKey, checkIn: draftCheckIn, checkOut: event.target.value }); setSearchError(""); }} required aria-label="Check-out date" />
             </label>
             <label>
               <span>GUESTS</span>
