@@ -110,7 +110,7 @@ test("health endpoint reports database readiness without caching", async ({ requ
 });
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const routes = [
     { path: "/", screen: "home" },
@@ -142,7 +142,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
-        if (width === 375 || width === 1440) {
+        {
           await revealPageForScreenshot(page);
           if (item.screen === "room-detail") {
             await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
