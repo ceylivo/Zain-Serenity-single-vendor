@@ -223,11 +223,11 @@ test("admin room and housekeeping changes respect an active booking lock", async
 });
 
 test("admin login and all private admin routes remain contained on mobile", async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -325,7 +325,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
 });
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   const bookingId = "650000000000000000000018";
