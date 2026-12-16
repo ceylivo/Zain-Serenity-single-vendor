@@ -300,6 +300,7 @@ test("room 3D concept stays present without external HDRI services", async ({ pa
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer).toBeVisible();
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
+  await expect(viewer.locator(".still-room-3d-loading")).toHaveCount(0, { timeout: 12_000 });
   await expect.poll(async () => {
     return await viewer.locator("canvas").count() + await viewer.locator(".still-room-3d-fallback").count();
   }).toBeGreaterThan(0);
