@@ -88,7 +88,7 @@ class ModelErrorBoundary extends Component<
   { children: React.ReactNode; onError: () => void },
   { hasError: boolean }
 > {
-  constructor(props: { children: React.ReactNode }) {
+  constructor(props: { children: React.ReactNode; onError: () => void }) {
     super(props);
     this.state = { hasError: false };
   }
