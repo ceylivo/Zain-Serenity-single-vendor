@@ -217,3 +217,19 @@ html[data-theme=dark] .still-room-detail .still-room-3d-viewer{background:radial
 .admin-reference-page .admin-dashboard-page :where(.table-wrap,.table-scroll,.overflow-x-auto,.still-dashboard-table-wrap){display:block;min-width:0!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain}
 .admin-reference-page .admin-dashboard-page :where(.chart-wrap,.recharts-responsive-container,.metric-grid,.grid,.flex){min-width:0;max-width:100%}
 .admin-reference-page .admin-dashboard-page :where(.chart-wrap,.recharts-responsive-container){width:100%!important;overflow:hidden}
+
+/* The secondary booking form is a sibling grid item beside its heading on wide screens;
+   at tablet/mobile it spans the full row before its own controls reflow. */
+.sola-homepage .search-band-inner{display:grid!important;grid-template-columns:minmax(180px,.75fr) minmax(0,1.6fr)!important;align-items:end;gap:clamp(16px,3vw,38px)!important}
+.sola-homepage .search-band-inner>.still-search-panel{grid-column:auto;min-width:0;width:100%!important;max-width:100%}
+@media(max-width:1100px){
+ .sola-homepage .search-band-inner{grid-template-columns:minmax(0,1fr)!important}
+ .sola-homepage .search-band-inner>.still-search-panel{grid-column:1/-1!important;width:100%!important}
+}
+@media(max-width:767px){
+ .sola-homepage .search-band-inner{grid-template-columns:minmax(0,1fr)!important}
+ .sola-homepage .search-band-inner>.still-search-panel{grid-column:1/-1!important;width:100%!important}
+ .sola-homepage .search-band .still-search-panel{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .sola-homepage .search-band .still-search-panel .still-search-guests,
+ .sola-homepage .search-band .still-search-panel button[type=submit]{grid-column:1/-1!important}
+}
