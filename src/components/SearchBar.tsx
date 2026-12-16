@@ -60,7 +60,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
                  bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"
     >
       {/* Check-in */}
-      <div className="flex-1 relative min-w-0">
+      <div className="still-search-field flex-1 relative min-w-0">
         <label htmlFor={checkInId} className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
           Check‑in
         </label>
@@ -165,7 +165,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
       </div>
 
       {/* Guest capacity filter */}
-      <div className="still-search-guests relative min-w-0">
+      <div className="still-search-field still-search-guests relative min-w-0">
         <label htmlFor={guestsId} className="sr-only">Guests</label>
         <Users className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 pointer-events-none" aria-hidden="true" />
         <select
