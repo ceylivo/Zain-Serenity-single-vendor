@@ -323,7 +323,7 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
   await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
 });
 
-test("homepage availability search uses the full reference grid on desktop and stays contained on mobile", async ({ page }) => {
+test("homepage hero search keeps its stacked fields readable and stays contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await expect(page.locator("#stay-search")).toHaveCount(1);
@@ -337,12 +337,13 @@ test("homepage availability search uses the full reference grid on desktop and s
   const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
-  expect(Math.max(...fieldTops) - Math.min(...fieldTops)).toBeLessThan(12);
-  const rowTop = Math.min(...desktopRects.map((rect) => rect.top));
-  const rowBottom = Math.max(...desktopRects.map((rect) => rect.top + rect.height));
-  expect(submit?.y || 0).toBeLessThan(rowBottom);
-  expect((submit?.y || 0) + (submit?.height || 0)).toBeGreaterThan(rowTop);
-  expect(desktopRects.every((rect) => rect.width > 110)).toBeTruthy();
+  expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
+  expect(fieldTops[1]).toBeLessThan(fieldTops[2]);
+  const widths = desktopRects.map((rect) => rect.width);
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+  expect(desktopRects.every((rect) => rect.width > 180)).toBeTruthy();
+  expect(submit?.y || 0).toBeGreaterThan(desktopRects[2].top + desktopRects[2].height - 2);
+  expect(submit?.width || 0).toBeGreaterThan(180);
 
   await page.setViewportSize({ width: 375, height: 900 });
   await expect.poll(
