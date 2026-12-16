@@ -6,6 +6,13 @@ import "react-datepicker/dist/react-datepicker.css";
 import { Search, Calendar, X, Users } from "lucide-react";
 import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4 tracking imports
 
+function toLocalDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { submitLabel?: string }) {
   const router = useRouter();
   const guestsId = useId();
@@ -13,6 +20,9 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [guests, setGuests] = useState("2");
   const [dateError, setDateError] = useState("");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const checkoutMinDate = checkIn ? new Date(checkIn.getFullYear(), checkIn.getMonth(), checkIn.getDate() + 1) : today;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,13 +33,13 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
     setDateError("");
     // GA4: search_availability event
     trackSearchAvailability({
-      check_in_date: checkIn?.toISOString().split('T')[0],
-      check_out_date: checkOut?.toISOString().split('T')[0],
+      check_in_date: checkIn ? toLocalDateKey(checkIn) : undefined,
+      check_out_date: checkOut ? toLocalDateKey(checkOut) : undefined,
       guests: Number(guests),
     });
     const params = new URLSearchParams();
-    if (checkIn) params.append("checkIn", checkIn.toISOString().split("T")[0]);
-    if (checkOut) params.append("checkOut", checkOut.toISOString().split("T")[0]);
+    if (checkIn) params.append("checkIn", toLocalDateKey(checkIn));
+    if (checkOut) params.append("checkOut", toLocalDateKey(checkOut));
     params.set("guests", guests);
     router.push(`/rooms?${params.toString()}`);
   };
@@ -61,10 +71,10 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
             // GA4: select_date event for check-in
             if (date) {
               trackSelectDate({
-                check_in_date: date.toISOString().split('T')[0],
+                check_in_date: toLocalDateKey(date),
               });
             }
-            if (date && checkOut && date > checkOut) {
+            if (date && checkOut && date >= checkOut) {
               setCheckOut(null);
             }
           }}
@@ -76,8 +86,13 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
                      pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
                      border-b border-white/30 focus:outline-none focus:border-b-teal-400
                      cursor-pointer transition-all duration-300"
-          dateFormat="dd MMM yyyy"
-          minDate={new Date()}
+          dateFormat="EEE, dd MMM yyyy"
+          showMonthDropdown
+          showYearDropdown
+          dropdownMode="select"
+          showPopperArrow={false}
+          calendarClassName="still-datepicker"
+          minDate={today}
           maxDate={checkOut ? checkOut : undefined}
           popperPlacement="bottom-start"
         />
@@ -106,7 +121,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
             // GA4: select_date event for check-out
             if (date) {
               trackSelectDate({
-                check_out_date: date.toISOString().split('T')[0],
+                check_out_date: toLocalDateKey(date),
               });
             }
             if (date && checkIn && date < checkIn) {
@@ -116,13 +131,18 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           selectsEnd
           startDate={checkIn}
           endDate={checkOut}
-          minDate={checkIn || new Date()}
+          minDate={checkoutMinDate}
           placeholderText="Add date"
           className="w-full bg-transparent text-white placeholder-white/40
                      pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
                      border-b border-white/30 focus:outline-none focus:border-b-teal-400
                      cursor-pointer transition-all duration-300"
-          dateFormat="dd MMM yyyy"
+          dateFormat="EEE, dd MMM yyyy"
+          showMonthDropdown
+          showYearDropdown
+          dropdownMode="select"
+          showPopperArrow={false}
+          calendarClassName="still-datepicker"
           popperPlacement="bottom-start"
         />
         {checkOut && (

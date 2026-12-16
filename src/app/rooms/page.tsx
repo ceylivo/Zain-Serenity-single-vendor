@@ -59,6 +59,15 @@ export default function RoomsPage() {
   const checkOut = searchParams.get("checkOut") || "";
   const guests = searchParams.get("guests") || "";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
+  const [draftCheckIn, setDraftCheckIn] = useState(checkIn);
+  const [draftCheckOut, setDraftCheckOut] = useState(checkOut);
+  const nowForDateInput = new Date();
+  const todayDateKey = `${nowForDateInput.getFullYear()}-${String(nowForDateInput.getMonth() + 1).padStart(2, "0")}-${String(nowForDateInput.getDate()).padStart(2, "0")}`;
+
+  useEffect(() => {
+    setDraftCheckIn(checkIn);
+    setDraftCheckOut(checkOut);
+  }, [checkIn, checkOut]);
 
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,6 +144,8 @@ export default function RoomsPage() {
 
   const clearDates = () => {
     setSearchError("");
+    setDraftCheckIn("");
+    setDraftCheckOut("");
     router.replace("/rooms");
   };
 
@@ -221,11 +232,16 @@ export default function RoomsPage() {
           <div className="still-rooms-date-fields">
             <label>
               <span>CHECK-IN</span>
-              <input type="date" name="checkIn" defaultValue={checkIn} required />
+              <input type="date" name="checkIn" value={draftCheckIn} min={todayDateKey} onChange={(event) => {
+                const nextDate = event.target.value;
+                setDraftCheckIn(nextDate);
+                if (draftCheckOut && nextDate >= draftCheckOut) setDraftCheckOut("");
+                setSearchError("");
+              }} required aria-label="Check-in date" />
             </label>
             <label>
               <span>CHECK-OUT</span>
-              <input type="date" name="checkOut" defaultValue={checkOut} required />
+              <input type="date" name="checkOut" value={draftCheckOut} min={draftCheckIn || todayDateKey} onChange={(event) => { setDraftCheckOut(event.target.value); setSearchError(""); }} required aria-label="Check-out date" />
             </label>
             <label>
               <span>GUESTS</span>
