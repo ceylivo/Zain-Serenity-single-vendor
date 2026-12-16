@@ -32,10 +32,10 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 export default function AdminPageSkeleton() {
   const pathname = usePathname();
   const page = describeRoute(pathname || "/admin");
-  const isDashboard = page.kind === "dashboard";
+  const isDashboard = page.kind === "dashboard";\n  const isLogin = page.kind === "login";
   const isForm = page.kind === "form";
   const isCards = page.kind === "cards" || page.kind === "gallery" || page.kind === "guide";
-  const showToolbar = !["form", "board", "guide"].includes(page.kind);
+  const showToolbar = !["form", "board", "guide", "login"].includes(page.kind);
   const isInbox = page.kind === "inbox";
   const isBoard = page.kind === "board";
   const cardCount = page.kind === "gallery" ? 8 : page.kind === "guide" ? 5 : 3;
@@ -51,7 +51,7 @@ export default function AdminPageSkeleton() {
         <SkeletonBlock className="admin-skeleton-action" />
       </header>
 
-      {isDashboard && (
+      {isLogin ? (\n        <div className="admin-skeleton-login admin-skeleton-panel">\n          <SkeletonBlock className="w-36 h-5" />\n          <SkeletonBlock className="w-56 max-w-full h-8" />\n          <SkeletonBlock className="w-full h-12" />\n          <SkeletonBlock className="w-full h-12" />\n          <SkeletonBlock className="w-full h-12" />\n          <SkeletonBlock className="w-32 mx-auto" />\n        </div>\n      ) : isDashboard && (
         <div className="admin-skeleton-metrics">
           {Array.from({ length: 4 }, (_, index) => (
             <article className="admin-skeleton-panel" key={index}>
