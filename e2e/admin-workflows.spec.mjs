@@ -313,6 +313,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           }))).toBeTruthy();
         }
         await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
+        await expect.poll(() => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(1);
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
