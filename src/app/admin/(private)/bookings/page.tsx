@@ -278,8 +278,10 @@ export default function AdminBookings() {
               <Calendar size={16} className="text-cyan-600 shrink-0" />
               <input
                 type="date"
+                aria-label="From booking date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                max={endDate || undefined}
+                onChange={(e) => { const nextStart = e.target.value; setStartDate(nextStart); if (endDate && nextStart > endDate) setEndDate(""); }}
                 className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
               />
             </div>
@@ -289,7 +291,9 @@ export default function AdminBookings() {
               <Calendar size={16} className="text-cyan-600 shrink-0" />
               <input
                 type="date"
+                aria-label="To booking date"
                 value={endDate}
+                min={startDate || undefined}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
               />
@@ -384,13 +388,17 @@ export default function AdminBookings() {
               <div className="flex gap-2">
                 <input
                   type="date"
+                aria-label="From booking date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                max={endDate || undefined}
+                  onChange={(e) => { const nextStart = e.target.value; setStartDate(nextStart); if (endDate && nextStart > endDate) setEndDate(""); }}
                   className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer"
                 />
                 <input
                   type="date"
+                aria-label="To booking date"
                   value={endDate}
+                min={startDate || undefined}
                   onChange={(e) => setEndDate(e.target.value)}
                   className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer"
                 />

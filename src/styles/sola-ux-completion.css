@@ -349,3 +349,60 @@ html[data-theme=dark] .still-featured-rooms .room-cards .still-room-card .room-d
     min-width:460px !important;
   }
 }
+
+
+/* Admin filter surfaces and neutral information hierarchy adapt to both themes. */
+.admin-reference-page .admin-route :where(.bg-white,.bg-white\\/80,.bg-white\\/90) {
+  background-color:var(--panel,#FBFAF5) !important;
+  color:var(--text,#17211B) !important;
+  border-color:var(--border,#D9DED3) !important;
+}
+.admin-reference-page .admin-route :where(.bg-slate-50,.bg-slate-100,.bg-cyan-50,.bg-cyan-100,.bg-teal-50,.bg-teal-100) {
+  background-color:var(--panel-2,#E8E7DC) !important;
+  color:var(--text,#17211B) !important;
+  border-color:var(--border,#D9DED3) !important;
+}
+.admin-reference-page .admin-route :where(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600) {
+  color:var(--text,#17211B) !important;
+}
+.admin-reference-page .admin-route :where(.text-slate-500,.text-slate-400) {
+  color:var(--sub,#58635A) !important;
+}
+.admin-reference-page .admin-route :where(.border-slate-200,.border-slate-100,.border-cyan-100,.border-cyan-200) {
+  border-color:var(--border,#D9DED3) !important;
+}
+.admin-reference-page .admin-route :where(.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl) { box-shadow:var(--shadow-sm,0 10px 30px rgba(23,33,27,.07)) !important; }
+.admin-reference-page .admin-route .sm\\:hidden > div,
+.admin-reference-page .admin-route .hidden.sm\\:block > div {
+  color:var(--text);
+}
+.admin-reference-page .admin-route .admin-toolbar :where(input,select) {
+  min-height:44px;
+  padding:9px 11px;
+}
+.admin-reference-page .admin-route :where(input[type=date],input[type=datetime-local]) {
+  min-width:0;
+  width:100%;
+  font-variant-numeric:tabular-nums;
+}
+.admin-reference-page .admin-route :where(select) {
+  background-image:none;
+}
+.admin-reference-page .admin-route :where(.admin-toolbar .relative,.admin-toolbar .flex) { min-width:0; }
+.admin-reference-page .admin-route :where(.admin-toolbar button,.admin-toolbar select) { flex-shrink:0; }
+.admin-reference-page .admin-route :where(.admin-header button) { min-height:42px; }
+.still-dashboard-range-field input { color-scheme:light; }
+html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
+@media(min-width:1200px) {
+  .sola-homepage .rooms-showcase .room-cards,
+  .still-featured-rooms .room-cards {
+    display:grid !important;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) !important;
+    gap:clamp(16px,1.5vw,28px) !important;
+  }
+  .still-rooms-page .still-rooms-grid,
+  .still-rooms-page .rooms-grid {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) !important;
+    gap:clamp(16px,1.5vw,28px) !important;
+  }
+}
