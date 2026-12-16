@@ -525,7 +525,7 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
     margin:0!important;
   }
 }
-\n\n/* Route-aware administrator sign-in loading state. */\n.admin-skeleton-login {\n  width:min(100%,460px);\n  margin:clamp(28px,8vh,88px) auto;\n  padding:clamp(24px,4vw,42px);\n  display:grid;\n  gap:18px;\n}\n
+
 
 /* Closed mobile admin navigation must leave no visible drawer edge behind. */
 .admin-theme > aside[aria-label="Mobile property navigation"][aria-hidden="true"] {
