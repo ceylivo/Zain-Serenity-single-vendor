@@ -345,11 +345,18 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   expect(submit?.y || 0).toBeGreaterThan(desktopRects[2].top + desktopRects[2].height - 2);
   expect(submit?.width || 0).toBeGreaterThan(180);
 
-  await page.setViewportSize({ width: 375, height: 900 });
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(375);
-  await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const mobileCta = await page.locator(".hero-cta").boundingBox();
+    const mobileSearchCard = await page.locator("#stay-search").boundingBox();
+    expect(mobileCta).not.toBeNull();
+    expect(mobileSearchCard).not.toBeNull();
+    expect(mobileSearchCard?.y || 0).toBeGreaterThan((mobileCta?.y || 0) + (mobileCta?.height || 0) + 12);
+    await expect.poll(
+      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+    ).toBeLessThanOrEqual(width);
+    await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+  }
 });
 
 test("homepage featured collection renders three active room cards with local photographs", async ({ page }) => {
