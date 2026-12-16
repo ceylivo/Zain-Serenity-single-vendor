@@ -2489,3 +2489,24 @@ html[data-theme="dark"] .still-booking-page .still-booking-date-input {
 .still-room-3d-loading>div:nth-of-type(2)>div {
   border-radius:inherit;background:#D9FB62!important;
 }
+
+
+
+.still-room-3d-viewer .still-room-3d-stalled {
+  display:grid;justify-items:start;gap:12px;width:min(390px,calc(100vw - 64px));
+  padding:26px;border:1px solid var(--st-line);border-radius:18px;
+  background:var(--st-soft-surface);color:var(--st-forest-ink);
+  box-shadow:0 18px 55px rgba(23,33,27,.12);text-align:left;
+}
+.still-room-3d-viewer .still-room-3d-stalled-kicker {
+  color:var(--st-clay-coral);font:8px var(--st-mono);letter-spacing:.18em;
+}
+.still-room-3d-viewer .still-room-3d-stalled strong {
+  color:var(--st-forest-ink);font:400 24px/1.08 var(--st-serif);
+}
+.still-room-3d-viewer .still-room-3d-stalled p {
+  margin:0;color:var(--st-muted-ink);font-size:11px;line-height:1.7;
+}
+html[data-theme="dark"] .still-room-3d-viewer .still-room-3d-stalled {
+  background:var(--st-deep-forest-2);border-color:var(--st-line);color:var(--st-forest-ink);
+}
