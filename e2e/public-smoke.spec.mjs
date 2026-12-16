@@ -312,6 +312,20 @@ test("room 3D concept stays present without external HDRI services", async ({ pa
   }).toBeGreaterThan(0);
 });
 
+test("a slow room model exits the 3D loading state and shows a useful fallback", async ({ page }) => {
+  test.setTimeout(25_000);
+  await page.route("**/models/bedroom.glb", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 9_000));
+    await route.abort();
+  });
+  await page.goto("/rooms/650000000000000000000005");
+  const viewer = page.locator(".still-room-3d-viewer").first();
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible({ timeout: 12_000 });
+  await expect(viewer.locator(".still-room-3d-loading")).toHaveCount(0);
+  await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
+});
+
 test("homepage availability search uses the full reference grid on desktop and stays contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
