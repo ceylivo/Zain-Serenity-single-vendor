@@ -484,3 +484,16 @@ html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
   .still-search-panel>div:nth-child(3) { grid-column:1; }
   .still-search-panel>button[type=submit] { grid-column:2; }
 }
+
+
+/* Keep compact dashboard metric labels readable at narrow phone widths. */
+@media(max-width:420px) {
+  .admin-reference-page .still-dashboard-metric-label {
+    font-size:7px!important;
+    line-height:1.35!important;
+    letter-spacing:.045em!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
+}
