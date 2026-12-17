@@ -80,7 +80,7 @@ export default function Room3DViewer() {
       setPreviewState((current) => current === "loading" ? "stalled" : current);
     }, 12_000);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [attempt]);
 
   return (
     <div className="still-room-3d-viewer relative h-full min-h-[340px] w-full rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group" data-preview-state={previewState}>
