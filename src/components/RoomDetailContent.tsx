@@ -203,7 +203,7 @@ export default function RoomDetailContent({
       .filter((value) => value.length > 0);
     return [...new Set(candidates)];
   }, [room.images, room.image]);
-  const activeImage = galleryImages[selectedImage] || galleryImages[0] || room.image || "/images/hero-fallback.jpg";
+  const activeImage = galleryImages[selectedImage] || galleryImages[0] || "";
   const activeImageFailed = !activeImage || Boolean(failedGalleryImages[activeImage]);
 
   // Ref to detect if description is truncated
@@ -305,23 +305,24 @@ export default function RoomDetailContent({
                   transition={{ duration: 0.35, ease: "easeOut" }}
                   className="absolute inset-0"
                 >
-                  <Image
-                    src={activeImage}
-                    alt={`${room.name} — room photograph ${selectedImage + 1}`}
-                    fill
-                    onError={() => { if (activeImage) setFailedGalleryImages((current) => ({ ...current, [activeImage]: true })); }}
-                    className="object-cover object-center transition-opacity duration-300"
-                    priority
-                    quality={90}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
-                  />
+                  {activeImage && !activeImageFailed ? (
+                    <Image
+                      src={activeImage}
+                      alt={`${room.name} — room photograph ${selectedImage + 1}`}
+                      fill
+                      onError={() => setFailedGalleryImages((current) => ({ ...current, [activeImage]: true }))}
+                      className="object-cover object-center transition-opacity duration-300"
+                      priority
+                      quality={90}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 grid place-items-center bg-[var(--panel-2)] px-6 text-center">
+                      <div><p className="eyebrow">ROOM PHOTOGRAPH</p><p className="mt-2 text-sm text-[var(--sub)]">This room image is unavailable. Please contact the property for current photographs.</p></div>
+                    </div>
+                  )}
                 </motion.div>
               </AnimatePresence>
-              {activeImageFailed && (
-                <div className="absolute inset-0 z-[1] grid place-items-center bg-[var(--panel-2)] px-6 text-center" role="img" aria-label="Room photograph unavailable">
-                  <div><p className="eyebrow">ROOM PHOTOGRAPH</p><p className="mt-2 text-sm text-[var(--sub)]">This image is currently unavailable.</p></div>
-                </div>
-              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
               <motion.button type="button" whileHover={{ scale: 1.08 }} onClick={() => setLightboxOpen(true)} className="still-room-detail-zoom absolute top-4 right-4" aria-label="Open full-size room photos">
                 <Maximize2 size={18} aria-hidden="true" />
@@ -357,7 +358,7 @@ export default function RoomDetailContent({
                       src={img}
                       alt={`${room.name} ${idx + 1}`}
                       fill
-                      onError={() => setFailedGalleryImages((current) => ({ ...current, [img]: true }))}
+                      onError={(event) => { setFailedGalleryImages((current) => ({ ...current, [img]: true })); event.currentTarget.style.display = "none"; }}
                       className="object-cover"
                       sizes="(max-width: 640px) 64px, (max-width: 768px) 80px, 96px"
                       quality={80}
@@ -544,7 +545,7 @@ export default function RoomDetailContent({
               <Box aria-hidden="true" /> Interactive 3D concept
             </h2>
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
-              Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
+              A navigable 3D bedroom concept. This sample model is illustrative and is not a room-specific replica of this property listing.
             </p>
             <div className="still-room-detail-viewer relative flex-1 min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] rounded-3xl overflow-hidden group">
               <Suspense fallback={<ThreeDPlaceholder />}>
