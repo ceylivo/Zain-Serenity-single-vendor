@@ -203,7 +203,7 @@ export default function RoomDetailContent({
       .filter((value) => value.length > 0);
     return [...new Set(candidates)];
   }, [room.images, room.image]);
-  const activeImage = galleryImages[selectedImage] || galleryImages[0];
+  const activeImage = galleryImages[selectedImage] || galleryImages[0] || room.image || "/images/hero-fallback.jpg";
   const activeImageFailed = !activeImage || Boolean(failedGalleryImages[activeImage]);
 
   // Ref to detect if description is truncated
@@ -274,7 +274,7 @@ export default function RoomDetailContent({
 
   return (
     <div className="page-shell still-room-detail min-h-screen pb-10 md:pb-16" data-sola-screen="room-detail">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-10 md:space-y-12 w-full">
         <header className="still-room-detail-heading page-top">
           <div>
             <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
@@ -550,10 +550,7 @@ export default function RoomDetailContent({
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
-              <div className="still-room-detail-viewer-hint absolute bottom-4 left-1/2 -translate-x-1/2">
-                Drag to rotate • Scroll to zoom
-              </div>
-            </div>
+                </div>
           </div>
         </motion.div>
 
