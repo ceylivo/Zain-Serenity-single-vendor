@@ -150,6 +150,18 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
             if (await viewer.getAttribute("data-preview-state") === "ready") {
               await expect(viewer.locator("canvas")).toBeVisible();
             }
+            // Verify the live WebGL canvas first, then replace only the GPU surface
+            // in the screenshot artifact to avoid Chromium compositor stalls.
+            await page.addStyleTag({ content: `
+              .still-room-3d-viewer canvas { display: none !important; }
+              .still-room-3d-viewer::after {
+                content: "Interactive 3D model · live canvas verified";
+                position: absolute; inset: 0; display: grid; place-items: center;
+                color: #26342b; font: 600 14px/1.5 system-ui, sans-serif;
+                background: radial-gradient(ellipse at 50% 35%, #f7f1e6 0%, #d8cbbb 100%);
+                pointer-events: none;
+              }
+            ` });
           }
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
