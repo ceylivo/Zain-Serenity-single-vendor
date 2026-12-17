@@ -10,7 +10,7 @@ const images = [
   { src: "/images/gallery/gallery-1.jpg", alt: "Aerial view of the beach, gardens and pool", caption: "The setting" },
   { src: "/images/gallery/gallery-2.jpg", alt: "Evening dining pavilion beside the illuminated pool", caption: "After dark" },
   { src: "/images/gallery/gallery-3.jpg", alt: "Beachfront dining terrace beside the lagoon", caption: "The details" },
-  { src: "/images/gallery/gallery-4.jpg", alt: "Aerial view across the coastal resort and lagoon", caption: "The wider coast" },
+  { src: "/images/gallery/gallery-6.jpg", alt: "Coastal pavilion and shoreline at sunset", caption: "Golden hour" },
 ];
 
 function GalleryLightbox({ index, onClose, onNext, onPrevious }: {
