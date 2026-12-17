@@ -530,9 +530,6 @@ body { min-width: 320px; overflow-x: clip; }
   background: var(--panel-2);
   aspect-ratio: 16 / 10;
 }
-.still-room-detail .still-room-detail-image-stage > div[style*="position: absolute"] {
-  min-width: 0;
-}
 .still-room-detail .still-room-detail-image-stage img {
   object-fit: cover;
   object-position: center;
