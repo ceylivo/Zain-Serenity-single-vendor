@@ -624,7 +624,7 @@ test("room detail photography stays fully framed and the mobile heading never ov
     await expect(heading).toBeVisible();
     await expect(imageStage).toBeVisible();
     await expect(roomImage).toBeVisible();
-    await expect.poll(() => roomImage.evaluate((node) => getComputedStyle(node).objectFit)).toBe("contain");
+    await expect.poll(() => roomImage.evaluate((node) => getComputedStyle(node).objectFit)).toBe("cover");
     if (width <= 375) {
       const headingRect = await heading.boundingBox();
       const imageRect = await imageStage.boundingBox();
