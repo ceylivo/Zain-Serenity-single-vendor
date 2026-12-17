@@ -522,3 +522,46 @@ body { min-width: 320px; overflow-x: clip; }
   .sola-homepage .hero-poster,
   .admin-skeleton-block::after { animation: none !important; }
 }
+
+
+/* Room-detail media: keep source photography edge-to-edge and the 3D canvas legible. */
+.still-room-detail .still-room-detail-image-stage {
+  isolation: isolate;
+  background: var(--panel-2);
+  aspect-ratio: 16 / 10;
+}
+.still-room-detail .still-room-detail-image-stage > div[style*="position: absolute"] {
+  min-width: 0;
+}
+.still-room-detail .still-room-detail-image-stage img {
+  object-fit: cover;
+  object-position: center;
+}
+.still-room-detail .still-room-detail-thumbnails {
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.still-room-detail .still-room-detail-viewer {
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  isolation: isolate;
+}
+.still-room-detail .still-room-detail-viewer canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: pan-y;
+}
+@media (max-width: 767px) {
+  .still-room-detail .still-room-detail-image-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+  .still-room-detail .still-room-detail-viewer {
+    min-height: 340px;
+  }
+  .still-room-detail .still-room-detail-summary {
+    position: static;
+  }
+}
