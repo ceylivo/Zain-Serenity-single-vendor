@@ -593,7 +593,9 @@ test("room concept viewer loads its local 3D model", async ({ page }) => {
   await page.goto("/rooms/650000000000000000000005");
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer.locator("canvas")).toBeVisible();
-  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
+  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 30_000 });
+  await expect(viewer.locator(".still-room-3d-fallback")).toHaveCount(0);
+  await expect(viewer.getByText("Interactive 3D room model")).toBeVisible();
   await expect(page.getByText(/Drag to rotate/).first()).toBeVisible();
 });
 
