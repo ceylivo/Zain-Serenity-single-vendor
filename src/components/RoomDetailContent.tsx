@@ -196,7 +196,15 @@ export default function RoomDetailContent({
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
-  const galleryImages = room.images?.length ? room.images : [room.image];
+  const [failedGalleryImages, setFailedGalleryImages] = useState<Record<string, true>>({});
+  const galleryImages = useMemo(() => {
+    const candidates = [...(room.images || []), room.image]
+      .map((value) => typeof value === "string" ? value.trim() : "")
+      .filter((value) => value.length > 0);
+    return [...new Set(candidates)];
+  }, [room.images, room.image]);
+  const activeImage = galleryImages[selectedImage] || galleryImages[0];
+  const activeImageFailed = !activeImage || Boolean(failedGalleryImages[activeImage]);
 
   // Ref to detect if description is truncated
   const descriptionRef = useRef<HTMLDivElement>(null);
@@ -285,7 +293,7 @@ export default function RoomDetailContent({
             className="still-room-detail-gallery room-gallery-main space-y-4 w-full min-w-0"
           >
             <div
-              className="still-room-detail-image-stage relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden group" role="group" aria-label={room.name + " photo gallery"}
+              className="still-room-detail-image-stage relative w-full aspect-[16/10] min-h-[220px] sm:min-h-[280px] md:min-h-[380px] lg:min-h-[420px] rounded-2xl overflow-hidden group" role="group" aria-label={room.name + " photo gallery"}
             >
               {/* AnimatePresence for smooth crossfade */}
               <AnimatePresence mode="wait">
@@ -298,16 +306,22 @@ export default function RoomDetailContent({
                   className="absolute inset-0"
                 >
                   <Image
-                    src={galleryImages[selectedImage]}
-                    alt={room.name}
+                    src={activeImage}
+                    alt={`${room.name} — room photograph ${selectedImage + 1}`}
                     fill
-                    className="object-contain object-center transition-opacity duration-300"
+                    onError={() => { if (activeImage) setFailedGalleryImages((current) => ({ ...current, [activeImage]: true })); }}
+                    className="object-cover object-center transition-opacity duration-300"
                     priority
                     quality={90}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
                   />
                 </motion.div>
               </AnimatePresence>
+              {activeImageFailed && (
+                <div className="absolute inset-0 z-[1] grid place-items-center bg-[var(--panel-2)] px-6 text-center" role="img" aria-label="Room photograph unavailable">
+                  <div><p className="eyebrow">ROOM PHOTOGRAPH</p><p className="mt-2 text-sm text-[var(--sub)]">This image is currently unavailable.</p></div>
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
               <motion.button type="button" whileHover={{ scale: 1.08 }} onClick={() => setLightboxOpen(true)} className="still-room-detail-zoom absolute top-4 right-4" aria-label="Open full-size room photos">
                 <Maximize2 size={18} aria-hidden="true" />
@@ -343,6 +357,7 @@ export default function RoomDetailContent({
                       src={img}
                       alt={`${room.name} ${idx + 1}`}
                       fill
+                      onError={() => setFailedGalleryImages((current) => ({ ...current, [img]: true }))}
                       className="object-cover"
                       sizes="(max-width: 640px) 64px, (max-width: 768px) 80px, 96px"
                       quality={80}
@@ -531,7 +546,7 @@ export default function RoomDetailContent({
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
               Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
             </p>
-            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
+            <div className="still-room-detail-viewer relative flex-1 min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] rounded-3xl overflow-hidden group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
