@@ -547,11 +547,14 @@ export default function RoomDetailContent({
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
               A navigable 3D bedroom concept. This sample model is illustrative and is not a room-specific replica of this property listing.
             </p>
-            <div className="still-room-detail-viewer relative flex-1 min-h-[320px] sm:min-h-[420px] lg:min-h-[500px] rounded-3xl overflow-hidden group">
+            <div className="still-room-detail-viewer relative h-[380px] sm:h-[440px] lg:h-[500px] min-w-0 rounded-3xl overflow-hidden group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
-                </div>
+            </div>
+            <p className="mt-2 text-[10px] leading-relaxed text-[var(--sub)]">
+              3D model: <a href="https://sketchfab.com/3d-models/modern-stylized-bedroom-b74c53589e334ba1ba4b43883d7c9e21" target="_blank" rel="noreferrer" className="underline underline-offset-2">Modern Stylized Bedroom by Visthétique</a> · CC BY 4.0.
+            </p>
           </div>
         </motion.div>
 
