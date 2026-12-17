@@ -196,7 +196,8 @@ export default function RoomDetailContent({
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
-  const galleryImages = room.images?.length ? room.images : [room.image];
+  const galleryImages = Array.from(new Set((room.images?.length ? room.images : [room.image]).filter((image): image is string => typeof image === "string" && image.trim().length > 0)));
+  if (galleryImages.length === 0) galleryImages.push("/images/hero-fallback.jpg");
 
   // Ref to detect if description is truncated
   const descriptionRef = useRef<HTMLDivElement>(null);
@@ -301,7 +302,7 @@ export default function RoomDetailContent({
                     src={galleryImages[selectedImage]}
                     alt={room.name}
                     fill
-                    className="object-contain object-center transition-opacity duration-300"
+                    className="object-cover object-center transition-opacity duration-300"
                     priority
                     quality={90}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
@@ -526,18 +527,15 @@ export default function RoomDetailContent({
 
           <div className="flex flex-col w-full min-w-0">
             <h2 className="still-room-detail-support-heading flex items-center gap-2">
-              <Box aria-hidden="true" /> Interactive 3D concept
+              <Box aria-hidden="true" /> Interactive 3D room model
             </h2>
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
-              Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
+              Explore the supplied interactive 3D bedroom model. Drag to rotate and scroll to zoom; the model is a visual guide, not a measured replica of this room.
             </p>
             <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
-              <div className="still-room-detail-viewer-hint absolute bottom-4 left-1/2 -translate-x-1/2">
-                Drag to rotate • Scroll to zoom
-              </div>
             </div>
           </div>
         </motion.div>
