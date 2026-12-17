@@ -145,7 +145,11 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         {
           await revealPageForScreenshot(page);
           if (item.screen === "room-detail") {
-            await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
+            const viewer = page.locator(".still-room-3d-viewer").first();
+            await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 20_000 });
+            if (await viewer.getAttribute("data-preview-state") === "ready") {
+              await expect(viewer.locator("canvas")).toBeVisible();
+            }
           }
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
