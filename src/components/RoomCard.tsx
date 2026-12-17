@@ -39,6 +39,7 @@ interface RoomProps {
 export default function RoomCard({ room, index = 0, staySearch }: { room: RoomProps; index?: number; staySearch?: { checkIn?: string; checkOut?: string; guests?: string } }) {
   const isMaintenance = room.status === "maintenance";
   const [currency, setCurrency] = useState("USD");
+  const [imageFailed, setImageFailed] = useState(false);
   useEffect(() => {
     let active = true;
     loadPropertyCurrency().then((value) => { if (active) setCurrency(value); });
@@ -85,15 +86,22 @@ export default function RoomCard({ room, index = 0, staySearch }: { room: RoomPr
 
       {/* Image container */}
       <div className="room-image relative w-full aspect-[4/3] overflow-hidden">
-        <Image
-          src={room.image}
-          alt={room.name}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className={`object-cover transition-transform duration-700 ${
-            isMaintenance ? "grayscale-[30%]" : "group-hover:scale-[1.03]"
-          }`}
-        />
+        {!imageFailed && room.image?.trim() ? (
+          <Image
+            src={room.image}
+            alt={room.name}
+            fill
+            onError={() => setImageFailed(true)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className={`object-cover object-center transition-transform duration-700 ${
+              isMaintenance ? "grayscale-[30%]" : "group-hover:scale-[1.03]"
+            }`}
+          />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center bg-[var(--panel-2)] px-5 text-center" role="img" aria-label={room.name + " photograph unavailable"}>
+            <span className="text-xs text-[var(--sub)]">Room photograph unavailable</span>
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         {isMaintenance && (
           <div className="absolute inset-0 flex items-center justify-center">
