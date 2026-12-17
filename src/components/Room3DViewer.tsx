@@ -83,7 +83,7 @@ export default function Room3DViewer() {
   }, []);
 
   return (
-    <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group" data-preview-state={previewState}>
+    <div className="still-room-3d-viewer relative h-full min-h-[340px] w-full rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group" data-preview-state={previewState}>
       {previewState !== "error" && (
         <ViewerCanvasBoundary key={attempt} onError={handleError}>
           <Canvas camera={{ position: [4.8, 3.4, 6.2], fov: 42 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: true }} style={{ background: "transparent" }}>
