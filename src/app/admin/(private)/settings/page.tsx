@@ -10,6 +10,7 @@ const field = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3
 export default function PropertySettingsPage() {
   const [settings, setSettings] = useState<Settings>(initial);
   const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [error, setError] = useState(""), [success, setSuccess] = useState("");
   useEffect(() => {
     fetch("/api/property-settings", { cache: "no-store" }).then(async (r) => { if (!r.ok) throw new Error("Unable to load property settings."); return r.json(); })
