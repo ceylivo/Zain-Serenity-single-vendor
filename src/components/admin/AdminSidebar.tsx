@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -115,7 +115,10 @@ export default function AdminSidebar({
   const [internalOpen, setInternalOpen] = useState(false);
   const pathname = usePathname();
   const isOpen = parentIsOpen !== undefined ? parentIsOpen : internalOpen;
-  const closeSidebar = parentOnClose || (() => setInternalOpen(false));
+  const closeSidebar = useCallback(() => {
+    if (parentOnClose) parentOnClose();
+    else setInternalOpen(false);
+  }, [parentOnClose]);
 
   useEffect(() => {
     if (!isOpen) return;
