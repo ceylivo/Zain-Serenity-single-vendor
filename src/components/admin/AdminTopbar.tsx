@@ -42,10 +42,16 @@ export default function AdminTopbar({
   const [notifOpen, setNotifOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationCount, setNotificationCount] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    const closeMenusOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") { setProfileOpen(false); setNotifOpen(false); } };
+    document.addEventListener("keydown", closeMenusOnEscape);
+    return () => document.removeEventListener("keydown", closeMenusOnEscape);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -83,7 +89,7 @@ export default function AdminTopbar({
         }
 
         setNotifications(items);
-        setUnreadCount(items.length);
+        setNotificationCount(items.length);
       } catch (error) {
         console.error("Notification fetch error:", error);
       }
@@ -177,16 +183,14 @@ export default function AdminTopbar({
                   {notifications.length === 0 ? (
                     <div className="still-topbar-notification-empty py-8 text-center text-sm">
                       <Bell size={24} className="still-topbar-empty-icon mx-auto mb-2" />
-                      All caught up! No new notifications.
+                      No outstanding items right now.
                     </div>
                   ) : (
                     notifications.map((notif) => (
                       <Link
                         key={notif._id}
                         href={
-                          notif.type === "booking_pending"
-                            ? `/admin/bookings`
-                            : `/admin`
+                          `/admin/bookings`
                         }
                         onClick={() => setNotifOpen(false)}
                         className="still-admin-notification-item flex items-start gap-3 px-4 py-3 transition last:border-none"
