@@ -154,13 +154,11 @@ export default function AdminTopbar({
             className="still-topbar-notifications-button relative p-1.5 sm:p-2 rounded-full"
           >
             <Bell size={18} className="sm:w-5 sm:h-5" />
-            {unreadCount > 0 && (
+            {notificationCount > 0 && (
               <>
                 <span className="still-topbar-notification-count absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-                <span className="still-topbar-notification-ping absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 animate-ping" />
-              </>
+                  {notificationCount > 9 ? "9+" : notificationCount}
+                </span>              </>
             )}
           </motion.button>
 
@@ -175,8 +173,8 @@ export default function AdminTopbar({
               >
                 <div className="still-topbar-popover-header px-4 py-3 flex items-center justify-between">
                   <p className="still-topbar-popover-title text-sm font-semibold">Notifications</p>
-                  {unreadCount > 0 && (
-                    <span className="still-topbar-popover-count text-xs font-medium">{unreadCount} new</span>
+                  {notificationCount > 0 && (
+                    <span className="still-topbar-popover-count text-xs font-medium">{notificationCount} outstanding</span>
                   )}
                 </div>
                 <div className="max-h-64 overflow-y-auto">
