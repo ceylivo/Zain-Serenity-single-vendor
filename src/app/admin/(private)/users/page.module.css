@@ -6,7 +6,7 @@
   .page.page :global(.metric-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .page.page :global(.metric-grid > *){position:relative;display:block!important;min-width:0;min-height:92px;padding:12px!important}
   .page.page :global(.metric-grid > * > div:first-child){width:100%;min-width:0;padding:0}
-  .page.page :global(.metric-grid > * > div:first-child p:first-child){max-width:100%;font-size:8.5px!important;line-height:1.35!important;letter-spacing:.03em!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none}
+  .page.page :global(.metric-grid > * > div:first-child p:first-child){max-width:100%;font-size:8.5px!important;line-height:1.35!important;letter-spacing:.03em!important;padding-right:32px;overflow-wrap:normal!important;word-break:normal!important;hyphens:none}
   .page.page :global(.metric-grid > * > div:last-child){position:absolute;top:10px;right:10px;margin:0!important;padding:7px!important}
   .page.page :global(.metric-grid > * > div:last-child svg){width:15px;height:15px}
 }
