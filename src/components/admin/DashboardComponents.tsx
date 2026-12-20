@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useId } from "react";
 import { motion } from "framer-motion";
 import { formatCurrency } from "@/lib/formatCurrency";
 import {
@@ -24,6 +24,10 @@ import {
   ArrowDownRight,
   type LucideIcon,
 } from "lucide-react";
+
+/* ------------------------------------------------------------------ */
+/*  Types                                                              */
+/* ------------------------------------------------------------------ */
 
 export interface DashboardBooking {
   _id: string;
@@ -111,83 +115,209 @@ export interface DashboardData {
   allReviewsList: DashboardReview[];
 }
 
-// ---------- Rating Stars ----------
+/* ------------------------------------------------------------------ */
+/*  RatingStars                                                        */
+/* ------------------------------------------------------------------ */
+
 export const RatingStars = ({ rating }: { rating: number }) => (
-  <span className="inline-flex items-center gap-0.5">
+  <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
     {Array.from({ length: 5 }).map((_, i) => (
       <Star
         key={i}
         size={14}
-        fill={i < rating ? "#f59e0b" : "none"}
-        className={i < rating ? "still-dashboard-star is-active" : "still-dashboard-star"}
+        fill={i < rating ? "var(--st-volt-citron, #D9FB62)" : "none"}
+        className={i < rating ? "text-[var(--st-volt-citron)]" : "text-[var(--st-muted-ink)]"}
         strokeWidth={1.5}
+        aria-hidden="true"
       />
     ))}
   </span>
 );
 
-// ---------- SummaryCard (STILL / SOLA) ----------
-export const SummaryCard = ({ title, value, icon: Icon, sub, onClick, compact = false }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void; compact?: boolean }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.4, ease: "easeOut" }}
-    whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(23,33,27,0.12)" } : {}}
-    onClick={onClick}
-    role={onClick ? "button" : undefined}
-    tabIndex={onClick ? 0 : undefined}
-    onKeyDown={(event) => {
-      if (!onClick || (event.key !== "Enter" && event.key !== " ")) return;
-      event.preventDefault();
-      onClick();
-    }}
-    className={`metric still-dashboard-metric sola-dashboard-kpi relative group flex ${compact ? "min-h-[76px] items-center p-3" : "min-h-[128px] items-start p-4 sm:p-5"} justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
-      onClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]" : "cursor-default"
-    }`}
-  >
-    <div className="min-w-0 flex-1">
-      <p className="still-dashboard-metric-label text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--st-muted-ink)]">{title}</p>
-      <p className={`still-dashboard-metric-value font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)] ${compact ? "mt-1 text-xl" : "mt-3 text-2xl sm:text-3xl"}`}>{value}</p>
-      {sub && <p className="mt-2 text-xs font-medium text-[var(--st-muted-ink)]">{sub}</p>}
-    </div>
-    <div className={`grid shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] ${compact ? "h-8 w-8" : "h-10 w-10 sm:h-11 sm:w-11"}`}><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
-    {onClick && (
-      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="still-dashboard-view-hint text-xs px-2 py-0.5 rounded-full">
+/* ------------------------------------------------------------------ */
+/*  SummaryCard                                                        */
+/* ------------------------------------------------------------------ */
+
+interface SummaryCardProps {
+  title: string;
+  value: React.ReactNode;
+  icon: LucideIcon;
+  sub?: string;
+  onClick?: () => void;
+  compact?: boolean;
+  /** Kept for backward compatibility; visual system uses tokens. */
+  color?: string;
+  /** Kept for backward compatibility; visual system uses tokens. */
+  bg?: string;
+}
+
+export const SummaryCard = ({
+  title,
+  value,
+  icon: Icon,
+  sub,
+  onClick,
+  compact = false,
+}: SummaryCardProps) => {
+  const interactive = Boolean(onClick);
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      whileHover={interactive ? { y: -2, boxShadow: "0 14px 30px rgba(23, 33, 27, 0.10)" } : undefined}
+      onClick={onClick}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? `${title}: ${typeof value === "string" || typeof value === "number" ? value : "view details"}` : undefined}
+      onKeyDown={(event) => {
+        if (!interactive || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        onClick?.();
+      }}
+      className={[
+        "group relative flex justify-between gap-3 overflow-hidden rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-left shadow-sm transition-all duration-200",
+        compact ? "min-h-[88px] items-center p-4" : "min-h-[136px] items-start p-5",
+        interactive
+          ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+          : "cursor-default",
+      ].join(" ")}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)]">
+          {title}
+        </p>
+        <p
+          className={[
+            "mt-2 font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)]",
+            compact ? "text-2xl" : "text-3xl sm:text-4xl",
+          ].join(" ")}
+        >
+          {value}
+        </p>
+        {sub && (
+          <p className="mt-2 text-xs font-medium text-[var(--st-muted-ink)]">{sub}</p>
+        )}
+      </div>
+
+      <div
+        className={[
+          "grid shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]",
+          compact ? "h-9 w-9" : "h-11 w-11",
+        ].join(" ")}
+        aria-hidden="true"
+      >
+        <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
+      </div>
+
+      {interactive && (
+        <span className="absolute right-3 top-3 rounded-full bg-[var(--st-forest-ink)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--st-volt-citron)] opacity-0 transition-opacity group-hover:opacity-100">
           View
         </span>
-      </div>
-    )}
-  </motion.div>
-);
+      )}
+    </motion.article>
+  );
+};
 
-// ---------- Status Badge ----------
+/* ------------------------------------------------------------------ */
+/*  StatusBadge                                                        */
+/* ------------------------------------------------------------------ */
+
+const STATUS_MAP: Record<
+  string,
+  { bg: string; fg: string; icon: React.ReactNode; label: string }
+> = {
+  pending: {
+    bg: "var(--st-paper-muted, #E8E7DC)",
+    fg: "var(--st-forest-ink, #17211B)",
+    icon: <Clock size={14} aria-hidden="true" />,
+    label: "Pending",
+  },
+  confirmed: {
+    bg: "var(--st-volt-citron, #D9FB62)",
+    fg: "var(--st-forest-ink, #17211B)",
+    icon: <BadgeCheck size={14} aria-hidden="true" />,
+    label: "Confirmed",
+  },
+  cancelled: {
+    bg: "var(--st-clay-coral, #E47A5F)",
+    fg: "#FFFFFF",
+    icon: <AlertTriangle size={14} aria-hidden="true" />,
+    label: "Cancelled",
+  },
+  checkedin: {
+    bg: "var(--st-forest-ink, #17211B)",
+    fg: "var(--st-volt-citron, #D9FB62)",
+    icon: <CalendarCheck size={14} aria-hidden="true" />,
+    label: "Checked in",
+  },
+  checkedout: {
+    bg: "var(--st-paper-muted, #E8E7DC)",
+    fg: "var(--st-forest-ink, #17211B)",
+    icon: <BadgeCheck size={14} aria-hidden="true" />,
+    label: "Checked out",
+  },
+  completed: {
+    bg: "var(--st-paper-muted, #E8E7DC)",
+    fg: "var(--st-forest-ink, #17211B)",
+    icon: <TrendingUp size={14} aria-hidden="true" />,
+    label: "Completed",
+  },
+  expired: {
+    bg: "var(--st-paper-muted, #E8E7DC)",
+    fg: "var(--st-muted-ink, #58635A)",
+    icon: <Clock size={14} aria-hidden="true" />,
+    label: "Expired",
+  },
+  noshow: {
+    bg: "var(--st-clay-coral, #E47A5F)",
+    fg: "#FFFFFF",
+    icon: <AlertTriangle size={14} aria-hidden="true" />,
+    label: "No-show",
+  },
+};
+
 export const StatusBadge = ({ status }: { status: string }) => {
   const normalized = status.toLowerCase().replace(/[_\s-]/g, "");
-  const config: Record<string, { tone: string; icon: React.ReactNode }> = {
-    pending: { tone: "is-pending", icon: <Clock size={14} aria-hidden="true" /> },
-    confirmed: { tone: "is-confirmed", icon: <BadgeCheck size={14} aria-hidden="true" /> },
-    cancelled: { tone: "is-cancelled", icon: <AlertTriangle size={14} aria-hidden="true" /> },
-    checkedin: { tone: "is-checked-in", icon: <CalendarCheck size={14} aria-hidden="true" /> },
-    checkedout: { tone: "is-completed", icon: <BadgeCheck size={14} aria-hidden="true" /> },
-    completed: { tone: "is-completed", icon: <TrendingUp size={14} aria-hidden="true" /> },
-    expired: { tone: "is-expired", icon: <Clock size={14} aria-hidden="true" /> },
-    noshow: { tone: "is-cancelled", icon: <AlertTriangle size={14} aria-hidden="true" /> },
+  const tone = STATUS_MAP[normalized] ?? {
+    bg: "var(--st-paper-muted, #E8E7DC)",
+    fg: "var(--st-muted-ink, #58635A)",
+    icon: null,
+    label: status.replace(/[_-]+/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
   };
-  const selected = config[normalized] || { tone: "is-neutral", icon: null };
-  const label = status.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+
   return (
-    <span className={"still-dashboard-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold " + selected.tone}>
-      {selected.icon}
-      {label}
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-none"
+      style={{ backgroundColor: tone.bg, color: tone.fg }}
+      aria-label={`Status: ${tone.label}`}
+    >
+      {tone.icon}
+      {tone.label}
     </span>
   );
 };
 
-// ---------- Room Availability Grid ----------
+/* ------------------------------------------------------------------ */
+/*  RoomAvailabilityGrid                                               */
+/* ------------------------------------------------------------------ */
+
+const DOT_COLORS: Record<string, string> = {
+  available: "var(--st-volt-citron, #D9FB62)",
+  booked: "var(--st-forest-ink, #17211B)",
+  housekeeping: "var(--st-clay-coral, #E47A5F)",
+  unavailable: "var(--st-moss-mineral, #A8B2A4)",
+};
+
 export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) => {
-  if (!data || data.length === 0)
-    return <p className="still-dashboard-empty py-4 text-center">No rooms data.</p>;
+  if (!data || data.length === 0) {
+    return (
+      <p className="py-4 text-center text-sm text-[var(--st-muted-ink)]" role="status">
+        No rooms data available.
+      </p>
+    );
+  }
 
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
@@ -196,16 +326,30 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
   });
 
   return (
-    <div className="still-dashboard-table-wrap table-wrap overflow-x-auto rounded-2xl">
-      <table className="still-dashboard-table min-w-full text-xs">
+    <div className="overflow-x-auto rounded-2xl border border-[var(--st-line)]">
+      <table className="min-w-full text-xs">
+        <caption className="sr-only">
+          Room availability for the next 14 days. Each cell shows whether a room is available,
+          booked, in housekeeping or unavailable.
+        </caption>
         <thead>
-          <tr className="still-dashboard-table-heading">
-            <th className="still-dashboard-sticky-heading text-left py-3 px-4 font-semibold sticky left-0">Room</th>
+          <tr className="bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]">
+            <th
+              scope="col"
+              className="sticky left-0 z-10 bg-[var(--st-paper-muted)] px-4 py-3 text-left font-semibold"
+            >
+              Room
+            </th>
             {days.map((day, idx) => (
               <th
                 key={idx}
-                className="text-center px-1 py-3 font-medium whitespace-nowrap"
-                title={day.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                scope="col"
+                className="whitespace-nowrap px-1 py-3 text-center font-medium"
+                title={day.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })}
               >
                 <span className="block text-[0.7rem] uppercase tracking-wider">
                   {day.toLocaleDateString("en-US", { weekday: "short" })}
@@ -217,17 +361,26 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
         </thead>
         <tbody>
           {data.map((room) => (
-            <tr key={room.roomId} className="still-dashboard-table-row transition-colors">
-              <td className="still-dashboard-sticky-cell py-2.5 px-4 font-semibold truncate max-w-[120px] sticky left-0">
+            <tr
+              key={room.roomId}
+              className="border-t border-[var(--st-line)] transition-colors hover:bg-[var(--st-paper-muted)]/60"
+            >
+              <th
+                scope="row"
+                className="sticky left-0 z-10 max-w-[140px] truncate bg-[var(--st-soft-surface)] px-4 py-2.5 text-left font-semibold text-[var(--st-forest-ink)]"
+              >
                 <span title={room.roomName}>{room.roomName}</span>
-              </td>
+              </th>
               {Array.from({ length: 14 }).map((_, idx) => {
-                const status = room.dayStatus?.[idx] || "inactive";
+                const status = room.dayStatus?.[idx] || "unavailable";
+                const normalized = status === "available" ? "available" : status === "booked" ? "booked" : status === "housekeeping" ? "housekeeping" : "unavailable";
                 return (
-                  <td key={idx} className="text-center p-1">
-                    <div
-                      className={`still-dashboard-availability-dot mx-auto rounded-md transition-transform hover:scale-110 is-${status === "available" ? "available" : status === "booked" ? "booked" : status === "housekeeping" ? "housekeeping" : "unavailable"}`}
-                      title={`${room.roomName}: ${status}`}
+                  <td key={idx} className="p-1 text-center">
+                    <span
+                      className="mx-auto block h-5 w-5 rounded-md transition-transform hover:scale-110"
+                      style={{ backgroundColor: DOT_COLORS[normalized] }}
+                      title={`${room.roomName}: ${normalized}`}
+                      aria-label={`${room.roomName} on ${days[idx].toLocaleDateString()}: ${normalized}`}
                     />
                   </td>
                 );
@@ -236,36 +389,54 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
           ))}
         </tbody>
       </table>
-      <div className="still-dashboard-availability-legend flex flex-wrap gap-4 p-3 text-xs font-medium">
-        <span className="flex items-center gap-1.5">
-          <span className="is-available" aria-hidden="true" /> Available
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="is-booked" aria-hidden="true" /> Booked
-        </span>
-        <span className="flex items-center gap-1.5"><span className="is-housekeeping" aria-hidden="true" /> Maintenance</span>
-        <span className="flex items-center gap-1.5">
-          <span className="is-unavailable" aria-hidden="true" /> Unavailable
-        </span>
+
+      <div className="flex flex-wrap gap-4 border-t border-[var(--st-line)] p-3 text-xs font-medium text-[var(--st-muted-ink)]">
+        {(["available", "booked", "housekeeping", "unavailable"] as const).map((status) => (
+          <span key={status} className="flex items-center gap-1.5">
+            <span
+              className="inline-block h-3 w-3 rounded-sm"
+              style={{ backgroundColor: DOT_COLORS[status] }}
+              aria-hidden="true"
+            />
+            {status === "housekeeping" ? "Maintenance" : status.charAt(0).toUpperCase() + status.slice(1)}
+          </span>
+        ))}
       </div>
     </div>
   );
 };
 
-// ---------- Revenue by Room Type Table ----------
-export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomRevenueRow[]; currency?: string }) => {
-  if (!data || data.length === 0)
-    return <p className="still-dashboard-empty py-4 text-center">No revenue data available.</p>;
+/* ------------------------------------------------------------------ */
+/*  RevenueByRoomTypeChart (table)                                     */
+/* ------------------------------------------------------------------ */
+
+export const RevenueByRoomTypeChart = ({
+  data,
+  currency = "USD",
+}: {
+  data: RoomRevenueRow[];
+  currency?: string;
+}) => {
+  if (!data || data.length === 0) {
+    return (
+      <p className="py-4 text-center text-sm text-[var(--st-muted-ink)]" role="status">
+        No revenue data available.
+      </p>
+    );
+  }
 
   return (
-    <div className="still-dashboard-table-wrap overflow-x-auto rounded-2xl">
-      <table className="still-dashboard-table min-w-full text-sm">
-        <thead className="still-dashboard-table-heading">
+    <div className="overflow-x-auto rounded-2xl border border-[var(--st-line)]">
+      <table className="min-w-full text-sm">
+        <caption className="sr-only">
+          Revenue by room type, comparing this month with last month.
+        </caption>
+        <thead className="bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]">
           <tr>
-            <th className="text-left py-3 px-4 font-semibold">Room Type</th>
-            <th className="text-right py-3 px-4 font-semibold">This Month</th>
-            <th className="text-right py-3 px-4 font-semibold">Last Month</th>
-            <th className="text-right py-3 px-4 font-semibold">Change</th>
+            <th scope="col" className="px-4 py-3 text-left font-semibold">Room type</th>
+            <th scope="col" className="px-4 py-3 text-right font-semibold">This month</th>
+            <th scope="col" className="px-4 py-3 text-right font-semibold">Last month</th>
+            <th scope="col" className="px-4 py-3 text-right font-semibold">Change</th>
           </tr>
         </thead>
         <tbody>
@@ -275,21 +446,35 @@ export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomR
               item.lastMonthRevenue > 0
                 ? `${((change / item.lastMonthRevenue) * 100).toFixed(0)}%`
                 : change > 0
-                ? "New"
-                : "0%";
+                  ? "New"
+                  : "0%";
+            const positive = change >= 0;
+
             return (
-              <tr key={i} className="still-dashboard-table-row transition-colors">
-                <td className="py-3 px-4 font-medium">
+              <tr
+                key={i}
+                className="border-t border-[var(--st-line)] transition-colors hover:bg-[var(--st-paper-muted)]/60"
+              >
+                <td className="px-4 py-3 font-medium text-[var(--st-forest-ink)]">
                   {item.roomName}
-                  {item.roomType && <span className="still-dashboard-table-subtext text-xs ml-1">({item.roomType})</span>}
+                  {item.roomType && (
+                    <span className="ml-1 text-xs text-[var(--st-muted-ink)]">
+                      ({item.roomType})
+                    </span>
+                  )}
                 </td>
-                <td className="text-right py-3 px-4">{formatCurrency(item.thisMonthRevenue, currency)}</td>
-                <td className="text-right py-3 px-4">{formatCurrency(item.lastMonthRevenue, currency)}</td>
-                <td className={`text-right py-3 px-4 font-medium ${
-                  change >= 0 ? "still-dashboard-positive" : "still-dashboard-negative"
-                }`}>
+                <td className="px-4 py-3 text-right text-[var(--st-forest-ink)]">
+                  {formatCurrency(item.thisMonthRevenue, currency)}
+                </td>
+                <td className="px-4 py-3 text-right text-[var(--st-muted-ink)]">
+                  {formatCurrency(item.lastMonthRevenue, currency)}
+                </td>
+                <td
+                  className="px-4 py-3 text-right font-medium"
+                  style={{ color: positive ? "var(--st-forest-ink, #17211B)" : "var(--st-clay-coral, #E47A5F)" }}
+                >
                   <span className="inline-flex items-center justify-end gap-1">
-                    {change >= 0 ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}
+                    {positive ? <ArrowUpRight size={16} aria-hidden="true" /> : <ArrowDownRight size={16} aria-hidden="true" />}
                     {pct}
                   </span>
                 </td>
@@ -302,34 +487,66 @@ export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomR
   );
 };
 
-// ---------- Custom Tooltip for Revenue Chart ----------
-export const CustomTooltip = ({ active, payload, label, currency = "USD" }: { active?: boolean; payload?: { value?: number | string }[]; label?: string; currency?: string }) => {
-  if (active && payload && payload.length) {
-    const date = new Date(label + "T00:00:00");
-    const formatted = date.toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    return (
-      <div className="still-dashboard-chart-tooltip chart-tooltip p-3 rounded-2xl text-sm">
-        <p className="font-medium mb-1">{formatted}</p>
-        <p className="still-dashboard-tooltip-value font-bold">
-          {formatCurrency(Number(payload[0]?.value ?? 0), currency)}
-        </p>
-      </div>
-    );
-  }
-  return null;
+/* ------------------------------------------------------------------ */
+/*  CustomTooltip                                                      */
+/* ------------------------------------------------------------------ */
+
+export const CustomTooltip = ({
+  active,
+  payload,
+  label,
+  currency = "USD",
+}: {
+  active?: boolean;
+  payload?: { value?: number | string }[];
+  label?: string;
+  currency?: string;
+}) => {
+  if (!active || !payload || payload.length === 0 || !label) return null;
+
+  const parsed = new Date(label);
+  const formatted = Number.isNaN(parsed.getTime())
+    ? label
+    : parsed.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+
+  return (
+    <div
+      className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-3 text-sm shadow-lg"
+      role="tooltip"
+    >
+      <p className="mb-1 font-medium text-[var(--st-muted-ink)]">{formatted}</p>
+      <p className="font-bold text-[var(--st-forest-ink)]">
+        {formatCurrency(Number(payload[0]?.value ?? 0), currency)}
+      </p>
+    </div>
+  );
 };
 
-// ---------- Revenue Chart (Ocean Styled with Area Gradient) ----------
-export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "USD" }: { data: { date: string; total: number }[]; onRangeChange: (range: string, start?: string, end?: string) => void; currentRange: string; currency?: string }) => {
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+/* ------------------------------------------------------------------ */
+/*  RevenueChart                                                       */
+/* ------------------------------------------------------------------ */
 
-  useEffect(() => {
+export const RevenueChart = ({
+  data,
+  onRangeChange,
+  currentRange,
+  currency = "USD",
+}: {
+  data: { date: string; total: number }[];
+  onRangeChange: (range: string, start?: string, end?: string) => void;
+  currentRange: string;
+  currency?: string;
+}) => {
+  const gradientId = useId();
+  const [startDate, setStartDate] = React.useState("");
+  const [endDate, setEndDate] = React.useState("");
+
+  React.useEffect(() => {
     if (currentRange === "custom") return;
     const task = window.setTimeout(() => {
       setStartDate("");
@@ -339,36 +556,47 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
   }, [currentRange]);
 
   const applyCustomRange = () => {
-    if (startDate && endDate) {
-      onRangeChange("custom", startDate, endDate);
-    }
+    if (startDate && endDate) onRangeChange("custom", startDate, endDate);
   };
 
   const ranges = [
-    { label: "7 Days", value: "7d" },
+    { label: "7 days", value: "7d" },
     { label: "Month", value: "thisMonth" },
     { label: "Year", value: "thisYear" },
-    { label: "Last Yr", value: "lastYear" },
+    { label: "Last year", value: "lastYear" },
     { label: "All", value: "all" },
   ];
 
   return (
-    <div className="still-dashboard-chart chart-wrap">
-      <div className="still-dashboard-chart-toolbar admin-toolbar flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
-        <div className="still-dashboard-range-switcher flex rounded-xl p-1 gap-1">
+    <div className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 sm:p-6">
+      {/* Toolbar */}
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div
+          className="flex flex-wrap gap-1 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)] p-1"
+          role="group"
+          aria-label="Revenue chart range"
+        >
           {ranges.map((r) => (
             <button
               key={r.value}
+              type="button"
               onClick={() => onRangeChange(r.value)}
-              className={"still-dashboard-range-button px-3 py-1.5 text-xs font-semibold rounded-lg transition-all" + (currentRange === r.value ? " is-active" : "")}
+              aria-pressed={currentRange === r.value}
+              className={[
+                "rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
+                currentRange === r.value
+                  ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  : "text-[var(--st-muted-ink)] hover:bg-[var(--st-soft-surface)] hover:text-[var(--st-forest-ink)]",
+              ].join(" ")}
             >
               {r.label}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2 sm:ml-auto items-center">
-          <label className="still-dashboard-range-field">
-            <span>FROM</span>
+
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <label className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
+            <span>From</span>
             <input
               type="date"
               aria-label="Custom range start date"
@@ -379,78 +607,89 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
                 setStartDate(nextStart);
                 if (endDate && nextStart > endDate) setEndDate("");
               }}
-              className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
+              className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-1.5 text-xs text-[var(--st-forest-ink)]"
             />
           </label>
-          <label className="still-dashboard-range-field">
-            <span>TO</span>
+          <label className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
+            <span>To</span>
             <input
               type="date"
               aria-label="Custom range end date"
               value={endDate}
               min={startDate || undefined}
               onChange={(e) => setEndDate(e.target.value)}
-              className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
+              className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-1.5 text-xs text-[var(--st-forest-ink)]"
             />
           </label>
           <button
             type="button"
             onClick={applyCustomRange}
             disabled={!startDate || !endDate || startDate > endDate}
-            className="still-dashboard-range-apply px-4 py-1.5 text-xs font-bold rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-1.5 text-xs font-bold text-[var(--st-volt-citron)] transition disabled:cursor-not-allowed disabled:opacity-40"
           >
             Apply dates
           </button>
         </div>
       </div>
 
+      {/* Chart */}
       {!data || data.length === 0 ? (
-        <div className="still-dashboard-chart-empty h-[280px] flex items-center justify-center font-medium">
+        <div
+          className="flex h-[280px] items-center justify-center text-sm font-medium text-[var(--st-muted-ink)]"
+          role="status"
+        >
           No revenue data available.
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={280}>
-          <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-            <defs>
-              <linearGradient id="stillRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#D9FB62" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#A8B2A4" stopOpacity={0.02} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--st-line)" />
-            <XAxis
-              dataKey="date"
-              tickFormatter={(dateStr) =>
-                new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-              }
-              tick={{ fontSize: 12, fill: "var(--st-muted-ink)" }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              tick={{ fontSize: 12, fill: "var(--st-muted-ink)" }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value) => formatCurrency(value, currency)}
-            />
-            <Tooltip content={<CustomTooltip currency={currency} />} />
-            <Area
-              type="monotone"
-              dataKey="total"
-              stroke="none"
-              fill="url(#stillRevenueFill)"
-              fillOpacity={1}
-            />
-            <Line
-              type="monotone"
-              dataKey="total"
-              stroke="#D9FB62"
-              strokeWidth={3}
-              dot={false}
-              activeDot={{ r: 5, stroke: "var(--st-soft-surface)", strokeWidth: 2 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <div role="img" aria-label="Revenue over time line chart">
+          <ResponsiveContainer width="100%" height={280}>
+            <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+              <defs>
+                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--st-volt-citron, #D9FB62)" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="var(--st-moss-mineral, #A8B2A4)" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--st-line, #D8D6CB)" />
+              <XAxis
+                dataKey="date"
+                tickFormatter={(dateStr) => {
+                  const d = new Date(dateStr);
+                  return Number.isNaN(d.getTime())
+                    ? dateStr
+                    : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+                }}
+                tick={{ fontSize: 12, fill: "var(--st-muted-ink, #58635A)" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 12, fill: "var(--st-muted-ink, #58635A)" }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(value) => formatCurrency(Number(value), currency)}
+              />
+              <Tooltip content={<CustomTooltip currency={currency} />} />
+
+              <Area
+                type="monotone"
+                dataKey="total"
+                stroke="none"
+                fill={`url(#${gradientId})`}
+                fillOpacity={1}
+              />
+              <Line
+                type="monotone"
+                dataKey="total"
+                stroke="var(--st-volt-citron, #D9FB62)"
+                strokeWidth={3}
+                dot={false}
+                activeDot={{ r: 5, stroke: "var(--st-soft-surface, #FBFAF5)", strokeWidth: 2 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </div>
   );

@@ -1,8 +1,7 @@
 "use client";
 
-import styles from "./AdminDashboard.module.css";
 import React, { useCallback, useEffect, useState } from "react";
-import { motion, Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import {
   CalendarCheck,
   DollarSign,
@@ -25,13 +24,14 @@ import {
   Cell,
   Tooltip,
 } from "recharts";
+
 import DetailModal from "@/components/admin/DetailModal";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { formatCurrency } from "@/lib/formatCurrency";
 import {
-  DashboardData,
-  DashboardModalRow,
+  type DashboardData,
+  type DashboardModalRow,
   RatingStars,
   SummaryCard,
   StatusBadge,
@@ -40,20 +40,39 @@ import {
   RevenueChart,
 } from "@/components/admin/DashboardComponents";
 
-// ---------- Individual item variants (used by stagger container) ----------
+import styles from "./AdminDashboard.module.css";
+
+/* ------------------------------------------------------------------ */
+/*  Motion variants                                                    */
+/* ------------------------------------------------------------------ */
+
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
+    transition: { duration: 0.5, ease: "easeOut" },
   },
 };
 
-// ---------- Main Dashboard Component ----------
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
+
 function formatStayDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
+
+/* ------------------------------------------------------------------ */
+/*  Component                                                          */
+/* ------------------------------------------------------------------ */
 
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -68,54 +87,62 @@ export default function AdminDashboard() {
   const [modalTitle, setModalTitle] = useState("");
   const [modalColumns, setModalColumns] = useState<{ key: string; label: string }[]>([]);
   const [modalData, setModalData] = useState<DashboardModalRow[]>([]);
-  const [modalRenderCell, setModalRenderCell] = useState<((item: DashboardModalRow, columnKey: string) => React.ReactNode) | undefined>(undefined);
+  const [modalRenderCell, setModalRenderCell] = useState<
+    ((item: DashboardModalRow, columnKey: string) => React.ReactNode) | undefined
+  >(undefined);
 
-  const fetchDashboard = useCallback(async (
-    range = chartRange,
-    start?: string,
-    end?: string,
-    isRefresh = false
-  ) => {
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-    setError("");
-    try {
-      let url = `/api/admin/dashboard?range=${range}`;
-      if (range === "custom") {
-        if (start) url += `&start=${start}`;
-        if (end) url += `&end=${end}`;
-      }
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error("Unable to load the property overview.");
-      const json = await res.json();
-      if (!json || typeof json !== "object") throw new Error("The dashboard returned an invalid response.");
-      setData(json);
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Unable to load the property overview.";
-      setError(message);
-      console.error("Dashboard request failed:", cause);
-    } finally {
-      if (isRefresh) {
-        setRefreshing(false);
-      } else {
-        setLoading(false);
-      }
-    }
-  }, [chartRange]);
+  const fetchDashboard = useCallback(
+    async (
+      range = chartRange,
+      start?: string,
+      end?: string,
+      isRefresh = false
+    ) => {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError("");
 
-  useEffect(() => { const task = window.setTimeout(() => void fetchDashboard(), 0); return () => window.clearTimeout(task); }, [fetchDashboard]);
+      try {
+        let url = `/api/admin/dashboard?range=${encodeURIComponent(range)}`;
+        if (range === "custom") {
+          if (start) url += `&start=${encodeURIComponent(start)}`;
+          if (end) url += `&end=${encodeURIComponent(end)}`;
+        }
+
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Unable to load the property overview.");
+
+        const json = await res.json();
+        if (!json || typeof json !== "object") {
+          throw new Error("The dashboard returned an invalid response.");
+        }
+        setData(json as DashboardData);
+      } catch (cause) {
+        const message =
+          cause instanceof Error
+            ? cause.message
+            : "Unable to load the property overview.";
+        setError(message);
+        console.error("Dashboard request failed:", cause);
+      } finally {
+        if (isRefresh) setRefreshing(false);
+        else setLoading(false);
+      }
+    },
+    [chartRange]
+  );
+
+  useEffect(() => {
+    const task = window.setTimeout(() => void fetchDashboard(), 0);
+    return () => window.clearTimeout(task);
+  }, [fetchDashboard]);
 
   const handleRangeChange = (range: string, start?: string, end?: string) => {
     setChartRange(range);
     if (range === "custom") {
       setCustomStart(start);
       setCustomEnd(end);
-      if (start && end) {
-        fetchDashboard("custom", start, end);
-      }
+      if (start && end) fetchDashboard("custom", start, end);
     } else {
       fetchDashboard(range);
     }
@@ -124,469 +151,661 @@ export default function AdminDashboard() {
   const openModal = (
     title: string,
     columns: { key: string; label: string }[],
-    data: DashboardModalRow[],
+    rows: DashboardModalRow[],
     renderCell?: (item: DashboardModalRow, columnKey: string) => React.ReactNode
   ) => {
     setModalTitle(title);
     setModalColumns(columns);
-    setModalData(data);
+    setModalData(rows);
     setModalRenderCell(renderCell || undefined);
     setModalOpen(true);
   };
 
-  if (loading) return <AdminPageSkeleton />;
-  if (!data) return (
-    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">OPERATIONS / OVERVIEW</p>
-      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Dashboard unavailable</h1>
-      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error || "The property overview could not be loaded."}</p>
-      <button type="button" onClick={() => void fetchDashboard(chartRange, customStart, customEnd)} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
-    </section>
-  );
+  /* ---------------- Loading ---------------- */
 
-  // Safe fallbacks
-  const totalRevenueBreakdown = data.totalRevenueBreakdown || {};
-  const totalRevenueBreakdownAll = data.totalRevenueBreakdownAll || {};
-  const roomAvailability = data.roomAvailability || [];
+  if (loading) return <AdminPageSkeleton />;
+
+  /* ---------------- Fatal error ---------------- */
+
+  if (!data) {
+    return (
+      <section
+        className="mx-auto max-w-3xl rounded-[22px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
+        role="alert"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          Operations / Overview
+        </p>
+        <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
+          Dashboard unavailable
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">
+          {error || "The property overview could not be loaded."}
+        </p>
+        <button
+          type="button"
+          onClick={() => void fetchDashboard(chartRange, customStart, customEnd)}
+          className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)]"
+        >
+          Try again
+        </button>
+      </section>
+    );
+  }
+
+  /* ---------------- Safe fallbacks ---------------- */
+
+  const totalRevenueBreakdown = data.totalRevenueBreakdown ?? {};
+  const totalRevenueBreakdownAll = data.totalRevenueBreakdownAll ?? {};
+  const roomAvailability = data.roomAvailability ?? [];
+  const currency = data.currency || "USD";
 
   const pieData = [
-    { name: "Pending", value: data.statusCounts.pending },
-    { name: "Confirmed", value: data.statusCounts.confirmed },
-    { name: "Cancelled", value: data.statusCounts.cancelled },
+    { name: "Pending", value: data.statusCounts?.pending ?? 0 },
+    { name: "Confirmed", value: data.statusCounts?.confirmed ?? 0 },
+    { name: "Cancelled", value: data.statusCounts?.cancelled ?? 0 },
   ];
-  const COLORS = ["#D9FB62", "#A8B2A4", "#E47A5F"];
+
+  const PIE_COLORS = [
+    "var(--st-paper-muted, #E8E7DC)",
+    "var(--st-volt-citron, #D9FB62)",
+    "var(--st-clay-coral, #E47A5F)",
+  ];
 
   const roomStatusPie = [
-    { name: "Active", value: data.activeRooms },
-    { name: "Inactive", value: data.inactiveRooms },
-    { name: "Maintenance", value: data.maintenanceRooms },
-    { name: "Housekeeping", value: data.housekeepingRooms || 0 },
+    { name: "Active", value: data.activeRooms ?? 0 },
+    { name: "Inactive", value: data.inactiveRooms ?? 0 },
+    { name: "Maintenance", value: data.maintenanceRooms ?? 0 },
+    { name: "Housekeeping", value: data.housekeepingRooms ?? 0 },
   ];
-  const ROOM_STATUS_COLORS = ["#D9FB62", "#A8B2A4", "#E47A5F", "#58635A"];
+
+  const ROOM_STATUS_COLORS = [
+    "var(--st-volt-citron, #D9FB62)",
+    "var(--st-moss-mineral, #A8B2A4)",
+    "var(--st-clay-coral, #E47A5F)",
+    "var(--st-forest-ink, #17211B)",
+  ];
+
+  /* ---------------- Render ---------------- */
 
   return (
     <DashboardEntryAnimation>
-      <div className={`${styles.page} still-admin-dashboard admin-dashboard-page admin-route sola-page-dashboard mx-auto w-full !max-w-[1640px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-dashboard">
-        {error && <p className="mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchDashboard(chartRange, customStart, customEnd, true)} className="ml-2 font-semibold underline">Retry</button></p>}
-        <div className="admin-content relative mx-auto w-full space-y-8 sm:space-y-10">
-          {/* Header with refresh button */}
-          <motion.div variants={itemVariants} className="admin-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="still-dashboard-heading-copy">
-              <p className="eyebrow">OVERVIEW / LIVE PROPERTY PULSE</p>
-              <h1 className="still-dashboard-page-heading">Good morning.<br /><em>Here&apos;s the picture.</em></h1>
-              <p className="still-dashboard-page-description">
-                Hotel performance, booking activity and room operations — from the current property records.
+      <div
+        className={`${styles.page} admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        data-sola-screen="admin-dashboard"
+      >
+        {error && (
+          <p
+            className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            role="alert"
+          >
+            {error}{" "}
+            <button
+              type="button"
+              onClick={() =>
+                void fetchDashboard(chartRange, customStart, customEnd, true)
+              }
+              className="ml-2 font-semibold underline"
+            >
+              Retry
+            </button>
+          </p>
+        )}
+
+        <div className="admin-content space-y-8 sm:space-y-10">
+          {/* ============================================================ */}
+          {/* Header                                                        */}
+          {/* ============================================================ */}
+
+          <motion.header
+            variants={itemVariants}
+            className="admin-header flex flex-col items-start justify-between gap-4 border-b border-[var(--st-line)] pb-5 sm:flex-row sm:items-end"
+          >
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+                Overview / Live property pulse
+              </p>
+              <h1 className="still-dashboard-page-heading mt-2 font-serif text-[clamp(2.2rem,4vw,3.8rem)] leading-[1.05] tracking-[-0.065em] text-[var(--st-forest-ink)]">
+                Good morning.
+                <br />
+                <em>Here&apos;s the picture.</em>
+              </h1>
+              <p className="still-dashboard-page-description mt-3 max-w-[52ch] text-sm leading-6 text-[var(--st-muted-ink)]">
+                Hotel performance, booking activity and room operations — drawn
+                from the current property records.
               </p>
             </div>
 
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => fetchDashboard(chartRange, customStart, customEnd, true)}
+              type="button"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() =>
+                fetchDashboard(chartRange, customStart, customEnd, true)
+              }
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2.5 bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white rounded-2xl shadow-lg shadow-slate-900/30 hover:shadow-xl hover:shadow-slate-900/40 transition disabled:opacity-60"
-              title="Refresh dashboard"
+              aria-label="Refresh dashboard data"
+              className="flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] shadow-sm transition hover:shadow-md disabled:opacity-60"
             >
-              <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
-              <span className="font-semibold">Refresh</span>
+              <RefreshCw
+                size={18}
+                className={refreshing ? "animate-spin" : ""}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
             </motion.button>
-          </motion.div>
+          </motion.header>
 
-          {/* Row 1: Super Summary Cards */}
-          <motion.div variants={itemVariants} className="metric-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
-            <SummaryCard
-              title="Today Revenue"
-              value={formatCurrency(data.todayRevenue, data.currency || "USD")}
-              icon={DollarSign}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Today's Revenue Breakdown",
-                  [{ key: "room", label: "Room" }, { key: "revenue", label: "Revenue" }],
-                  Object.entries(totalRevenueBreakdown).map(([room, rev]) => ({
-                    room,
-                    revenue: formatCurrency(rev, data.currency || "USD"),
-                  }))
-                )
-              }
-            />
-            <SummaryCard
-              title="Today Check‑ins"
-              value={data.todayCheckins}
-              icon={CalendarCheck}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Today's Check-ins",
-                  [
-                    { key: "guest", label: "Guest" },
-                    { key: "room", label: "Room" },
-                    { key: "checkIn", label: "Check-in" },
-                    { key: "status", label: "Status" },
-                  ],
-                  data.todayCheckinsList.map((b) => ({
-                    guest: b.user?.name || "Guest",
-                    room: b.roomName,
-                    checkIn: formatStayDate(b.checkIn),
-                    status: <StatusBadge status={b.status} />,
-                  }))
-                )
-              }
-            />
-            <SummaryCard
-              title="Today Check‑outs"
-              value={data.todayCheckouts}
-              icon={DoorOpen}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Today's Check-outs",
-                  [
-                    { key: "guest", label: "Guest" },
-                    { key: "room", label: "Room" },
-                    { key: "checkOut", label: "Check-out" },
-                    { key: "status", label: "Status" },
-                  ],
-                  data.todayCheckoutsList.map((b) => ({
-                    guest: b.user?.name || "Guest",
-                    room: b.roomName,
-                    checkOut: formatStayDate(b.checkOut),
-                    status: <StatusBadge status={b.status} />,
-                  }))
-                )
-              }
-            />
-            
-            
-            <SummaryCard
-              title="Pending Bookings"
-              value={data.pendingBookings}
-              icon={Clock}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Pending Bookings",
-                  [
-                    { key: "guest", label: "Guest" },
-                    { key: "room", label: "Room" },
-                    { key: "dates", label: "Dates" },
-                    { key: "price", label: "Price" },
-                    { key: "status", label: "Status" },
-                  ],
-                  data.pendingBookingsList.map((b) => ({
-                    guest: b.user?.name || "Guest",
-                    room: b.roomName,
-                    dates: `${formatStayDate(b.checkIn)} - ${formatStayDate(b.checkOut)}`,
-                    price: formatCurrency(b.totalPrice ?? 0, b.currency || data.currency || "USD"),
-                    status: <StatusBadge status={b.status} />,
-                  }))
-                )
-              }
-            />
-          </motion.div>
+          {/* ============================================================ */}
+          {/* Today at a glance                                             */}
+          {/* ============================================================ */}
 
-          {/* Row 2: Overall Stats */}
-          <motion.div variants={itemVariants} className="admin-secondary-metrics grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8 xl:gap-3">
-<SummaryCard compact
-              title="New Users"
-              value={data.todayNewUsers}
-              icon={UserPlus}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "New Users Today",
-                  [
-                    { key: "name", label: "Name" },
-                    { key: "email", label: "Email" },
-                    { key: "joined", label: "Joined" },
-                  ],
-                  data.todayNewUsersList.map((u) => ({
-                    name: u.name,
-                    email: u.email,
-                    joined: new Date(u.createdAt).toLocaleString(),
-                  }))
-                )
-              }
-            />
-<SummaryCard compact
-              title="Today Reviews"
-              value={data.todayReviews}
-              icon={Star}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Today's Reviews",
-                  [
-                    { key: "user", label: "User" },
-                    { key: "rating", label: "Rating" },
-                    { key: "comment", label: "Comment" },
-                    { key: "time", label: "Time" },
-                  ],
-                  data.todayReviewsList.map((r) => ({
-                    user: r.user?.name || "Guest",
-                    rating: <RatingStars rating={r.rating} />,
-                    comment: (r.comment ?? "").slice(0, 50) + ((r.comment?.length ?? 0) > 50 ? "..." : ""),
-                    time: new Date(r.createdAt).toLocaleString(),
-                  }))
-                )
-              }
-            />
+          <motion.section
+            variants={itemVariants}
+            aria-labelledby="today-heading"
+            className="space-y-4"
+          >
+            <h2
+              id="today-heading"
+              className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)]"
+            >
+              Today at a glance
+            </h2>
 
-            <SummaryCard compact
-              title="Total Bookings"
-              value={data.totalBookings}
-              icon={List}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Total Bookings (Recent)",
-                  [
-                    { key: "guest", label: "Guest" },
-                    { key: "room", label: "Room" },
-                    { key: "dates", label: "Dates" },
-                    { key: "status", label: "Status" },
-                  ],
-                  data.totalBookingsList.map((b) => ({
-                    guest: b.guestName,
-                    room: b.roomName,
-                    dates: `${new Date(b.checkIn).toLocaleDateString()} - ${new Date(b.checkOut).toLocaleDateString()}`,
-                    status: <StatusBadge status={b.status} />,
-                  }))
-                )
-              }
-            />
-            <SummaryCard compact
-              title="Total Revenue"
-              value={formatCurrency(data.totalRevenue, data.currency || "USD")}
-              icon={DollarSign}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Total Revenue (All Time)",
-                  [{ key: "room", label: "Room" }, { key: "revenue", label: "Revenue" }],
-                  Object.entries(totalRevenueBreakdownAll).map(([room, rev]) => ({
-                    room,
-                    revenue: formatCurrency(rev, data.currency || "USD"),
-                  }))
-                )
-              }
-            />
-            <SummaryCard compact
-              title="Occupancy"
-              value={`${data.occupiedCount}/${data.totalRooms} (${data.occupancyRate}%)`}
-              icon={Building}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Current Occupancy Detail",
-                  [
-                    { key: "room", label: "Room" },
-                    { key: "status", label: "Status" },
-                  ],
-                  roomAvailability.map((r) => ({
-                    room: r.roomName,
-                    status: r.status === "active" ? (r.dayStatus?.[0] === "booked" ? "Occupied" : "Available") : r.status,
-                  }))
-                )
-              }
-            />
-            <SummaryCard compact
-              title="Available Rooms"
-              value={data.availableRooms}
-              icon={BedDouble}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Available Rooms",
-                  [{ key: "room", label: "Room" }, { key: "type", label: "Type" }],
-                  roomAvailability
-                    .filter((r) => r.dayStatus?.[0] === "available")
-                    .map((r) => ({ room: r.roomName, type: "Active" }))
-                )
-              }
-            />
-            <SummaryCard compact
-              title="Active Rooms"
-              value={data.activeRooms}
-              icon={BadgeCheck}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Active Rooms",
-                  [{ key: "room", label: "Room" }],
-                  roomAvailability.filter((r) => r.status === "active").map((r) => ({ room: r.roomName }))
-                )
-              }
-            />
-            <SummaryCard compact
-              title="Maintenance"
-              value={data.maintenanceRooms}
-              icon={AlertTriangle}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              onClick={() =>
-                openModal(
-                  "Maintenance Rooms",
-                  [{ key: "room", label: "Room" }],
-                  roomAvailability.filter((r) => r.status === "maintenance").map((r) => ({ room: r.roomName }))
-                )
-              }
-            />
-          </motion.div>
-
-          {/* Row 3: Revenue & Booking Status Charts */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-6">
-            <div className="sola-panel bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-                Revenue Over Time
-              </h2>
-              <RevenueChart data={data.revenueData} onRangeChange={handleRangeChange} currentRange={chartRange} currency={data.currency || "USD"} />
+            <div className="metric-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
+              <SummaryCard
+                title="Today revenue"
+                value={formatCurrency(data.todayRevenue ?? 0, currency)}
+                icon={DollarSign}
+                onClick={() =>
+                  openModal(
+                    "Today's revenue breakdown",
+                    [
+                      { key: "room", label: "Room" },
+                      { key: "revenue", label: "Revenue" },
+                    ],
+                    Object.entries(totalRevenueBreakdown).map(([room, rev]) => ({
+                      room,
+                      revenue: formatCurrency(rev, currency),
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                title="Today check-ins"
+                value={data.todayCheckins ?? 0}
+                icon={CalendarCheck}
+                onClick={() =>
+                  openModal(
+                    "Today's check-ins",
+                    [
+                      { key: "guest", label: "Guest" },
+                      { key: "room", label: "Room" },
+                      { key: "checkIn", label: "Check-in" },
+                      { key: "status", label: "Status" },
+                    ],
+                    (data.todayCheckinsList ?? []).map((b) => ({
+                      guest: b.user?.name || "Guest",
+                      room: b.roomName || "—",
+                      checkIn: formatStayDate(b.checkIn),
+                      status: <StatusBadge status={b.status} />,
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                title="Today check-outs"
+                value={data.todayCheckouts ?? 0}
+                icon={DoorOpen}
+                onClick={() =>
+                  openModal(
+                    "Today's check-outs",
+                    [
+                      { key: "guest", label: "Guest" },
+                      { key: "room", label: "Room" },
+                      { key: "checkOut", label: "Check-out" },
+                      { key: "status", label: "Status" },
+                    ],
+                    (data.todayCheckoutsList ?? []).map((b) => ({
+                      guest: b.user?.name || "Guest",
+                      room: b.roomName || "—",
+                      checkOut: formatStayDate(b.checkOut),
+                      status: <StatusBadge status={b.status} />,
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                title="Pending bookings"
+                value={data.pendingBookings ?? 0}
+                icon={Clock}
+                onClick={() =>
+                  openModal(
+                    "Pending bookings",
+                    [
+                      { key: "guest", label: "Guest" },
+                      { key: "room", label: "Room" },
+                      { key: "dates", label: "Dates" },
+                      { key: "price", label: "Price" },
+                      { key: "status", label: "Status" },
+                    ],
+                    (data.pendingBookingsList ?? []).map((b) => ({
+                      guest: b.user?.name || "Guest",
+                      room: b.roomName || "—",
+                      dates: `${formatStayDate(b.checkIn)} – ${formatStayDate(b.checkOut)}`,
+                      price: formatCurrency(b.totalPrice ?? 0, b.currency || currency),
+                      status: <StatusBadge status={b.status} />,
+                    }))
+                  )
+                }
+              />
             </div>
-            <div className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-                Booking Status
+          </motion.section>
+
+          {/* ============================================================ */}
+          {/* Property overview                                             */}
+          {/* ============================================================ */}
+
+          <motion.section
+            variants={itemVariants}
+            aria-labelledby="property-heading"
+            className="space-y-4"
+          >
+            <h2
+              id="property-heading"
+              className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)]"
+            >
+              Property overview
+            </h2>
+
+            <div className="metric-grid grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8 xl:gap-3">
+              <SummaryCard
+                compact
+                title="New users"
+                value={data.todayNewUsers ?? 0}
+                icon={UserPlus}
+                onClick={() =>
+                  openModal(
+                    "New users today",
+                    [
+                      { key: "name", label: "Name" },
+                      { key: "email", label: "Email" },
+                      { key: "joined", label: "Joined" },
+                    ],
+                    (data.todayNewUsersList ?? []).map((u) => ({
+                      name: u.name || "Guest",
+                      email: u.email || "—",
+                      joined: new Date(u.createdAt).toLocaleString(),
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Today reviews"
+                value={data.todayReviews ?? 0}
+                icon={Star}
+                onClick={() =>
+                  openModal(
+                    "Today's reviews",
+                    [
+                      { key: "user", label: "User" },
+                      { key: "rating", label: "Rating" },
+                      { key: "comment", label: "Comment" },
+                      { key: "time", label: "Time" },
+                    ],
+                    (data.todayReviewsList ?? []).map((r) => ({
+                      user: r.user?.name || "Guest",
+                      rating: <RatingStars rating={r.rating} />,
+                      comment:
+                        (r.comment ?? "").slice(0, 50) +
+                        ((r.comment?.length ?? 0) > 50 ? "…" : ""),
+                      time: new Date(r.createdAt).toLocaleString(),
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Total bookings"
+                value={data.totalBookings ?? 0}
+                icon={List}
+                onClick={() =>
+                  openModal(
+                    "Total bookings (recent)",
+                    [
+                      { key: "guest", label: "Guest" },
+                      { key: "room", label: "Room" },
+                      { key: "dates", label: "Dates" },
+                      { key: "status", label: "Status" },
+                    ],
+                    (data.totalBookingsList ?? []).map((b) => ({
+                      guest: b.guestName || "Guest",
+                      room: b.roomName || "—",
+                      dates: `${new Date(b.checkIn).toLocaleDateString()} – ${new Date(b.checkOut).toLocaleDateString()}`,
+                      status: <StatusBadge status={b.status} />,
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Total revenue"
+                value={formatCurrency(data.totalRevenue ?? 0, currency)}
+                icon={DollarSign}
+                onClick={() =>
+                  openModal(
+                    "Total revenue (all time)",
+                    [
+                      { key: "room", label: "Room" },
+                      { key: "revenue", label: "Revenue" },
+                    ],
+                    Object.entries(totalRevenueBreakdownAll).map(
+                      ([room, rev]) => ({
+                        room,
+                        revenue: formatCurrency(rev, currency),
+                      })
+                    )
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Occupancy"
+                value={`${data.occupiedCount ?? 0}/${data.totalRooms ?? 0} (${data.occupancyRate ?? 0}%)`}
+                icon={Building}
+                onClick={() =>
+                  openModal(
+                    "Current occupancy detail",
+                    [
+                      { key: "room", label: "Room" },
+                      { key: "status", label: "Status" },
+                    ],
+                    roomAvailability.map((r) => ({
+                      room: r.roomName,
+                      status:
+                        r.status === "active"
+                          ? r.dayStatus?.[0] === "booked"
+                            ? "Occupied"
+                            : "Available"
+                          : r.status,
+                    }))
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Available rooms"
+                value={data.availableRooms ?? 0}
+                icon={BedDouble}
+                onClick={() =>
+                  openModal(
+                    "Available rooms",
+                    [
+                      { key: "room", label: "Room" },
+                      { key: "type", label: "Type" },
+                    ],
+                    roomAvailability
+                      .filter((r) => r.dayStatus?.[0] === "available")
+                      .map((r) => ({ room: r.roomName, type: "Active" }))
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Active rooms"
+                value={data.activeRooms ?? 0}
+                icon={BadgeCheck}
+                onClick={() =>
+                  openModal(
+                    "Active rooms",
+                    [{ key: "room", label: "Room" }],
+                    roomAvailability
+                      .filter((r) => r.status === "active")
+                      .map((r) => ({ room: r.roomName }))
+                  )
+                }
+              />
+              <SummaryCard
+                compact
+                title="Maintenance"
+                value={data.maintenanceRooms ?? 0}
+                icon={AlertTriangle}
+                onClick={() =>
+                  openModal(
+                    "Maintenance rooms",
+                    [{ key: "room", label: "Room" }],
+                    roomAvailability
+                      .filter((r) => r.status === "maintenance")
+                      .map((r) => ({ room: r.roomName }))
+                  )
+                }
+              />
+            </div>
+          </motion.section>
+
+          {/* ============================================================ */}
+          {/* Revenue & booking status                                      */}
+          {/* ============================================================ */}
+
+          <motion.section
+            variants={itemVariants}
+            className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-6"
+            aria-label="Revenue and booking status"
+          >
+            <RevenueChart
+              data={data.revenueData ?? []}
+              onRangeChange={handleRangeChange}
+              currentRange={chartRange}
+              currency={currency}
+            />
+
+            <div className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-serif text-xl text-[var(--st-forest-ink)]">
+                <span
+                  className="inline-block h-6 w-1.5 rounded-full bg-[var(--st-forest-ink)]"
+                  aria-hidden="true"
+                />
+                Booking status
               </h2>
+
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
-                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} paddingAngle={5} dataKey="value">
-                    {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={90}
+                    paddingAngle={5}
+                    dataKey="value"
+                  >
+                    {pieData.map((_, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={PIE_COLORS[index % PIE_COLORS.length]}
+                      />
                     ))}
                   </Pie>
                   <Tooltip />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="flex justify-center gap-5 mt-4 flex-wrap">
+
+              <div className="mt-4 flex flex-wrap justify-center gap-5">
                 {pieData.map((entry, index) => (
-                  <div key={entry.name} className="flex items-center gap-2 text-sm font-medium">
-                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index] }} />
+                  <div
+                    key={entry.name}
+                    className="flex items-center gap-2 text-sm font-medium text-[var(--st-forest-ink)]"
+                  >
+                    <span
+                      className="inline-block h-3 w-3 rounded-full"
+                      style={{
+                        backgroundColor: PIE_COLORS[index % PIE_COLORS.length],
+                      }}
+                      aria-hidden="true"
+                    />
                     {entry.name}
                   </div>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </motion.section>
 
-          {/* Row 4: Room Status Pie & Revenue by Room Type */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-                Room Status
+          {/* ============================================================ */}
+          {/* Room status & revenue by room type                            */}
+          {/* ============================================================ */}
+
+          <motion.section
+            variants={itemVariants}
+            className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+            aria-label="Room status and revenue by room type"
+          >
+            <div className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-serif text-xl text-[var(--st-forest-ink)]">
+                <span
+                  className="inline-block h-6 w-1.5 rounded-full bg-[var(--st-forest-ink)]"
+                  aria-hidden="true"
+                />
+                Room status
               </h2>
+
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
-                  <Pie data={roomStatusPie} cx="50%" cy="50%" outerRadius={80} dataKey="value" label>
-                    {roomStatusPie.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={ROOM_STATUS_COLORS[index]} />
+                  <Pie
+                    data={roomStatusPie}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={80}
+                    dataKey="value"
+                    label
+                  >
+                    {roomStatusPie.map((_, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={ROOM_STATUS_COLORS[index]}
+                      />
                     ))}
                   </Pie>
                   <Tooltip />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="flex justify-center gap-5 mt-4 flex-wrap">
+
+              <div className="mt-4 flex flex-wrap justify-center gap-5">
                 {roomStatusPie.map((entry, index) => (
-                  <div key={entry.name} className="flex items-center gap-2 text-sm font-medium">
-                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: ROOM_STATUS_COLORS[index] }} />
+                  <div
+                    key={entry.name}
+                    className="flex items-center gap-2 text-sm font-medium text-[var(--st-forest-ink)]"
+                  >
+                    <span
+                      className="inline-block h-3 w-3 rounded-full"
+                      style={{ backgroundColor: ROOM_STATUS_COLORS[index] }}
+                      aria-hidden="true"
+                    />
                     {entry.name}
                   </div>
                 ))}
               </div>
             </div>
-            <div className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-                Revenue by Room Type
-              </h2>
-              <RevenueByRoomTypeChart data={data.roomRevenue} currency={data.currency || "USD"} />
-            </div>
-          </motion.div>
 
-          {/* Row 5: Room Availability Grid */}
-          <motion.div variants={itemVariants} className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-            <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-              <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-              Room Availability (Next 14 Days)
+            <div className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-serif text-xl text-[var(--st-forest-ink)]">
+                <span
+                  className="inline-block h-6 w-1.5 rounded-full bg-[var(--st-forest-ink)]"
+                  aria-hidden="true"
+                />
+                Revenue by room type
+              </h2>
+              <RevenueByRoomTypeChart
+                data={data.roomRevenue ?? []}
+                currency={currency}
+              />
+            </div>
+          </motion.section>
+
+          {/* ============================================================ */}
+          {/* Room availability                                             */}
+          {/* ============================================================ */}
+
+          <motion.section
+            variants={itemVariants}
+            className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm sm:p-6"
+            aria-labelledby="availability-heading"
+          >
+            <h2
+              id="availability-heading"
+              className="mb-4 flex items-center gap-2 font-serif text-xl text-[var(--st-forest-ink)]"
+            >
+              <span
+                className="inline-block h-6 w-1.5 rounded-full bg-[var(--st-forest-ink)]"
+                aria-hidden="true"
+              />
+              Room availability (next 14 days)
             </h2>
             <RoomAvailabilityGrid data={roomAvailability} />
-          </motion.div>
+          </motion.section>
 
-          {/* Row 6: Recent Bookings & Upcoming Arrivals */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-                Recent Bookings
+          {/* ============================================================ */}
+          {/* Recent bookings & upcoming arrivals                           */}
+          {/* ============================================================ */}
+
+          <motion.section
+            variants={itemVariants}
+            className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+            aria-label="Recent bookings and upcoming arrivals"
+          >
+            <div className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-serif text-xl text-[var(--st-forest-ink)]">
+                <span
+                  className="inline-block h-6 w-1.5 rounded-full bg-[var(--st-forest-ink)]"
+                  aria-hidden="true"
+                />
+                Recent bookings
               </h2>
-              <div className="table-wrap overflow-x-auto rounded-2xl border border-[var(--st-line)]">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]">
-                    <tr>
-                      <th className="text-left py-3 px-4 font-semibold">Guest</th>
-                      <th className="text-left py-3 px-4 font-semibold">Room</th>
-                      <th className="text-left py-3 px-4 font-semibold">Dates</th>
-                      <th className="text-left py-3 px-4 font-semibold">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.recentBookings.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="text-center py-8 text-[var(--st-muted-ink)]">No recent bookings</td>
-                      </tr>
-                    ) : (
-                      data.recentBookings.map((b) => (
-                        <tr key={b._id} className="border-t border-[var(--st-line)] hover:bg-[var(--st-paper-muted)]/60 transition-colors">
-                          <td className="py-3 px-4 font-medium text-[var(--st-forest-ink)]">{b.guestName}</td>
-                          <td className="py-3 px-4">{b.roomName}</td>
-                          <td className="py-3 px-4 whitespace-nowrap text-[var(--st-muted-ink)]">
-                            {new Date(b.checkIn).toLocaleDateString()} - {new Date(b.checkOut).toLocaleDateString()}
-                          </td>
-                          <td className="py-3 px-4"><StatusBadge status={b.status} /></td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-[var(--st-forest-ink)] rounded-full" />
-                Upcoming Arrivals
-              </h2>
+
               <div className="overflow-x-auto rounded-2xl border border-[var(--st-line)]">
                 <table className="min-w-full text-sm">
+                  <caption className="sr-only">
+                    The most recent bookings with guest, room, stay dates and
+                    status.
+                  </caption>
                   <thead className="bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]">
                     <tr>
-                      <th className="text-left py-3 px-4 font-semibold">Guest</th>
-                      <th className="text-left py-3 px-4 font-semibold">Room</th>
-                      <th className="text-left py-3 px-4 font-semibold">Check-in</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Guest</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Room</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Dates</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.upcomingArrivals.length === 0 ? (
+                    {(data.recentBookings ?? []).length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="text-center py-8 text-[var(--st-muted-ink)]">No upcoming arrivals</td>
+                        <td
+                          colSpan={4}
+                          className="px-4 py-8 text-center text-[var(--st-muted-ink)]"
+                          role="status"
+                        >
+                          No recent bookings.
+                        </td>
                       </tr>
                     ) : (
-                      data.upcomingArrivals.map((a, i) => (
-                        <tr key={i} className="border-t border-[var(--st-line)] hover:bg-[var(--st-paper-muted)]/60 transition-colors">
-                          <td className="py-3 px-4 font-medium text-[var(--st-forest-ink)]">{a.guestName}</td>
-                          <td className="py-3 px-4">{a.roomName}</td>
-                          <td className="py-3 px-4 text-[var(--st-muted-ink)]">{new Date(a.checkIn).toLocaleDateString()}</td>
+                      (data.recentBookings ?? []).map((b) => (
+                        <tr
+                          key={b._id}
+                          className="border-t border-[var(--st-line)] transition-colors hover:bg-[var(--st-paper-muted)]/60"
+                        >
+                          <td className="px-4 py-3 font-medium text-[var(--st-forest-ink)]">
+                            {b.guestName || "Guest"}
+                          </td>
+                          <td className="px-4 py-3 text-[var(--st-muted-ink)]">
+                            {b.roomName || "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-[var(--st-muted-ink)]">
+                            {new Date(b.checkIn).toLocaleDateString()} –{" "}
+                            {new Date(b.checkOut).toLocaleDateString()}
+                          </td>
+                          <td className="px-4 py-3">
+                            <StatusBadge status={b.status} />
+                          </td>
                         </tr>
                       ))
                     )}
@@ -594,20 +813,80 @@ export default function AdminDashboard() {
                 </table>
               </div>
             </div>
-          </motion.div>
 
-          {/* Row 7: Total Reviews */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-serif text-xl text-[var(--st-forest-ink)]">
+                <span
+                  className="inline-block h-6 w-1.5 rounded-full bg-[var(--st-forest-ink)]"
+                  aria-hidden="true"
+                />
+                Upcoming arrivals
+              </h2>
+
+              <div className="overflow-x-auto rounded-2xl border border-[var(--st-line)]">
+                <table className="min-w-full text-sm">
+                  <caption className="sr-only">
+                    Guests arriving soon, with room and check-in date.
+                  </caption>
+                  <thead className="bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Guest</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Room</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold">Check-in</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(data.upcomingArrivals ?? []).length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="px-4 py-8 text-center text-[var(--st-muted-ink)]"
+                          role="status"
+                        >
+                          No upcoming arrivals.
+                        </td>
+                      </tr>
+                    ) : (
+                      (data.upcomingArrivals ?? []).map((a, i) => (
+                        <tr
+                          key={`${a._id}-${i}`}
+                          className="border-t border-[var(--st-line)] transition-colors hover:bg-[var(--st-paper-muted)]/60"
+                        >
+                          <td className="px-4 py-3 font-medium text-[var(--st-forest-ink)]">
+                            {a.guestName || "Guest"}
+                          </td>
+                          <td className="px-4 py-3 text-[var(--st-muted-ink)]">
+                            {a.roomName || "—"}
+                          </td>
+                          <td className="px-4 py-3 text-[var(--st-muted-ink)]">
+                            {new Date(a.checkIn).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* ============================================================ */}
+          {/* Total reviews                                                 */}
+          {/* ============================================================ */}
+
+          <motion.section
+            variants={itemVariants}
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            aria-label="Guest reviews"
+          >
             <SummaryCard
-              title="Total Reviews"
-              value={data.totalReviewsCount}
+              title="Total reviews"
+              value={data.totalReviewsCount ?? 0}
               icon={MessageSquare}
-              color="text-[var(--st-clay-coral)]"
-              bg="bg-[var(--st-paper-muted)]"
-              sub={`Last 7 days: ${data.lastWeekReviews}`}
+              sub={`Last 7 days: ${data.lastWeekReviews ?? 0}`}
               onClick={() =>
                 openModal(
-                  "All Reviews",
+                  "All reviews",
                   [
                     { key: "user", label: "User" },
                     { key: "room", label: "Room" },
@@ -615,19 +894,24 @@ export default function AdminDashboard() {
                     { key: "comment", label: "Comment" },
                     { key: "date", label: "Date" },
                   ],
-                  data.allReviewsList.map((r) => ({
+                  (data.allReviewsList ?? []).map((r) => ({
                     user: r.user?.name || "Guest",
-                    room: r.roomName,
+                    room: r.roomName || "—",
                     rating: <RatingStars rating={r.rating} />,
-                    comment: (r.comment ?? "").slice(0, 60) + ((r.comment?.length ?? 0) > 60 ? "..." : ""),
+                    comment:
+                      (r.comment ?? "").slice(0, 60) +
+                      ((r.comment?.length ?? 0) > 60 ? "…" : ""),
                     date: new Date(r.createdAt).toLocaleDateString(),
                   }))
                 )
               }
             />
-          </motion.div>
+          </motion.section>
 
-          {/* Modal */}
+          {/* ============================================================ */}
+          {/* Modal                                                         */}
+          {/* ============================================================ */}
+
           <DetailModal
             isOpen={modalOpen}
             onClose={() => setModalOpen(false)}

@@ -1,30 +1,87 @@
 "use client";
+
 import styles from "./page.module.css";
-import { useEffect, useState, useRef } from "react";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { formatCurrency } from "@/lib/formatCurrency";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
-  Upload, DollarSign, Users, List, FileText, Star,
-  Sparkles, ArrowLeft, Save, Image as ImageIcon,
-  Loader2, Plus, Info, BedDouble, Trash2, Eye
+  Upload,
+  DollarSign,
+  Users,
+  List,
+  FileText,
+  Star,
+  Sparkles,
+  ArrowLeft,
+  Save,
+  Image as ImageIcon,
+  Loader2,
+  Plus,
+  Info,
+  BedDouble,
+  Trash2,
+  Eye,
+  X,
 } from "lucide-react";
 
+/* ------------------------------------------------------------------ */
+/*  Constants                                                          */
+/* ------------------------------------------------------------------ */
+
 const AMENITIES_LIST = [
-  "WiFi", "TV", "Mini Bar", "Air Conditioning", "Mountain View",
-  "Balcony", "Bathtub", "Coffee Maker", "Free Parking", "Room Service",
+  "WiFi",
+  "TV",
+  "Mini Bar",
+  "Air Conditioning",
+  "Mountain View",
+  "Balcony",
+  "Bathtub",
+  "Coffee Maker",
+  "Free Parking",
+  "Room Service",
 ];
 
 const VIEW_OPTIONS = [
-  "Balcony", "Terrace", "City view", "Mountain view", "Garden", "Pool", "Custom...",
+  "Balcony",
+  "Terrace",
+  "City view",
+  "Mountain view",
+  "Garden",
+  "Pool",
+  "Custom...",
 ];
+
+const STEP_LABELS = ["Basic info", "Images & amenities", "Settings"];
+
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
 
 export default function NewRoom() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [currency, setCurrency] = useState("USD");
-  useEffect(() => { let active = true; fetch("/api/property-settings", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((settings) => { if (active && settings?.currency) setCurrency(String(settings.currency).toUpperCase()); }).catch(() => undefined); return () => { active = false; }; }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/property-settings", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((settings) => {
+        if (active && settings?.currency) {
+          setCurrency(String(settings.currency).toUpperCase());
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
@@ -40,7 +97,7 @@ export default function NewRoom() {
     bedType: "queen",
     size: "",
     discount: "",
-    view: "" as string,
+    view: "",
     customView: "",
   });
 
@@ -50,6 +107,19 @@ export default function NewRoom() {
   const [error, setError] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [searchAmenity, setSearchAmenity] = useState("");
+  const [customAmenity, setCustomAmenity] = useState("");
+
+  /* ---------- Blob URL lifecycle ---------- */
+
+  // Revoke previews on unmount
+  useEffect(() => {
+    return () => {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* ---------- File handling ---------- */
 
   const handleFileChange = (selectedFiles: FileList | null) => {
     if (!selectedFiles) return;
@@ -60,9 +130,13 @@ export default function NewRoom() {
   };
 
   const removeFile = (index: number) => {
+    const url = previews[index];
+    if (url) URL.revokeObjectURL(url);
     setFiles((prev) => prev.filter((_, i) => i !== index));
     setPreviews((prev) => prev.filter((_, i) => i !== index));
   };
+
+  /* ---------- Amenities ---------- */
 
   const toggleAmenity = (amenity: string) => {
     setForm((prev) => ({
@@ -72,6 +146,22 @@ export default function NewRoom() {
         : [...prev.amenities, amenity],
     }));
   };
+
+  const addCustomAmenity = () => {
+    const trimmed = customAmenity.trim();
+    if (!trimmed) return;
+    if (form.amenities.includes(trimmed)) {
+      setCustomAmenity("");
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      amenities: [...prev.amenities, trimmed],
+    }));
+    setCustomAmenity("");
+  };
+
+  /* ---------- Drag & drop ---------- */
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -85,6 +175,8 @@ export default function NewRoom() {
       handleFileChange(e.dataTransfer.files);
     }
   };
+
+  /* ---------- Submit ---------- */
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,585 +252,680 @@ export default function NewRoom() {
     a.toLowerCase().includes(searchAmenity.toLowerCase())
   );
 
+  const inputClass =
+    "w-full rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-3 text-sm text-[var(--st-forest-ink)] outline-none placeholder:text-[var(--st-muted-ink)] focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/40";
+  const labelClass =
+    "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]";
+
   return (
-    <div className={`${styles.page} admin-route sola-page-room-create mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-room-new">
-      <div className="admin-content max-w-4xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="admin-header flex items-center gap-4 pt-2">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => router.back()}
-            className="text-[var(--st-muted-ink)] hover:text-[var(--st-clay-coral)] p-2 rounded-full bg-[var(--st-soft-surface)]/50 backdrop-blur-sm border border-[var(--st-line)] transition"
+    <DashboardEntryAnimation>
+      <div
+        className={`${styles.page} admin-route sola-page-room-create mx-auto w-full max-w-[1180px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        data-sola-screen="admin-room-new"
+      >
+        <div className="mx-auto max-w-3xl space-y-6">
+          {/* Header */}
+          <header className="admin-header flex items-start gap-4 border-b border-[var(--st-line)] pb-5">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="Go back"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+                Property / Rooms
+              </p>
+              <h1 className="mt-1 font-serif text-[clamp(1.75rem,3vw,2.5rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
+                Add new room
+              </h1>
+              <p className="mt-1 text-sm text-[var(--st-muted-ink)]">
+                Fill in the details to create a new room listing.
+              </p>
+            </div>
+          </header>
+
+          {/* Step indicator */}
+          <nav
+            className="flex flex-wrap items-center gap-2"
+            aria-label="Form progress"
           >
-            <ArrowLeft size={20} />
-          </motion.button>
-          <div>
-            <h1 className="text-3xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
-              Add New Room
-            </h1>
-            <p className="text-[var(--st-muted-ink)] text-sm mt-0.5">Fill in the details to create a new room listing</p>
-          </div>
-        </div>
-
-        {/* Step Indicator */}
-        <div className="steps flex items-center gap-2 mb-2">
-          {[1, 2, 3].map((s) => (
-            <motion.button
-              key={s}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setStep(s)}
-              className={`w-10 h-10 rounded-full font-bold text-sm flex items-center justify-center transition-all ${
-                step >= s
-                  ? "bg-[var(--st-forest-ink)] text-white shadow-md shadow-slate-300/50"
-                  : "bg-slate-100 text-[var(--st-moss-mineral)]"
-              }`}
-            >
-              {s}
-            </motion.button>
-          ))}
-          <span className="text-sm text-[var(--st-muted-ink)] ml-2">
-            {step === 1 ? "Basic Info" : step === 2 ? "Images & Amenities" : "Settings"}
-          </span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <AnimatePresence mode="wait">
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-2xl text-sm shadow-sm"
-              >
-                <Info size={16} />
-                {error}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Step 1: Basic Info */}
-          {step === 1 && (
-            <motion.div
-              key="step1"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="sola-panel bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
-            >
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-                <FileText size={22} className="text-[var(--st-clay-coral)]" /> Basic Information
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                    <BedDouble size={16} className="text-[var(--st-clay-coral)]" /> Room Name <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g., Deluxe Mountain Suite"
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                    <DollarSign size={16} className="text-[var(--st-clay-coral)]" /> Price per Night ({currency}) <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    placeholder="199"
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
-                    value={form.price}
-                    onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                  <FileText size={16} className="text-[var(--st-clay-coral)]" /> Description <span className="text-red-400">*</span>
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  placeholder="Describe the room, view, and unique features..."
-                  className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 resize-none transition-all"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </div>
-
-              {/* View field */}
-              <div className="space-y-1.5">
-                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                  <Eye size={16} className="text-[var(--st-clay-coral)]" /> View
-                </label>
-                <select
-                  value={form.view}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val !== "Custom...") {
-                      setForm({ ...form, view: val, customView: "" });
-                    } else {
-                      setForm({ ...form, view: val });
-                    }
-                  }}
-                  className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+            {[1, 2, 3].map((s) => {
+              const active = step === s;
+              const complete = step > s;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setStep(s)}
+                  aria-current={active ? "step" : undefined}
+                  className={[
+                    "grid h-9 w-9 place-items-center rounded-full text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
+                    active
+                      ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                      : complete
+                        ? "bg-[var(--st-forest-ink)]/20 text-[var(--st-forest-ink)]"
+                        : "bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)]",
+                  ].join(" ")}
                 >
-                  <option value="">None</option>
-                  {VIEW_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                {form.view === "Custom..." && (
-                  <div className="mt-2">
+                  {s}
+                </button>
+              );
+            })}
+            <span className="ml-2 text-sm font-medium text-[var(--st-forest-ink)]">
+              Step {step} of 3 · {STEP_LABELS[step - 1]}
+            </span>
+          </nav>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Error */}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-[var(--st-clay-coral)]/30 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
+                >
+                  <Info
+                    size={16}
+                    className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  />
+                  <span>{error}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Step 1: Basic info */}
+            {step === 1 && (
+              <motion.section
+                key="step1"
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                className="space-y-6 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6"
+              >
+                <h2 className="flex items-center gap-2 font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
+                  <FileText
+                    size={18}
+                    className="text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  />
+                  Basic information
+                </h2>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="room-name" className={labelClass}>
+                      <BedDouble size={14} aria-hidden="true" />
+                      Room name
+                    </label>
+                    <input
+                      id="room-name"
+                      type="text"
+                      required
+                      placeholder="e.g. Deluxe Mountain Suite"
+                      className={`${inputClass} mt-2`}
+                      value={form.name}
+                      onChange={(e) =>
+                        setForm({ ...form, name: e.target.value })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="room-price" className={labelClass}>
+                      <DollarSign size={14} aria-hidden="true" />
+                      Price per night ({currency})
+                    </label>
+                    <input
+                      id="room-price"
+                      type="number"
+                      required
+                      placeholder="199"
+                      className={`${inputClass} mt-2`}
+                      value={form.price}
+                      onChange={(e) =>
+                        setForm({ ...form, price: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="room-description" className={labelClass}>
+                    <FileText size={14} aria-hidden="true" />
+                    Description
+                  </label>
+                  <textarea
+                    id="room-description"
+                    required
+                    rows={4}
+                    placeholder="Describe the room, view, and unique features…"
+                    className={`${inputClass} mt-2 resize-none`}
+                    value={form.description}
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="room-view" className={labelClass}>
+                    <Eye size={14} aria-hidden="true" />
+                    View
+                  </label>
+                  <select
+                    id="room-view"
+                    value={form.view}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val !== "Custom...") {
+                        setForm({ ...form, view: val, customView: "" });
+                      } else {
+                        setForm({ ...form, view: val });
+                      }
+                    }}
+                    className={`${inputClass} mt-2`}
+                  >
+                    <option value="">None</option>
+                    {VIEW_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                  {form.view === "Custom..." && (
                     <input
                       type="text"
                       placeholder="Enter custom view"
                       value={form.customView}
-                      onChange={(e) => setForm({ ...form, customView: e.target.value })}
-                      className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
+                      onChange={(e) =>
+                        setForm({ ...form, customView: e.target.value })
+                      }
+                      aria-label="Custom view"
+                      className={`${inputClass} mt-2`}
+                    />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                  <div>
+                    <label htmlFor="room-capacity" className={labelClass}>
+                      <Users size={14} aria-hidden="true" />
+                      Capacity
+                    </label>
+                    <select
+                      id="room-capacity"
+                      value={form.capacity}
+                      onChange={(e) =>
+                        setForm({ ...form, capacity: e.target.value })
+                      }
+                      className={`${inputClass} mt-2`}
+                    >
+                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n > 1 ? "guests" : "guest"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="room-type" className={labelClass}>
+                      Room type
+                    </label>
+                    <select
+                      id="room-type"
+                      value={form.roomType}
+                      onChange={(e) =>
+                        setForm({ ...form, roomType: e.target.value })
+                      }
+                      className={`${inputClass} mt-2`}
+                    >
+                      <option value="standard">Standard</option>
+                      <option value="deluxe">Deluxe</option>
+                      <option value="suite">Suite</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="room-bed-type" className={labelClass}>
+                      Bed type
+                    </label>
+                    <select
+                      id="room-bed-type"
+                      value={form.bedType}
+                      onChange={(e) =>
+                        setForm({ ...form, bedType: e.target.value })
+                      }
+                      className={`${inputClass} mt-2`}
+                    >
+                      <option value="single">Single</option>
+                      <option value="double">Double</option>
+                      <option value="queen">Queen</option>
+                      <option value="king">King</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="room-size" className={labelClass}>
+                      Size (sq. ft.)
+                    </label>
+                    <input
+                      id="room-size"
+                      type="text"
+                      placeholder="350"
+                      className={`${inputClass} mt-2`}
+                      value={form.size}
+                      onChange={(e) =>
+                        setForm({ ...form, size: e.target.value })
+                      }
                     />
                   </div>
-                )}
-              </div>
+                </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                    <Users size={16} className="text-[var(--st-clay-coral)]" /> Capacity
-                  </label>
-                  <select
-                    value={form.capacity}
-                    onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
-                  >
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <option key={n} value={n}>
-                        {n} {n > 1 ? "Guests" : "Guest"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                    Room Type
-                  </label>
-                  <select
-                    value={form.roomType}
-                    onChange={(e) => setForm({ ...form, roomType: e.target.value })}
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
-                  >
-                    <option value="standard">Standard</option>
-                    <option value="deluxe">Deluxe</option>
-                    <option value="suite">Suite</option>
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                    Bed Type
-                  </label>
-                  <select
-                    value={form.bedType}
-                    onChange={(e) => setForm({ ...form, bedType: e.target.value })}
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
-                  >
-                    <option value="single">Single</option>
-                    <option value="double">Double</option>
-                    <option value="queen">Queen</option>
-                    <option value="king">King</option>
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                    Room Size (sq. ft.)
+                <div>
+                  <label htmlFor="room-discount" className={labelClass}>
+                    Discount (% off)
                   </label>
                   <input
-                    type="text"
-                    placeholder="350"
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
-                    value={form.size}
-                    onChange={(e) => setForm({ ...form, size: e.target.value })}
+                    id="room-discount"
+                    type="number"
+                    placeholder="10"
+                    min="0"
+                    max="100"
+                    className={`${inputClass} mt-2 md:w-48`}
+                    value={form.discount}
+                    onChange={(e) =>
+                      setForm({ ...form, discount: e.target.value })
+                    }
                   />
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                  Discount (% off)
-                </label>
-                <input
-                  type="number"
-                  placeholder="10"
-                  min="0"
-                  max="100"
-                  className="w-full md:w-48 bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
-                  value={form.discount}
-                  onChange={(e) => setForm({ ...form, discount: e.target.value })}
-                />
-              </div>
-
-              <div className="flex justify-end">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setStep(2)}
-                  className="bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
-                >
-                  Next Step →
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Step 2: Images & Amenities */}
-          {step === 2 && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
-            >
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-                <ImageIcon size={22} className="text-[var(--st-clay-coral)]" /> Images & Amenities
-              </h2>
-
-              {/* Image Upload */}
-              <div>
-                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5 mb-2">
-                  Room Images <span className="text-red-400">*</span>
-                  <span className="text-[var(--st-moss-mineral)] font-normal">(first image is main)</span>
-                </label>
-                <div
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  className={`relative flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${
-                    dragOver
-                      ? "border-slate-500 bg-[var(--st-warm-paper)]"
-                      : "border-slate-300 bg-[var(--st-soft-surface)]/50 hover:border-slate-400"
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                    onChange={(e) => handleFileChange(e.target.files)}
-                  />
-                  <Upload
-                    className={`mb-1 ${dragOver ? "text-[var(--st-forest-ink)]" : "text-[var(--st-moss-mineral)]"}`}
-                    size={24}
-                  />
-                  <p className="text-sm text-[var(--st-muted-ink)]">
-                    <span className="text-[var(--st-clay-coral)] font-medium">Click to upload</span> or drag
-                    and drop
-                  </p>
-                  <p className="text-xs text-[var(--st-moss-mineral)] mt-1">PNG, JPG, WEBP (max 5MB each)</p>
-                </div>
-              </div>
-
-              {/* Previews */}
-              <AnimatePresence>
-                {previews.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="grid grid-cols-3 sm:grid-cols-4 gap-3"
-                  >
-                    {previews.map((url, idx) => (
-                      <motion.div
-                        key={idx}
-                        initial={{ scale: 0.8 }}
-                        animate={{ scale: 1 }}
-                        exit={{ scale: 0.8 }}
-                        className="relative rounded-2xl overflow-hidden bg-slate-100 group shadow-sm"
-                      >
-                        <Image src={url} alt="Preview" fill unoptimized sizes="(max-width: 640px) 33vw, 180px" className="object-cover" />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center">
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            type="button"
-                            onClick={() => removeFile(idx)}
-                            className="text-white bg-red-500/80 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition shadow"
-                          >
-                            <Trash2 size={14} />
-                          </motion.button>
-                        </div>
-                        {idx === 0 && (
-                          <span className="absolute bottom-1 left-1 bg-[var(--st-forest-ink)] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
-                            Main
-                          </span>
-                        )}
-                      </motion.div>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Amenities */}
-              <div>
-                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5 mb-2">
-                  <List size={16} className="text-[var(--st-clay-coral)]" /> Amenities
-                </label>
-                <input
-                  type="text"
-                  placeholder="Search amenities..."
-                  value={searchAmenity}
-                  onChange={(e) => setSearchAmenity(e.target.value)}
-                  className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-sm text-[var(--st-forest-ink)] placeholder-slate-400 mb-3 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
-                />
-                <div className="amenity-list flex flex-wrap gap-2">
-                  {filteredAmenities.map((amenity) => (
-                    <motion.button
-                      key={amenity}
-                      type="button"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => toggleAmenity(amenity)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition border ${
-                        form.amenities.includes(amenity)
-                          ? "bg-[var(--st-forest-ink)] text-white border-transparent shadow-md shadow-slate-300/50"
-                          : "bg-[var(--st-soft-surface)] text-[var(--st-muted-ink)] border-[var(--st-line)] hover:border-slate-300"
-                      }`}
-                    >
-                      {form.amenities.includes(amenity) ? "✓ " : "+ "}
-                      {amenity}
-                    </motion.button>
-                  ))}
-                  {filteredAmenities.length === 0 && (
-                    <p className="text-sm text-[var(--st-moss-mineral)] py-2">
-                      No matching amenities. You can still type custom ones below.
-                    </p>
-                  )}
-                </div>
-                {/* Custom amenity input */}
-                <div className="flex gap-2 mt-3">
-                  <input
-                    type="text"
-                    placeholder="Add custom amenity..."
-                    className="flex-1 bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-2 text-sm text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        const val = (e.target as HTMLInputElement).value.trim();
-                        if (val && !form.amenities.includes(val)) {
-                          setForm((prev) => ({
-                            ...prev,
-                            amenities: [...prev.amenities, val],
-                          }));
-                          (e.target as HTMLInputElement).value = "";
-                        }
-                      }
-                    }}
-                  />
+                <div className="flex justify-end pt-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      const input = document.querySelector<HTMLInputElement>(
-                        'input[placeholder="Add custom amenity..."]'
-                      );
-                      if (input) {
-                        const val = input.value.trim();
-                        if (val && !form.amenities.includes(val)) {
-                          setForm((prev) => ({
-                            ...prev,
-                            amenities: [...prev.amenities, val],
-                          }));
-                          input.value = "";
-                        }
-                      }
-                    }}
-                    className="bg-[var(--st-paper-muted)] text-[var(--st-clay-coral)] px-3 py-2 rounded-2xl hover:bg-[var(--st-paper-muted)] transition text-sm font-medium"
+                    onClick={() => setStep(2)}
+                    className="rounded-xl bg-[var(--st-forest-ink)] px-6 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                   >
-                    <Plus size={16} />
+                    Next step →
                   </button>
                 </div>
-              </div>
+              </motion.section>
+            )}
 
-              <div className="flex justify-between gap-3">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setStep(1)}
-                  className="border border-[var(--st-line)] text-[var(--st-muted-ink)] px-6 py-3 rounded-2xl font-medium hover:bg-[var(--st-warm-paper)] transition"
-                >
-                  ← Back
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setStep(3)}
-                  className="bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
-                >
-                  Next Step →
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
+            {/* Step 2: Images & amenities */}
+            {step === 2 && (
+              <motion.section
+                key="step2"
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                className="space-y-6 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6"
+              >
+                <h2 className="flex items-center gap-2 font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
+                  <ImageIcon
+                    size={18}
+                    className="text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  />
+                  Images &amp; amenities
+                </h2>
 
-          {/* Step 3: Settings & Submit */}
-          {step === 3 && (
-            <motion.div
-              key="step3"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
-            >
-              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-                <Info size={22} className="text-[var(--st-clay-coral)]" /> Room Settings & Publish
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Status */}
-                <div className="space-y-1.5">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium">Status</label>
-                  <select
-                    value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
-                  >
-                    <option value="active">Active – visible to guests</option>
-                    <option value="inactive">Inactive – hidden</option>
-                    <option value="maintenance">
-                      Maintenance – visible but not bookable
-                    </option>
-                  </select>
-                </div>
-
-                {/* Quick toggles */}
-                <div className="space-y-3">
-                  <label className="text-[var(--st-muted-ink)] text-sm font-medium block">
-                    Quick Flags
+                {/* Image upload */}
+                <div>
+                  <label className={labelClass}>
+                    Room images
+                    <span className="ml-1 font-normal text-[var(--st-muted-ink)]">
+                      (first image is main)
+                    </span>
                   </label>
-                  <div className="flex flex-wrap gap-4">
-                    <motion.label
-                      whileHover={{ scale: 1.02 }}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-2xl border cursor-pointer transition ${
-                        form.isFeatured
-                          ? "bg-yellow-50 border-yellow-300 text-yellow-700"
-                          : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-yellow-200"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={form.isFeatured}
-                        onChange={(e) =>
-                          setForm({ ...form, isFeatured: e.target.checked })
-                        }
-                        className="sr-only"
-                      />
-                      <Star
-                        size={16}
-                        className={
-                          form.isFeatured
-                            ? "text-yellow-500 fill-yellow-500"
-                            : "text-[var(--st-moss-mineral)]"
-                        }
-                      />
-                      Featured
-                    </motion.label>
-                    <motion.label
-                      whileHover={{ scale: 1.02 }}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-2xl border cursor-pointer transition ${
-                        form.isNewRoom
-                          ? "bg-[var(--st-paper-muted)] border-[var(--st-line)] text-[var(--st-clay-coral)]"
-                          : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-[var(--st-line)]"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={form.isNewRoom}
-                        onChange={(e) =>
-                          setForm({ ...form, isNewRoom: e.target.checked })
-                        }
-                        className="sr-only"
-                      />
-                      <Sparkles
-                        size={16}
-                        className={form.isNewRoom ? "text-[var(--st-clay-coral)]" : "text-[var(--st-moss-mineral)]"}
-                      />
-                      Mark as New
-                    </motion.label>
+
+                  <div
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={[
+                      "relative mt-2 flex h-40 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed transition",
+                      dragOver
+                        ? "border-[var(--st-forest-ink)] bg-[var(--st-paper-muted)]"
+                        : "border-[var(--st-line)] bg-[var(--st-soft-surface)]/60 hover:border-[var(--st-forest-ink)]/40",
+                    ].join(" ")}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="absolute inset-0 cursor-pointer opacity-0"
+                      onChange={(e) => handleFileChange(e.target.files)}
+                      aria-label="Upload room images"
+                    />
+                    <Upload
+                      size={24}
+                      className="text-[var(--st-muted-ink)]"
+                      aria-hidden="true"
+                    />
+                    <p className="mt-2 text-sm text-[var(--st-muted-ink)]">
+                      <span className="font-medium text-[var(--st-forest-ink)]">
+                        Click to upload
+                      </span>{" "}
+                      or drag and drop
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--st-muted-ink)]">
+                      PNG, JPG, WEBP (max 5MB each)
+                    </p>
                   </div>
                 </div>
-              </div>
 
-              {/* Summary */}
-              <div className="bg-[var(--st-warm-paper)] rounded-2xl p-5 space-y-2 border border-[var(--st-line)]">
-                <h3 className="font-semibold text-[var(--st-forest-ink)] text-sm">Room Summary</h3>
-                <ul className="text-sm text-[var(--st-muted-ink)] space-y-1">
-                  <li>
-                    <span className="font-medium">Name:</span> {form.name || "—"}
-                  </li>
-                  <li>
-                    <span className="font-medium">Type:</span> {form.roomType} |{" "}
-                    {form.bedType}
-                  </li>
-                  <li>
-                    <span className="font-medium">Price:</span> {formatCurrency(Number(form.price) || 0, currency)}/night
-                  </li>
-                  <li>
-                    <span className="font-medium">View:</span>{" "}
-                    {form.view === "Custom..." ? form.customView || "—" : form.view || "—"}
-                  </li>
-                  <li>
-                    <span className="font-medium">Images:</span> {previews.length} selected
-                  </li>
-                  <li>
-                    <span className="font-medium">Amenities:</span>{" "}
-                    {form.amenities.length > 0
-                      ? form.amenities.join(", ")
-                      : "None"}
-                  </li>
-                </ul>
-              </div>
-
-              <div className="flex justify-between gap-3 pt-2">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setStep(2)}
-                  className="border border-[var(--st-line)] text-[var(--st-muted-ink)] px-6 py-3 rounded-2xl font-medium hover:bg-[var(--st-warm-paper)] transition"
-                >
-                  ← Back
-                </motion.button>
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  disabled={uploading}
-                  className="flex items-center gap-2 bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-8 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition disabled:opacity-50"
-                >
-                  {uploading ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <Save size={18} />
+                {/* Previews */}
+                <AnimatePresence>
+                  {previews.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="grid grid-cols-3 gap-3 sm:grid-cols-4"
+                    >
+                      {previews.map((url, idx) => (
+                        <motion.div
+                          key={url}
+                          initial={{ scale: 0.9 }}
+                          animate={{ scale: 1 }}
+                          exit={{ scale: 0.9 }}
+                          className="group relative aspect-square overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]"
+                        >
+                          <Image
+                            src={url}
+                            alt={`Preview ${idx + 1}`}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 640px) 33vw, 180px"
+                            className="object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/0 transition group-hover:bg-black/30" />
+                          <button
+                            type="button"
+                            onClick={() => removeFile(idx)}
+                            aria-label={`Remove image ${idx + 1}`}
+                            className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--st-clay-coral)] text-white opacity-0 shadow transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] group-hover:opacity-100"
+                          >
+                            <X size={13} aria-hidden="true" />
+                          </button>
+                          {idx === 0 && (
+                            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[var(--st-forest-ink)] px-2 py-0.5 text-[10px] font-semibold text-[var(--st-volt-citron)]">
+                              Main
+                            </span>
+                          )}
+                        </motion.div>
+                      ))}
+                    </motion.div>
                   )}
-                  {uploading ? "Creating Room..." : "Create Room"}
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
-        </form>
+                </AnimatePresence>
+
+                {/* Amenities */}
+                <div>
+                  <label htmlFor="amenity-search" className={labelClass}>
+                    <List size={14} aria-hidden="true" />
+                    Amenities
+                  </label>
+
+                  <input
+                    id="amenity-search"
+                    type="text"
+                    placeholder="Search amenities…"
+                    value={searchAmenity}
+                    onChange={(e) => setSearchAmenity(e.target.value)}
+                    className={`${inputClass} mt-2`}
+                  />
+
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {filteredAmenities.map((amenity) => {
+                      const selected = form.amenities.includes(amenity);
+                      return (
+                        <button
+                          key={amenity}
+                          type="button"
+                          onClick={() => toggleAmenity(amenity)}
+                          aria-pressed={selected}
+                          className={[
+                            "rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
+                            selected
+                              ? "border-transparent bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                              : "border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
+                          ].join(" ")}
+                        >
+                          {selected ? "✓" : "+"} {amenity}
+                        </button>
+                      );
+                    })}
+                    {filteredAmenities.length === 0 && (
+                      <p className="w-full py-2 text-sm text-[var(--st-muted-ink)]">
+                        No matching amenities. You can still add a custom one
+                        below.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Custom amenity — now controlled by state (no DOM query) */}
+                  <div className="mt-3 flex gap-2">
+                    <label htmlFor="custom-amenity" className="sr-only">
+                      Add custom amenity
+                    </label>
+                    <input
+                      id="custom-amenity"
+                      type="text"
+                      placeholder="Add custom amenity…"
+                      value={customAmenity}
+                      onChange={(e) => setCustomAmenity(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addCustomAmenity();
+                        }
+                      }}
+                      className={`${inputClass} flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={addCustomAmenity}
+                      disabled={customAmenity.trim() === ""}
+                      aria-label="Add custom amenity"
+                      className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-40"
+                    >
+                      <Plus size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-6 py-3 text-sm font-medium text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="rounded-xl bg-[var(--st-forest-ink)] px-6 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                  >
+                    Next step →
+                  </button>
+                </div>
+              </motion.section>
+            )}
+
+            {/* Step 3: Settings & submit */}
+            {step === 3 && (
+              <motion.section
+                key="step3"
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                className="space-y-6 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6"
+              >
+                <h2 className="flex items-center gap-2 font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
+                  <Info
+                    size={18}
+                    className="text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  />
+                  Room settings &amp; publish
+                </h2>
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="room-status" className={labelClass}>
+                      Status
+                    </label>
+                    <select
+                      id="room-status"
+                      value={form.status}
+                      onChange={(e) =>
+                        setForm({ ...form, status: e.target.value })
+                      }
+                      className={`${inputClass} mt-2`}
+                    >
+                      <option value="active">Active — visible to guests</option>
+                      <option value="inactive">Inactive — hidden</option>
+                      <option value="maintenance">
+                        Maintenance — visible but not bookable
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <span className={labelClass}>Quick flags</span>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <label
+                        className={[
+                          "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-within:ring-2 focus-within:ring-[var(--st-volt-citron)]",
+                          form.isFeatured
+                            ? "border-[var(--st-forest-ink)] bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            : "border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)]",
+                        ].join(" ")}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.isFeatured}
+                          onChange={(e) =>
+                            setForm({ ...form, isFeatured: e.target.checked })
+                          }
+                          className="sr-only"
+                        />
+                        <Star size={14} aria-hidden="true" />
+                        Featured
+                      </label>
+
+                      <label
+                        className={[
+                          "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-within:ring-2 focus-within:ring-[var(--st-volt-citron)]",
+                          form.isNewRoom
+                            ? "border-[var(--st-forest-ink)] bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            : "border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)]",
+                        ].join(" ")}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.isNewRoom}
+                          onChange={(e) =>
+                            setForm({ ...form, isNewRoom: e.target.checked })
+                          }
+                          className="sr-only"
+                        />
+                        <Sparkles size={14} aria-hidden="true" />
+                        Mark as new
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary */}
+                <div className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/50 p-5">
+                  <h3 className="font-serif text-base tracking-[-0.02em] text-[var(--st-forest-ink)]">
+                    Room summary
+                  </h3>
+                  <dl className="mt-3 space-y-2 text-sm">
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--st-muted-ink)]">Name</dt>
+                      <dd className="truncate font-medium text-[var(--st-forest-ink)]">
+                        {form.name || "—"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--st-muted-ink)]">Type</dt>
+                      <dd className="text-[var(--st-forest-ink)]">
+                        {form.roomType} · {form.bedType}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--st-muted-ink)]">Price</dt>
+                      <dd className="text-[var(--st-forest-ink)]">
+                        {formatCurrency(Number(form.price) || 0, currency)}/night
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--st-muted-ink)]">View</dt>
+                      <dd className="text-[var(--st-forest-ink)]">
+                        {form.view === "Custom..."
+                          ? form.customView || "—"
+                          : form.view || "—"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--st-muted-ink)]">Images</dt>
+                      <dd className="text-[var(--st-forest-ink)]">
+                        {previews.length} selected
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--st-muted-ink)]">Amenities</dt>
+                      <dd className="truncate text-[var(--st-forest-ink)]">
+                        {form.amenities.length > 0
+                          ? form.amenities.join(", ")
+                          : "None"}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="flex justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-6 py-3 text-sm font-medium text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={uploading}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-8 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
+                  >
+                    {uploading ? (
+                      <Loader2
+                        size={18}
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Save size={18} aria-hidden="true" />
+                    )}
+                    {uploading ? "Creating room…" : "Create room"}
+                  </button>
+                </div>
+              </motion.section>
+            )}
+          </form>
+        </div>
       </div>
-    </div>
+    </DashboardEntryAnimation>
   );
 }

@@ -1,161 +1,316 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  LayoutDashboard, DoorOpen, CalendarCheck, ImageIcon, Users,
-  LogOut, X, Home, ClipboardCheck, Settings, CalendarX, Star, Inbox,
-  History, Compass, BarChart3, FileText, UserRound, Mail, CreditCard,
+  LayoutDashboard,
+  DoorOpen,
+  CalendarCheck,
+  ImageIcon,
+  Users,
+  LogOut,
+  X,
+  Home,
+  ClipboardCheck,
+  Settings,
+  CalendarX,
+  Star,
+  Inbox,
+  History,
+  Compass,
+  BarChart3,
+  FileText,
+  UserRound,
+  Mail,
+  CreditCard,
   MessageCircle,
 } from "lucide-react";
 
+/* ------------------------------------------------------------------ */
+/*  Navigation config                                                  */
+/* ------------------------------------------------------------------ */
+
 const navGroups = [
-  { label: "OVERVIEW", items: [
-    { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  ]},
-  { label: "GUEST OPERATIONS", items: [
-    { href: "/admin/bookings", label: "Reservations", icon: CalendarCheck },
-    { href: "/admin/messages", label: "Booking inbox", icon: MessageCircle },
-    { href: "/admin/cancellations", label: "Cancellations", icon: CalendarX },
-    { href: "/admin/payments", label: "Payments", icon: CreditCard },
-  ]},
-  { label: "PROPERTY", items: [
-    { href: "/admin/rooms", label: "Rooms", icon: DoorOpen },
-    { href: "/admin/housekeeping", label: "Housekeeping", icon: ClipboardCheck },
-    { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
-    { href: "/admin/settings", label: "Property settings", icon: Settings },
-  ]},
-  { label: "GUEST EXPERIENCE", items: [
-    { href: "/admin/reviews", label: "Review moderation", icon: Star },
-    { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
-    { href: "/admin/users", label: "Guest accounts", icon: Users },
-  ]},
-  { label: "INSIGHTS & RECORDS", items: [
-    { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-    { href: "/admin/reports", label: "Reports", icon: FileText },
-    { href: "/admin/visitors", label: "Visitors", icon: UserRound },
-    { href: "/admin/emails", label: "Email activity", icon: Mail },
-    { href: "/admin/audit-logs", label: "Activity history", icon: History },
-  ]},
-  { label: "SHOWCASE", items: [
-    { href: "/admin/demo", label: "Demo walkthrough", icon: Compass },
-  ]},
+  {
+    label: "Overview",
+    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Guest operations",
+    items: [
+      { href: "/admin/bookings", label: "Reservations", icon: CalendarCheck },
+      { href: "/admin/messages", label: "Booking inbox", icon: MessageCircle },
+      { href: "/admin/cancellations", label: "Cancellations", icon: CalendarX },
+      { href: "/admin/payments", label: "Payments", icon: CreditCard },
+    ],
+  },
+  {
+    label: "Property",
+    items: [
+      { href: "/admin/rooms", label: "Rooms", icon: DoorOpen },
+      { href: "/admin/housekeeping", label: "Housekeeping", icon: ClipboardCheck },
+      { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
+      { href: "/admin/settings", label: "Property settings", icon: Settings },
+    ],
+  },
+  {
+    label: "Guest experience",
+    items: [
+      { href: "/admin/reviews", label: "Review moderation", icon: Star },
+      { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+      { href: "/admin/users", label: "Guest accounts", icon: Users },
+    ],
+  },
+  {
+    label: "Insights & records",
+    items: [
+      { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/admin/reports", label: "Reports", icon: FileText },
+      { href: "/admin/visitors", label: "Visitors", icon: UserRound },
+      { href: "/admin/emails", label: "Email activity", icon: Mail },
+      { href: "/admin/audit-logs", label: "Activity history", icon: History },
+    ],
+  },
+  {
+    label: "Showcase",
+    items: [{ href: "/admin/demo", label: "Demo walkthrough", icon: Compass }],
+  },
 ];
+
 const allNavItems = navGroups.flatMap((group) => group.items);
 
-function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSidebar: () => void }) {
+/* ------------------------------------------------------------------ */
+/*  Sidebar content (shared between mobile and desktop)                */
+/* ------------------------------------------------------------------ */
+
+function SidebarContent({
+  pathname,
+  closeSidebar,
+  isMobile,
+}: {
+  pathname: string;
+  closeSidebar: () => void;
+  isMobile: boolean;
+}) {
   return (
-    <div className="still-sidebar flex h-full flex-col">
-      <div className="still-sidebar-rule" aria-hidden="true" />
-      <div className="still-sidebar-header flex items-center justify-between px-5 py-6">
-        <Link href="/admin" className="group flex min-w-0 items-center gap-2" onClick={closeSidebar} aria-label="Zain's Serenity admin home">
-          <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={210} height={64} unoptimized className="still-sidebar-logo" />
+    <div className="flex h-full flex-col bg-[var(--st-forest-ink)] text-[var(--st-paper-muted)]">
+      {/* Brand */}
+      <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+        <Link
+          href="/admin"
+          className="flex min-w-0 items-center"
+          onClick={closeSidebar}
+          aria-label="Zain's Serenity admin home"
+        >
+          <Image
+            src="/brand/still-horizontal-reverse.svg"
+            alt="Zain's Serenity"
+            width={200}
+            height={60}
+            unoptimized
+            className="h-8 w-auto"
+          />
         </Link>
-        <button type="button" aria-label="Close navigation menu" className="still-sidebar-close lg:hidden" onClick={closeSidebar}>
-          <X size={22} />
-        </button>
+        {isMobile && (
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            className="grid h-10 w-10 place-items-center rounded-xl text-[var(--st-paper-muted)] transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            onClick={closeSidebar}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        )}
       </div>
-      <nav className="admin-nav flex-1 overflow-y-auto px-3 py-5" aria-label="Property operations">
+
+      {/* Nav */}
+      <nav
+        className="flex-1 overflow-y-auto px-3 py-4"
+        aria-label="Property operations"
+      >
         {navGroups.map((group) => (
-          <section className="admin-nav-section" key={group.label} aria-label={group.label}>
-            <p className="admin-nav-group">{group.label}</p>
-            <div className="space-y-1">
+          <section key={group.label} className="mb-5 last:mb-0">
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-paper-muted)]/50">
+              {group.label}
+            </p>
+            <ul className="space-y-0.5" role="list">
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const exactActive = pathname === item.href;
-                const nestedActive = item.href !== "/admin" && pathname.startsWith(item.href + "/");
-                const hasMoreSpecificMatch = allNavItems.some((candidate) =>
-                  candidate.href !== item.href &&
-                  candidate.href.startsWith(item.href + "/") &&
-                  pathname.startsWith(candidate.href)
+                const nestedActive =
+                  item.href !== "/admin" && pathname.startsWith(item.href + "/");
+                const hasMoreSpecificMatch = allNavItems.some(
+                  (candidate) =>
+                    candidate.href !== item.href &&
+                    candidate.href.startsWith(item.href + "/") &&
+                    pathname.startsWith(candidate.href)
                 );
-                const active = exactActive || (nestedActive && !hasMoreSpecificMatch);
+                const active =
+                  exactActive || (nestedActive && !hasMoreSpecificMatch);
+
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    onClick={closeSidebar}
-                    className={"admin-nav-link group relative flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors " + (active ? "is-active" : "")}
-                  >
-                    <span className="admin-nav-icon grid h-8 w-8 shrink-0 place-items-center rounded-xl" aria-hidden="true">
-                      <Icon size={17} strokeWidth={1.8} />
-                    </span>
-                    <span className="min-w-0 flex-1 text-xs">{item.label}</span>
-                    {active && <span className="admin-nav-current" aria-hidden="true" />}
-                  </Link>
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={closeSidebar}
+                      className={[
+                        "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
+                        active
+                          ? "bg-[var(--st-volt-citron)] text-[var(--st-forest-ink)]"
+                          : "text-[var(--st-paper-muted)]/85 hover:bg-white/5 hover:text-[var(--st-paper-muted)]",
+                      ].join(" ")}
+                    >
+                      <span
+                        className={[
+                          "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors",
+                          active
+                            ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            : "bg-white/5 text-[var(--st-paper-muted)]/75 group-hover:bg-white/10 group-hover:text-[var(--st-paper-muted)]",
+                        ].join(" ")}
+                        aria-hidden="true"
+                      >
+                        <Icon size={17} strokeWidth={1.8} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium">
+                        {item.label}
+                      </span>
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </section>
         ))}
       </nav>
-      <div className="still-sidebar-footer space-y-1 p-4">
-        <Link href="/" className="admin-nav-link flex min-h-10 items-center gap-3 rounded-lg px-3 py-2" onClick={closeSidebar}>
-          <span className="admin-nav-icon grid h-7 w-7 shrink-0 place-items-center"><Home size={17}/></span>
-          <span className="text-xs">View guest site</span>
+
+      {/* Footer */}
+      <div className="space-y-1 border-t border-white/10 p-3">
+        <Link
+          href="/"
+          onClick={closeSidebar}
+          className="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm text-[var(--st-paper-muted)]/85 transition hover:bg-white/5 hover:text-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+        >
+          <span
+            className="grid h-7 w-7 place-items-center rounded-lg bg-white/5"
+            aria-hidden="true"
+          >
+            <Home size={16} strokeWidth={1.8} />
+          </span>
+          <span className="font-medium">View guest site</span>
         </Link>
-        <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="admin-nav-link flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left">
-          <span className="admin-nav-icon grid h-7 w-7 shrink-0 place-items-center"><LogOut size={17}/></span>
-          <span className="text-xs">Sign out</span>
+        <button
+          type="button"
+          onClick={() => void signOut({ callbackUrl: "/" })}
+          className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+        >
+          <span
+            className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--st-clay-coral)]/15"
+            aria-hidden="true"
+          >
+            <LogOut size={16} strokeWidth={1.8} />
+          </span>
+          <span className="font-medium">Sign out</span>
         </button>
       </div>
     </div>
   );
 }
 
+/* ------------------------------------------------------------------ */
+/*  Sidebar shell                                                      */
+/* ------------------------------------------------------------------ */
 
 export default function AdminSidebar({
   isOpen: parentIsOpen,
   onClose: parentOnClose,
-}: { isOpen?: boolean; onClose?: () => void } = {}) {
+}: {
+  isOpen?: boolean;
+  onClose?: () => void;
+} = {}) {
   const [internalOpen, setInternalOpen] = useState(false);
   const pathname = usePathname();
+
   const isOpen = parentIsOpen !== undefined ? parentIsOpen : internalOpen;
+
   const closeSidebar = useCallback(() => {
     if (parentOnClose) parentOnClose();
     else setInternalOpen(false);
   }, [parentOnClose]);
 
+  /* ----- Auto-close mobile drawer on route change ------------------- */
+  useEffect(() => {
+    closeSidebar();
+  }, [pathname, closeSidebar]);
+
+  /* ----- Escape + focus management ---------------------------------- */
   useEffect(() => {
     if (!isOpen) return;
-    const handleEscape = (event: KeyboardEvent) => { if (event.key === "Escape") closeSidebar(); };
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeSidebar();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isOpen, closeSidebar]);
 
   return (
     <>
+      {/* Mobile drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.5 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="still-sidebar-backdrop fixed inset-0 z-40 lg:hidden"
+            className="fixed inset-0 z-40 bg-[#0E1510]/60 backdrop-blur-sm lg:hidden"
             onClick={closeSidebar}
             aria-hidden="true"
           />
         )}
       </AnimatePresence>
+
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? 0 : "-100%" }}
-        transition={{ type: "tween", duration: 0.25 }}
-        className="fixed left-0 top-0 z-50 h-dvh w-[260px] max-w-[calc(100vw-24px)] lg:hidden"
+        transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
+        className="fixed left-0 top-0 z-50 h-dvh w-[280px] max-w-[calc(100vw-24px)] lg:hidden"
         role="dialog"
         aria-modal={isOpen}
         aria-label="Mobile property navigation"
         aria-hidden={!isOpen}
         inert={!isOpen}
       >
-        <SidebarContent pathname={pathname} closeSidebar={closeSidebar} />
+        <SidebarContent
+          pathname={pathname}
+          closeSidebar={closeSidebar}
+          isMobile
+        />
       </motion.aside>
-      <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 lg:flex" aria-label="Desktop property navigation">
-        <SidebarContent pathname={pathname} closeSidebar={closeSidebar} />
+
+      {/* Desktop sidebar */}
+      <aside
+        className="sticky top-0 hidden h-dvh w-[280px] shrink-0 lg:flex"
+        aria-label="Desktop property navigation"
+      >
+        <SidebarContent
+          pathname={pathname}
+          closeSidebar={closeSidebar}
+          isMobile={false}
+        />
       </aside>
     </>
   );

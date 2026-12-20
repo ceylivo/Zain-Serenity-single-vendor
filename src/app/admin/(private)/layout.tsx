@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { redirect, usePathname } from "next/navigation";
@@ -7,14 +8,30 @@ import AdminTopbar from "@/components/admin/AdminTopbar";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
- 
-// ──────────────────────────────────────
-//  Ocean-themed Admin Loading Screen
-// ──────────────────────────────────────
-function AdminLoadingScreen({ screenId }: { screenId: ReturnType<typeof getStillSolaScreenId> }) { return <div className="admin-theme min-h-dvh w-full p-5 md:p-8" data-sola-route={screenId ?? undefined}><AdminPageSkeleton /></div>; }
-// ──────────────────────────────────────
-//  Main layout – with custom metadata for admin
-// ──────────────────────────────────────
+
+/* ------------------------------------------------------------------ */
+/*  Admin loading screen                                               */
+/* ------------------------------------------------------------------ */
+
+function AdminLoadingScreen({
+  screenId,
+}: {
+  screenId: ReturnType<typeof getStillSolaScreenId>;
+}) {
+  return (
+    <div
+      className="admin-theme min-h-dvh w-full p-5 md:p-8"
+      data-sola-route={screenId ?? undefined}
+    >
+      <AdminPageSkeleton />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Layout                                                             */
+/* ------------------------------------------------------------------ */
+
 export default function PrivateAdminLayout({
   children,
 }: {
@@ -25,41 +42,74 @@ export default function PrivateAdminLayout({
   const { data: session, status } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  /* ---------- Loading ---------- */
   if (status === "loading") {
     return <AdminLoadingScreen screenId={screenId} />;
   }
 
+  /* ---------- Auth guard ---------- */
   if (!session || session.user.role !== "admin") {
     redirect("/admin/login");
   }
 
+  const isReadOnlyDemo =
+    process.env.NEXT_PUBLIC_DEMO_READ_ONLY === "true";
+
   return (
     <>
-      {/* ───── Custom metadata for Admin Panel ───── */}
       <title>Admin Panel | Zain&apos;s Serenity</title>
       <meta
         name="description"
         content="Admin dashboard for Zain's Serenity – manage bookings, users, gallery and more."
       />
 
-      <div className="admin-theme flex h-dvh min-h-0" data-sola-route={screenId ?? undefined}>
+      <div
+        className="admin-theme flex h-dvh min-h-0"
+        data-sola-route={screenId ?? undefined}
+      >
         <AdminSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
-        <div className="admin-workspace flex-1 flex min-w-0 min-h-0 flex-col overflow-hidden">
+
+        <div className="admin-workspace flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <AdminTopbar
             user={session.user}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           />
-          <main className="still-admin-main flex-1 min-w-0 min-h-0 overflow-y-auto">
+
+          <main className="still-admin-main min-h-0 min-w-0 flex-1 overflow-y-auto">
             <DashboardEntryAnimation>
-            {process.env.NEXT_PUBLIC_DEMO_READ_ONLY === "true" && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">Read-only demonstration mode is active. Administrative changes are disabled.</div>}
-            <div className="admin-reference-page" data-admin-workspace="true">
-              <div className="admin-route admin-route-scope" data-admin-route={pathname}>
-                {children}
+              {isReadOnlyDemo && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-5 flex items-start gap-3 rounded-xl border border-[var(--st-clay-coral)]/40 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
+                >
+                  <span
+                    className="mt-1 inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  />
+                  <p className="leading-relaxed">
+                    <strong className="font-semibold">
+                      Read-only demonstration mode.
+                    </strong>{" "}
+                    Administrative changes are disabled for this session.
+                  </p>
+                </div>
+              )}
+
+              <div
+                className="admin-reference-page"
+                data-admin-workspace="true"
+              >
+                <div
+                  className="admin-route admin-route-scope"
+                  data-admin-route={pathname}
+                >
+                  {children}
+                </div>
               </div>
-            </div>
             </DashboardEntryAnimation>
           </main>
         </div>

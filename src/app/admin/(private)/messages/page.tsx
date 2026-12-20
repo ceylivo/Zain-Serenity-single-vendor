@@ -4,7 +4,20 @@ import styles from "./page.module.css";
 import { useEffect, useState } from "react";
 import BookingMessages from "@/components/BookingMessages";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
-import { MessageCircle, Search, RefreshCw, ArrowLeft } from "lucide-react";
+import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import {
+  MessageCircle,
+  Search,
+  RefreshCw,
+  ArrowLeft,
+  Inbox,
+  X,
+} from "lucide-react";
+import { StatusBadge } from "@/components/admin/DashboardComponents";
+
+/* ------------------------------------------------------------------ */
+/*  Types                                                              */
+/* ------------------------------------------------------------------ */
 
 type Booking = {
   _id: string;
@@ -16,6 +29,10 @@ type Booking = {
   checkIn: string;
   checkOut: string;
 };
+
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
 
 export default function MessagesPage() {
   const [items, setItems] = useState<Booking[]>([]);
@@ -30,68 +47,264 @@ export default function MessagesPage() {
     setError("");
     try {
       const response = await fetch("/api/bookings", { cache: "no-store" });
-      if (!response.ok) throw new Error("Unable to load booking conversations.");
+      if (!response.ok) {
+        throw new Error("Unable to load booking conversations.");
+      }
       const rows = await response.json();
-      if (!Array.isArray(rows)) throw new Error("The booking inbox returned an invalid response.");
+      if (!Array.isArray(rows)) {
+        throw new Error("The booking inbox returned an invalid response.");
+      }
       setItems(rows);
-      setSelected((current) => current && rows.some((row: Booking) => row._id === current) ? current : rows[0]?._id || "");
+      setSelected((current) =>
+        current && rows.some((row: Booking) => row._id === current)
+          ? current
+          : rows[0]?._id || ""
+      );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to load booking conversations.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to load booking conversations."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { const task = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(task); }, []);
+  useEffect(() => {
+    const task = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(task);
+  }, []);
 
   const filtered = items.filter((item) =>
-    (item.roomName + " " + item.userEmail + " " + (item.guestName || item.user?.name || "") + " " + (item.user?.email || "") + " " + item._id).toLowerCase().includes(q.toLowerCase())
+    (
+      item.roomName +
+      " " +
+      item.userEmail +
+      " " +
+      (item.guestName || item.user?.name || "") +
+      " " +
+      (item.user?.email || "") +
+      " " +
+      item._id
+    )
+      .toLowerCase()
+      .includes(q.toLowerCase())
   );
+
   const current = items.find((item) => item._id === selected);
 
-  if (loading) return <AdminPageSkeleton />;
+  /* ---------- Initial loading ---------- */
+  if (loading && items.length === 0) return <AdminPageSkeleton />;
+
+  /* ---------- Fatal error ---------- */
   if (error && !items.length) {
     return (
-      <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST OPERATIONS / MESSAGES</p>
-        <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Booking inbox unavailable</h1>
-        <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
-        <button type="button" onClick={() => void load()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
-      </section>
+      <DashboardEntryAnimation>
+        <section
+          className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
+          role="alert"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            Guest operations / Messages
+          </p>
+          <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
+            Booking inbox unavailable
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+          >
+            Try again
+          </button>
+        </section>
+      </DashboardEntryAnimation>
     );
   }
 
   return (
-    <div className={`${styles.page} admin-route sola-page-messages mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-messages" data-mobile-thread={mobileThreadOpen ? "true" : "false"}>
-      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
-      <header className="admin-header">
-        <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--st-clay-coral)]">Guest communications</p>
-        <h1 className="mt-1 flex items-center gap-2 text-3xl font-normal font-serif tracking-[-0.04em]"><MessageCircle/> Booking inbox</h1>
-        <p className="mt-1 text-sm text-[var(--st-muted-ink)]">Private conversations stay attached to their reservation.</p></div>
-      </header>
-      <div className="inbox-layout grid gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
-        <section className="inbox-list sola-panel overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]">
-          <div className="flex items-center gap-2 border-b border-[var(--st-line)] p-3">
-            <Search size={16} className="text-[var(--st-moss-mineral)]"/>
-            <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Find guest, room or booking" className="w-full min-w-0 text-sm outline-none"/>
-            <button type="button" aria-label="Refresh booking inbox" onClick={() => void load()} className="rounded-lg border border-[var(--st-line)] p-2"><RefreshCw size={15}/></button>
-          </div>
-          <div className="max-h-[70vh] overflow-y-auto">
-            {filtered.map((item) => (
-              <button key={item._id} onClick={() => { setSelected(item._id); setMobileThreadOpen(true); }} className={"block w-full border-b border-[var(--st-line)] p-4 text-left hover:bg-[var(--st-paper-muted)] "+(selected===item._id?"bg-[var(--st-paper-muted)]":"")}>
-                <p className="font-semibold text-[var(--st-forest-ink)]">{item.guestName || item.user?.name || item.userEmail}</p>
-                <p className="mt-1 truncate text-xs text-[var(--st-muted-ink)]">{item.roomName} · {item.userEmail}</p>
-                <p className="mt-1 text-[11px] text-[var(--st-moss-mineral)]">{item._id.slice(-8)} · {item.status}</p>
+    <DashboardEntryAnimation>
+      <div
+        className={`${styles.page} admin-route sola-page-messages mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        data-sola-screen="admin-messages"
+        data-mobile-thread={mobileThreadOpen ? "true" : "false"}
+      >
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--st-clay-coral)]/30 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
+          >
+            {error}{" "}
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="ml-2 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              Retry
+            </button>
+          </p>
+        )}
+
+        {/* Header */}
+        <header className="admin-header border-b border-[var(--st-line)] pb-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            Guest communications
+          </p>
+          <h1 className="mt-2 flex items-center gap-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
+            <MessageCircle
+              className="h-7 w-7 text-[var(--st-clay-coral)]"
+              aria-hidden="true"
+            />
+            Booking inbox
+          </h1>
+          <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--st-muted-ink)]">
+            Private conversations stay attached to their reservation.
+          </p>
+        </header>
+
+        {/* Inbox layout */}
+        <div className="inbox-layout grid gap-0 overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] lg:grid-cols-[minmax(260px,340px)_1fr]">
+          {/* List */}
+          <section
+            className="inbox-list border-b border-[var(--st-line)] lg:border-b-0 lg:border-r"
+            aria-labelledby="inbox-list-heading"
+          >
+            <h2 id="inbox-list-heading" className="sr-only">
+              Conversations
+            </h2>
+
+            <div className="flex items-center gap-2 border-b border-[var(--st-line)] p-3">
+              <Search
+                size={16}
+                className="shrink-0 text-[var(--st-muted-ink)]"
+                aria-hidden="true"
+              />
+              <label htmlFor="inbox-search" className="sr-only">
+                Search conversations
+              </label>
+              <input
+                id="inbox-search"
+                type="search"
+                value={q}
+                onChange={(event) => setQ(event.target.value)}
+                placeholder="Find guest, room or booking"
+                className="min-w-0 flex-1 bg-transparent text-sm text-[var(--st-forest-ink)] outline-none placeholder:text-[var(--st-muted-ink)]"
+              />
+              {q && (
+                <button
+                  type="button"
+                  onClick={() => setQ("")}
+                  aria-label="Clear search"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[var(--st-muted-ink)] hover:bg-[var(--st-paper-muted)] hover:text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Refresh booking inbox"
+                onClick={() => void load()}
+                disabled={loading}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={15}
+                  className={loading ? "animate-spin" : ""}
+                  aria-hidden="true"
+                />
               </button>
-            ))}
-            {!filtered.length && <p className="p-6 text-sm text-[var(--st-muted-ink)]">{items.length ? "No matching reservations." : "No bookings yet. New guest conversations appear when a reservation exists."}</p>}
+            </div>
+
+            <div
+              className="max-h-[70vh] overflow-y-auto"
+              role="listbox"
+              aria-label="Conversation list"
+            >
+              {filtered.map((item) => {
+                const guestLabel =
+                  item.guestName || item.user?.name || item.userEmail;
+                const active = selected === item._id;
+                return (
+                  <button
+                    key={item._id}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    aria-current={active ? "true" : undefined}
+                    onClick={() => {
+                      setSelected(item._id);
+                      setMobileThreadOpen(true);
+                    }}
+                    className={[
+                      "block w-full border-b border-[var(--st-line)] px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--st-volt-citron)]",
+                      active
+                        ? "bg-[var(--st-paper-muted)]"
+                        : "hover:bg-[var(--st-paper-muted)]/60",
+                    ].join(" ")}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="truncate font-semibold text-[var(--st-forest-ink)]">
+                        {guestLabel}
+                      </p>
+                      <StatusBadge status={item.status} />
+                    </div>
+                    <p className="mt-1 truncate text-xs text-[var(--st-muted-ink)]">
+                      {item.roomName} · {item.userEmail}
+                    </p>
+                    <p className="mt-1 font-mono text-[10px] text-[var(--st-muted-ink)]">
+                      #{item._id.slice(-8)}
+                    </p>
+                  </button>
+                );
+              })}
+              {!filtered.length && (
+                <p className="p-6 text-center text-sm text-[var(--st-muted-ink)]">
+                  {items.length
+                    ? "No matching reservations."
+                    : "No bookings yet. New guest conversations appear when a reservation exists."}
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* Thread */}
+          <div className="inbox-thread min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileThreadOpen(false)}
+              className="inbox-mobile-back mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2 text-xs font-semibold text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] lg:hidden"
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              All conversations
+            </button>
+
+            {current ? (
+              <BookingMessages bookingId={current._id} admin />
+            ) : (
+              <div
+                className="flex flex-col items-center justify-center gap-3 p-12 text-center"
+                role="status"
+              >
+                <Inbox
+                  size={36}
+                  className="text-[var(--st-muted-ink)]"
+                  aria-hidden="true"
+                />
+                <p className="font-serif text-lg text-[var(--st-forest-ink)]">
+                  No conversation selected
+                </p>
+                <p className="max-w-sm text-sm text-[var(--st-muted-ink)]">
+                  Select a booking to open its conversation.
+                </p>
+              </div>
+            )}
           </div>
-        </section>
-        <div className="inbox-thread min-w-0">
-          <button type="button" onClick={() => setMobileThreadOpen(false)} className="inbox-mobile-back mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--st-line)] px-4 py-2 text-xs font-semibold"><ArrowLeft size={15}/> All conversations</button>
-          {current ? <BookingMessages bookingId={current._id} admin/> : <div className="rounded-2xl border border-dashed p-12 text-center text-sm text-[var(--st-muted-ink)]">Select a booking to open its conversation.</div>}
         </div>
       </div>
-    </div>
+    </DashboardEntryAnimation>
   );
 }

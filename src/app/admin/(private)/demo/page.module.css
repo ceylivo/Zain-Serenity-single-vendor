@@ -1,2 +1,34 @@
-.page.page{min-width:0;width:100%}
-.page.page{max-width:1100px!important}.page.page :global(.admin-card-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.page.page :global(.admin-card-grid>section){border:0!important;border-radius:3px!important;background:var(--ops-forest)!important;color:#f6f5e9!important;min-height:190px;padding:clamp(20px,3vw,34px)}.page.page :global(.admin-card-grid>section h2),.page.page :global(.admin-card-grid>section h3),.page.page :global(.admin-card-grid>section p){color:inherit!important}@media(max-width:640px){.page.page :global(.admin-card-grid){grid-template-columns:1fr}}
+/* ==========================================================================
+   STILL / SOLA — Demo walkthrough page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :global(.admin-header) {
+  border-bottom: 1px solid var(--st-line, #d8d6cb);
+  padding-bottom: 18px;
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+:global([data-theme="dark"]) .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

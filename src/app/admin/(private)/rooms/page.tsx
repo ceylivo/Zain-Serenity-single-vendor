@@ -1,11 +1,15 @@
 "use client";
+
 import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import { StatusBadge } from "@/components/admin/DashboardComponents";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { formatCurrency } from "@/lib/formatCurrency";
-import { motion } from "framer-motion";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   Pencil,
   Trash2,
@@ -19,10 +23,17 @@ import {
   TrendingUp,
   BadgeCheck,
   Building,
+  RefreshCw,
+  Search,
+  X,
+  AlertTriangle,
   type LucideIcon,
 } from "lucide-react";
 
-// ---------- Types ----------
+/* ------------------------------------------------------------------ */
+/*  Types                                                              */
+/* ------------------------------------------------------------------ */
+
 interface Room {
   _id: string;
   name: string;
@@ -45,35 +56,48 @@ interface RoomStats {
   currency?: string;
 }
 
-// ---------- Status config (Ocean themed - bright) ----------
-const statusConfig = {
-  active: { label: "Active", icon: Eye, bg: "bg-[var(--st-paper-muted)]", text: "text-[var(--st-clay-coral)]" },
-  inactive: { label: "Inactive", icon: EyeOff, bg: "bg-[var(--st-paper-muted)]", text: "text-[var(--st-muted-ink)]" },
-  maintenance: { label: "Maintenance", icon: Wrench, bg: "bg-amber-100", text: "text-amber-700" },
-};
+/* ------------------------------------------------------------------ */
+/*  Stat card                                                          */
+/* ------------------------------------------------------------------ */
 
-// ---------- Stat Card (Bright neutral shadow) ----------
-const StatCard = ({ title, value, icon: Icon, color, bg }: { title: string; value: number; icon: LucideIcon; color: string; bg: string }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
+const StatCard = ({
+  title,
+  value,
+  icon: Icon,
+}: {
+  title: string;
+  value: number;
+  icon: LucideIcon;
+  color?: string;
+  bg?: string;
+}) => (
+  <motion.article
+    initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.4, ease: "easeOut" }}
-    whileHover={{ y: -3, boxShadow: "0 12px 24px rgba(0,0,0,0.1)" }}
-    className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/5 flex items-start justify-between"
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
   >
     <div className="min-w-0 flex-1">
-      <p className="text-[11px] sm:text-xs font-semibold text-[var(--st-muted-ink)] uppercase tracking-widest">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">
         {title}
       </p>
-      <p className="text-lg sm:text-2xl font-bold text-[var(--st-forest-ink)] mt-1">{value}</p>
+      <p className="mt-2 font-serif text-2xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
+        {value}
+      </p>
     </div>
-    <div className={`p-2 sm:p-2.5 rounded-2xl ${bg} ml-3 flex-shrink-0 shadow-inner`}>
-      <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${color}`} />
-    </div>
-  </motion.div>
+    <span
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+      aria-hidden="true"
+    >
+      <Icon size={16} />
+    </span>
+  </motion.article>
 );
 
-// ---------- Component ----------
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
+
 export default function AdminRooms() {
   const router = useRouter();
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -82,7 +106,11 @@ export default function AdminRooms() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const formatPrice = (amount: number) =>
+    formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
     setLoading(true);
@@ -92,13 +120,27 @@ export default function AdminRooms() {
         fetch("/api/admin/rooms", { cache: "no-store" }),
         fetch("/api/admin/rooms/stats", { cache: "no-store" }),
       ]);
-      if (!roomsRes.ok || !statsRes.ok) throw new Error("Unable to load the room inventory.");
-      const [roomsData, statsData] = await Promise.all([roomsRes.json(), statsRes.json()]);
-      if (!Array.isArray(roomsData) || !statsData || typeof statsData !== "object") throw new Error("The room inventory returned an invalid response.");
+      if (!roomsRes.ok || !statsRes.ok) {
+        throw new Error("Unable to load the room inventory.");
+      }
+      const [roomsData, statsData] = await Promise.all([
+        roomsRes.json(),
+        statsRes.json(),
+      ]);
+      if (
+        !Array.isArray(roomsData) ||
+        !statsData ||
+        typeof statsData !== "object"
+      ) {
+        throw new Error("The room inventory returned an invalid response.");
+      }
       setRooms(roomsData);
       setStats(statsData);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Unable to load the room inventory.";
+      const message =
+        cause instanceof Error
+          ? cause.message
+          : "Unable to load the room inventory.";
       setError(message);
       console.error("Failed to fetch rooms data:", cause);
     } finally {
@@ -106,25 +148,40 @@ export default function AdminRooms() {
     }
   };
 
-  useEffect(() => { const task = window.setTimeout(() => void fetchData(), 0); return () => window.clearTimeout(task); }, []);
+  useEffect(() => {
+    const task = window.setTimeout(() => void fetchData(), 0);
+    return () => window.clearTimeout(task);
+  }, []);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Archive this room? It will be removed from guest availability while its records are preserved.")) return;
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
+      const response = await fetch(`/api/admin/rooms/${deleteTarget}`, {
+        method: "DELETE",
+      });
       const data = await response.json();
       if (!response.ok) {
         setError(data.error || "Unable to archive this room right now.");
         return;
       }
+      setDeleteTarget(null);
       await fetchData();
     } catch {
-      setError("A network error prevented this room from being archived. Please retry.");
+      setError(
+        "A network error prevented this room from being archived. Please retry."
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
-  const toggleStatus = async (id: string, field: "status" | "isFeatured" | "isNewRoom", value: Room["status"] | boolean) => {
+  const toggleStatus = async (
+    id: string,
+    field: "status" | "isFeatured" | "isNewRoom",
+    value: Room["status"] | boolean
+  ) => {
     setError("");
     try {
       const res = await fetch(`/api/admin/rooms/${id}`, {
@@ -133,118 +190,288 @@ export default function AdminRooms() {
         body: JSON.stringify({ [field]: value }),
       });
       const payload = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(payload.error || "Unable to update room settings.");
-      setRooms((prev) => prev.map((room) => (room._id === id ? { ...room, [field]: value } : room)));
+      if (!res.ok) {
+        throw new Error(payload.error || "Unable to update room settings.");
+      }
+      setRooms((prev) =>
+        prev.map((room) =>
+          room._id === id ? { ...room, [field]: value } : room
+        )
+      );
       await fetchData();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to update room settings.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update room settings."
+      );
     }
   };
 
-  const filteredRooms = rooms.filter((room) => (statusFilter === "all" || room.status === statusFilter) && room.name.toLowerCase().includes(search.trim().toLowerCase()));
-
-  // ---------- Room Management Loader (Bright, white, personalized) ----------
-  if (loading) return <AdminPageSkeleton />;
-  if (error && rooms.length === 0 && !stats) return (
-    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">PROPERTY / ROOMS</p>
-      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Room inventory unavailable</h1>
-      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
-      <button type="button" onClick={() => void fetchData()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
-    </section>
+  const filteredRooms = rooms.filter(
+    (room) =>
+      (statusFilter === "all" || room.status === statusFilter) &&
+      room.name.toLowerCase().includes(search.trim().toLowerCase())
   );
 
+  const isFiltering = search.trim() !== "" || statusFilter !== "all";
 
+  /* ---------- Initial loading ---------- */
+  if (loading && rooms.length === 0 && !stats) return <AdminPageSkeleton />;
+
+  /* ---------- Fatal error ---------- */
+  if (error && rooms.length === 0 && !stats) {
+    return (
+      <DashboardEntryAnimation>
+        <section
+          className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
+          role="alert"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            Property / Rooms
+          </p>
+          <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
+            Room inventory unavailable
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => void fetchData()}
+            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+          >
+            Try again
+          </button>
+        </section>
+      </DashboardEntryAnimation>
+    );
+  }
+
+  const deleteTargetRoom = deleteTarget
+    ? rooms.find((r) => r._id === deleteTarget)
+    : null;
 
   return (
-    <div className={`${styles.page} admin-route sola-page-rooms mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-rooms">
-      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
-      <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
-        {/* ---------- Header ---------- */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
-          className="admin-header flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
-              Room Management
-            </h1>
-            <p className="text-sm text-[var(--st-muted-ink)] mt-1 font-medium">Manage your guesthouse rooms</p>
-          </div>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => router.push("/admin/rooms/new")}
-            className="flex items-center gap-2 bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-5 py-3 rounded-2xl font-semibold shadow-lg shadow-slate-300/50 hover:shadow-xl transition self-start sm:self-auto"
+    <DashboardEntryAnimation>
+      <div
+        className={`${styles.page} admin-route sola-page-rooms mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        data-sola-screen="admin-rooms"
+      >
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--st-clay-coral)]/30 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
           >
-            <PlusCircle size={18} /> Add New Room
-          </motion.button>
-        </motion.div>
-
-
-        {/* ---------- Stats ---------- */}
-        {stats && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
-          >
-            <StatCard title="Total Rooms" value={stats.total} icon={Building} color="text-[var(--st-muted-ink)]" bg="bg-[var(--st-warm-paper)]" />
-            <StatCard title="Active" value={stats.active} icon={BadgeCheck} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
-            <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} color="text-[var(--st-muted-ink)]" bg="bg-[var(--st-paper-muted)]" />
-            <StatCard title="Maintenance" value={stats.maintenance} icon={Wrench} color="text-amber-600" bg="bg-amber-50" />
-            <StatCard title="Featured" value={stats.featured} icon={Star} color="text-yellow-600" bg="bg-yellow-50" />
-            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
-            <StatCard title="Booked Now" value={stats.booked} icon={BedDouble} color="text-purple-600" bg="bg-purple-50" />
-            <StatCard title="Available" value={stats.availableRooms} icon={TrendingUp} color="text-emerald-600" bg="bg-emerald-50" />
-          </motion.div>
+            {error}{" "}
+            <button
+              type="button"
+              onClick={() => void fetchData()}
+              className="ml-2 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              Retry
+            </button>
+          </p>
         )}
 
-        <div className="admin-toolbar flex flex-col gap-3 sm:flex-row">
-          <input aria-label="Search rooms" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search room name…" className="min-w-0 flex-1 rounded-xl border border-[var(--st-line)] px-4 py-3 text-sm" />
-          <select aria-label="Filter room status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-w-[180px] rounded-xl border border-[var(--st-line)] px-3 py-3 text-sm">
-            <option value="all">All room statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="maintenance">Maintenance</option>
+        {/* Header */}
+        <header className="admin-header flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+              Property / Rooms
+            </p>
+            <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
+              Room management
+            </h1>
+            <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--st-muted-ink)]">
+              Manage your guesthouse rooms, availability and featured stays.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void fetchData()}
+              disabled={loading}
+              aria-label="Refresh room inventory"
+              className="grid h-10 w-10 place-items-center rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50"
+            >
+              <RefreshCw
+                size={17}
+                className={loading ? "animate-spin" : ""}
+                aria-hidden="true"
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => router.push("/admin/rooms/new")}
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            >
+              <PlusCircle size={16} aria-hidden="true" />
+              Add new room
+            </button>
+          </div>
+        </header>
+
+        {/* Stats */}
+        {stats && (
+          <section
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+            aria-label="Room inventory summary"
+          >
+            <StatCard title="Total rooms" value={stats.total} icon={Building} />
+            <StatCard title="Active" value={stats.active} icon={BadgeCheck} />
+            <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} />
+            <StatCard
+              title="Maintenance"
+              value={stats.maintenance}
+              icon={Wrench}
+            />
+            <StatCard title="Featured" value={stats.featured} icon={Star} />
+            <StatCard
+              title="New rooms"
+              value={stats.newRooms}
+              icon={Sparkles}
+            />
+            <StatCard
+              title="Booked now"
+              value={stats.booked}
+              icon={BedDouble}
+            />
+            <StatCard
+              title="Available"
+              value={stats.availableRooms}
+              icon={TrendingUp}
+            />
+          </section>
+        )}
+
+        {/* Filters */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-muted-ink)]"
+              aria-hidden="true"
+            />
+            <label htmlFor="room-search" className="sr-only">
+              Search rooms
+            </label>
+            <input
+              id="room-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search room name…"
+              className="w-full rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] py-2.5 pl-9 pr-10 text-sm text-[var(--st-forest-ink)] outline-none placeholder:text-[var(--st-muted-ink)] focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/40"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[var(--st-muted-ink)] transition hover:bg-[var(--st-paper-muted)] hover:text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <label htmlFor="room-status" className="sr-only">
+            Filter room status
+          </label>
+          <select
+            id="room-status"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2.5 text-sm text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+          >
+            <option value="all">All room statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="maintenance">Maintenance</option>
           </select>
+
+          {isFiltering && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("all");
+              }}
+              className="whitespace-nowrap rounded-full border border-[var(--st-line)] px-3 py-1.5 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
 
-        {/* ---------- Room Cards ---------- */}
+        {/* Room cards */}
         {rooms.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-center py-20 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl shadow-lg shadow-black/5"
+          <div
+            className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--st-line)] bg-[var(--st-soft-surface)] px-6 py-16 text-center"
+            role="status"
           >
-            <BedDouble className="w-12 h-12 text-[var(--st-moss-mineral)] mx-auto mb-4" />
-            <p className="text-[var(--st-muted-ink)] font-medium">No rooms yet. Create your first room!</p>
-          </motion.div>
+            <BedDouble
+              size={40}
+              className="text-[var(--st-muted-ink)]"
+              aria-hidden="true"
+            />
+            <p className="font-serif text-lg text-[var(--st-forest-ink)]">
+              No rooms yet
+            </p>
+            <p className="max-w-sm text-sm text-[var(--st-muted-ink)]">
+              Create your first room to start accepting reservations.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push("/admin/rooms/new")}
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-4 py-2 text-xs font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              <PlusCircle size={14} aria-hidden="true" />
+              Add new room
+            </button>
+          </div>
         ) : filteredRooms.length === 0 ? (
-          <div className="admin-empty-state"><p>No rooms match these filters.</p><button type="button" onClick={() => { setSearch(""); setStatusFilter("all"); }} className="rounded-full border px-4 py-2 text-xs font-semibold">Clear filters</button></div>
-        ) : (
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
-            }}
-            className="admin-card-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+          <div
+            className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--st-line)] bg-[var(--st-soft-surface)] px-6 py-16 text-center"
+            role="status"
           >
-            {filteredRooms.map((room) => {
-              const StatusIcon = statusConfig[room.status].icon;
-              return (
-                <motion.div
-                  key={room._id}
-                  variants={{
-                    hidden: { opacity: 0, y: 30 },
-                    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-                  }}
-                  whileHover={{ y: -5 }}
-                  className="admin-room-card sola-panel bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl overflow-hidden shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
+            <Search
+              size={36}
+              className="text-[var(--st-muted-ink)]"
+              aria-hidden="true"
+            />
+            <p className="font-serif text-lg text-[var(--st-forest-ink)]">
+              No rooms match these filters
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("all");
+              }}
+              className="mt-2 rounded-full border border-[var(--st-line)] px-4 py-1.5 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              Clear filters
+            </button>
+          </div>
+        ) : (
+          <ul
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
+            role="list"
+          >
+            {filteredRooms.map((room) => (
+              <li key={room._id}>
+                <motion.article
+                  layout
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className="group overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-sm transition-shadow hover:shadow-lg"
                 >
+                  {/* Image */}
                   <div className="relative h-48 overflow-hidden">
                     <Image
                       src={room.image}
@@ -252,107 +479,202 @@ export default function AdminRooms() {
                       fill
                       unoptimized
                       sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    {/* Fade overlay removed for clear image */}
-                    <div className="absolute top-3 left-3 flex gap-1.5">
+
+                    <div className="absolute left-3 top-3 flex gap-1.5">
                       {room.isFeatured && (
-                        <span className="flex items-center gap-1 bg-[var(--st-forest-ink)]/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
-                          <Star size={10} className="sm:w-3 sm:h-3" /> Featured
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--st-forest-ink)]/90 px-2 py-0.5 text-[10px] font-semibold text-[var(--st-volt-citron)] backdrop-blur-sm">
+                          <Star size={10} aria-hidden="true" />
+                          Featured
                         </span>
                       )}
                       {room.isNewRoom && (
-                        <span className="flex items-center gap-1 bg-[var(--st-forest-ink)]/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
-                          <Sparkles size={10} className="sm:w-3 sm:h-3" /> New
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--st-volt-citron)]/95 px-2 py-0.5 text-[10px] font-semibold text-[var(--st-forest-ink)] backdrop-blur-sm">
+                          <Sparkles size={10} aria-hidden="true" />
+                          New
                         </span>
                       )}
                     </div>
-                    <div className="absolute top-3 right-3">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm shadow ${statusConfig[room.status].bg} ${statusConfig[room.status].text}`}
-                      >
-                        <StatusIcon size={12} className="sm:w-3.5 sm:h-3.5" />
-                        {statusConfig[room.status].label}
-                      </span>
+
+                    <div className="absolute right-3 top-3">
+                      <StatusBadge status={room.status} />
                     </div>
                   </div>
 
+                  {/* Body */}
                   <div className="p-4 sm:p-5">
-                    <h3 className="font-bold text-lg text-[var(--st-forest-ink)] truncate">
+                    <h3 className="truncate font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]">
                       {room.name}
                     </h3>
-                    <p className="text-[var(--st-clay-coral)] font-bold text-xl mt-1">
+                    <p className="mt-1 font-serif text-xl tabular-nums text-[var(--st-forest-ink)]">
                       {formatPrice(room.price)}
-                      <span className="text-sm text-[var(--st-moss-mineral)] font-normal">/night</span>
+                      <span className="ml-1 text-sm font-normal text-[var(--st-muted-ink)]">
+                        /night
+                      </span>
                     </p>
 
-                    <div className="flex flex-wrap gap-2 mt-4">
+                    {/* Inline controls */}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <label className="sr-only" htmlFor={`status-${room._id}`}>
+                        Room status for {room.name}
+                      </label>
                       <select
+                        id={`status-${room._id}`}
                         value={room.status}
-                        onChange={(e) =>
-                          toggleStatus(room._id, "status", e.target.value as Room["status"])
+                        onChange={(event) =>
+                          void toggleStatus(
+                            room._id,
+                            "status",
+                            event.target.value as Room["status"]
+                          )
                         }
-                        className="bg-[var(--st-soft-surface)]/90 backdrop-blur border border-[var(--st-line)] text-[var(--st-forest-ink)] text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
+                        className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-2 py-1.5 text-xs text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                         <option value="maintenance">Maintenance</option>
                       </select>
 
-                      <motion.button
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
+                      <button
+                        type="button"
                         onClick={() =>
-                          toggleStatus(room._id, "isFeatured", !room.isFeatured)
+                          void toggleStatus(
+                            room._id,
+                            "isFeatured",
+                            !room.isFeatured
+                          )
                         }
-                        className={`text-xs px-3 py-1.5 rounded-xl font-medium transition ${
+                        aria-pressed={room.isFeatured}
+                        className={[
+                          "rounded-xl px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                           room.isFeatured
-                            ? "bg-[var(--st-forest-ink)] text-white shadow-md"
-                            : "bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)] hover:bg-[var(--st-paper-muted)]"
-                        }`}
+                            ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
+                        ].join(" ")}
                       >
-                        {room.isFeatured ? "★ Featured" : "Feature"}
-                      </motion.button>
+                        <Star size={12} aria-hidden="true" className="inline mr-1" />
+                        {room.isFeatured ? "Featured" : "Feature"}
+                      </button>
 
-                      <motion.button
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
+                      <button
+                        type="button"
                         onClick={() =>
-                          toggleStatus(room._id, "isNewRoom", !room.isNewRoom)
+                          void toggleStatus(
+                            room._id,
+                            "isNewRoom",
+                            !room.isNewRoom
+                          )
                         }
-                        className={`text-xs px-3 py-1.5 rounded-xl font-medium transition ${
+                        aria-pressed={room.isNewRoom}
+                        className={[
+                          "rounded-xl px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                           room.isNewRoom
-                            ? "bg-[var(--st-forest-ink)] text-white shadow-md"
-                            : "bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)] hover:bg-[var(--st-paper-muted)]"
-                        }`}
+                            ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
+                        ].join(" ")}
                       >
-                        {room.isNewRoom ? "✨ New" : "Mark New"}
-                      </motion.button>
+                        <Sparkles size={12} aria-hidden="true" className="inline mr-1" />
+                        {room.isNewRoom ? "New" : "Mark new"}
+                      </button>
                     </div>
 
-                    <div className="flex justify-between items-center mt-5 pt-4 border-t border-[var(--st-line)]/50">
+                    {/* Footer actions */}
+                    <div className="mt-4 flex items-center justify-between border-t border-[var(--st-line)] pt-3">
                       <button
+                        type="button"
                         onClick={() =>
                           router.push(`/admin/rooms/${room._id}/edit`)
                         }
-                        className="flex items-center gap-1.5 text-sm text-[var(--st-clay-coral)] hover:text-[var(--st-clay-coral)] font-medium transition"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--st-forest-ink)] transition hover:text-[var(--st-clay-coral)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                       >
-                        <Pencil size={16} /> Edit
+                        <Pencil size={15} aria-hidden="true" />
+                        Edit
                       </button>
                       <button
-                        onClick={() => handleDelete(room._id)}
-                        className="flex items-center gap-1.5 text-sm text-rose-500 hover:text-rose-600 font-medium transition"
+                        type="button"
+                        onClick={() => setDeleteTarget(room._id)}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--st-clay-coral)] transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
                       >
-                        <Trash2 size={16} /> Delete
+                        <Trash2 size={15} aria-hidden="true" />
+                        Archive
                       </button>
                     </div>
                   </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+                </motion.article>
+              </li>
+            ))}
+          </ul>
         )}
+
+        {/* Archive confirmation dialog */}
+        <AnimatePresence>
+          {deleteTarget && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+              role="presentation"
+              onClick={() => setDeleteTarget(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.95, y: 16 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.95, y: 16 }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="archive-dialog-title"
+                aria-describedby="archive-dialog-description"
+                className="w-full max-w-sm rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 shadow-xl"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  >
+                    <AlertTriangle size={20} />
+                  </span>
+                  <h3
+                    id="archive-dialog-title"
+                    className="font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]"
+                  >
+                    Archive room?
+                  </h3>
+                </div>
+                <p
+                  id="archive-dialog-description"
+                  className="mt-4 text-sm leading-relaxed text-[var(--st-muted-ink)]"
+                >
+                  {deleteTargetRoom?.name
+                    ? `"${deleteTargetRoom.name}" will be removed from guest availability.`
+                    : "This room will be removed from guest availability."}{" "}
+                  Its records are preserved.
+                </p>
+                <div className="mt-6 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(null)}
+                    disabled={deleting}
+                    className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2 text-sm font-medium text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteConfirm()}
+                    disabled={deleting}
+                    className="rounded-xl bg-[var(--st-clay-coral)] px-4 py-2 text-sm font-semibold text-white transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
+                  >
+                    {deleting ? "Archiving…" : "Archive"}
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </div>
+    </DashboardEntryAnimation>
   );
 }

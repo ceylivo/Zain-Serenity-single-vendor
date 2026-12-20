@@ -1,8 +1,10 @@
 "use client";
+
 import styles from "./page.module.css";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import {
   Search,
   Trash2,
@@ -16,10 +18,21 @@ import {
   AlertTriangle,
   RefreshCw,
   Filter,
+  X,
   type LucideIcon,
 } from "lucide-react";
 
-interface UserStats { admins: number; customers: number; verified: number; unverified: number; newThisMonth: number; }
+/* ------------------------------------------------------------------ */
+/*  Types                                                              */
+/* ------------------------------------------------------------------ */
+
+interface UserStats {
+  admins: number;
+  customers: number;
+  verified: number;
+  unverified: number;
+  newThisMonth: number;
+}
 
 interface UserType {
   _id: string;
@@ -30,38 +43,45 @@ interface UserType {
   createdAt: string;
 }
 
-// Reusable Stat Card (neutral shadows)
+/* ------------------------------------------------------------------ */
+/*  Stat card                                                          */
+/* ------------------------------------------------------------------ */
+
 const StatCard = ({
   title,
   value,
   icon: Icon,
-  color,
-  bg,
 }: {
   title: string;
   value: number;
   icon: LucideIcon;
-  color: string;
-  bg: string;
 }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
+  <motion.article
+    initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.4, ease: "easeOut" }}
-    whileHover={{ y: -2, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
-    className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 sm:p-5 shadow-md shadow-black/5 flex items-start justify-between active:scale-[0.98] transition-transform"
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
   >
     <div className="min-w-0 flex-1">
-      <p className="text-xs sm:text-sm font-medium text-[var(--st-muted-ink)] uppercase tracking-wide">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">
         {title}
       </p>
-      <p className="text-xl sm:text-2xl font-bold text-[var(--st-forest-ink)] mt-1">{value}</p>
+      <p className="mt-2 font-serif text-2xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
+        {value}
+      </p>
     </div>
-    <div className={`p-2.5 sm:p-3 rounded-2xl ${bg} ml-3 flex-shrink-0 shadow-inner`}>
-      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${color}`} />
-    </div>
-  </motion.div>
+    <span
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+      aria-hidden="true"
+    >
+      <Icon size={16} />
+    </span>
+  </motion.article>
 );
+
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
 
 export default function AdminUsers() {
   const [users, setUsers] = useState<UserType[]>([]);
@@ -83,28 +103,51 @@ export default function AdminUsers() {
   const [confirmEmail, setConfirmEmail] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  // Fetch users
+  const deleteDialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  /* ---------- Fetch ---------- */
   const hasFetchedUsers = useRef(false);
   const fetchUsers = useCallback(async () => {
     if (!hasFetchedUsers.current) setLoading(true);
     setRefreshing(true);
     setError("");
     try {
-      const params = new URLSearchParams({ page: String(usersPage), limit: "50" });
+      const params = new URLSearchParams({
+        page: String(usersPage),
+        limit: "50",
+      });
       if (search.trim()) params.set("q", search.trim());
       if (roleFilter !== "all") params.set("role", roleFilter);
-      if (verifiedFilter !== "all") params.set("verified", String(verifiedFilter === "verified"));
-      const res = await fetch(`/api/admin/users?${params.toString()}`, { cache: "no-store" });
+      if (verifiedFilter !== "all") {
+        params.set("verified", String(verifiedFilter === "verified"));
+      }
+      const res = await fetch(`/api/admin/users?${params.toString()}`, {
+        cache: "no-store",
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Unable to load users.");
-      setUsers(Array.isArray(data) ? data : Array.isArray(data.users) ? data.users : []);
+      setUsers(
+        Array.isArray(data)
+          ? data
+          : Array.isArray(data.users)
+            ? data.users
+            : []
+      );
       hasFetchedUsers.current = true;
       setUsersPages(data.pagination?.pages || 1);
       setUsersTotal(data.pagination?.total || 0);
-      setServerStats(data.stats && typeof data.stats === "object" ? data.stats as UserStats : null);
+      setServerStats(
+        data.stats && typeof data.stats === "object"
+          ? (data.stats as UserStats)
+          : null
+      );
       setLoading(false);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Unable to load guest accounts.";
+      const message =
+        cause instanceof Error
+          ? cause.message
+          : "Unable to load guest accounts.";
       setError(message);
       console.error("Failed to fetch users:", cause);
       setLoading(false);
@@ -118,22 +161,84 @@ export default function AdminUsers() {
     return () => window.clearTimeout(task);
   }, [fetchUsers]);
 
-  useEffect(() => { const task = window.setTimeout(() => setUsersPage(1), 0); return () => window.clearTimeout(task); }, [search, roleFilter, verifiedFilter]);
+  useEffect(() => {
+    const task = window.setTimeout(() => setUsersPage(1), 0);
+    return () => window.clearTimeout(task);
+  }, [search, roleFilter, verifiedFilter]);
 
-  // Account totals come from database-wide counts, not just the visible page.
+  /* ---------- Delete dialog lifecycle ---------- */
+  useEffect(() => {
+    if (!deleteModal) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !deleteLoading) {
+        setDeleteModal(null);
+        setConfirmEmail("");
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const root = deleteDialogRef.current;
+      if (!root) return;
+      const focusables = root.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+
+    // Focus the confirm input on open
+    const timer = window.setTimeout(() => {
+      deleteDialogRef.current
+        ?.querySelector<HTMLInputElement>("input")
+        ?.focus();
+    }, 0);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      window.clearTimeout(timer);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [deleteModal, deleteLoading]);
+
+  /* ---------- Account totals ---------- */
   const stats = useMemo(() => {
     const total = usersTotal;
-    const admins = serverStats?.admins ?? users.filter((u) => u.role === "admin").length;
-    const customers = serverStats?.customers ?? users.filter((u) => u.role === "customer").length;
-    const verified = serverStats?.verified ?? users.filter((u) => u.isVerified).length;
-    const unverified = serverStats?.unverified ?? users.filter((u) => !u.isVerified).length;
+    const admins =
+      serverStats?.admins ?? users.filter((u) => u.role === "admin").length;
+    const customers =
+      serverStats?.customers ??
+      users.filter((u) => u.role === "customer").length;
+    const verified =
+      serverStats?.verified ?? users.filter((u) => u.isVerified).length;
+    const unverified =
+      serverStats?.unverified ?? users.filter((u) => !u.isVerified).length;
     const now = new Date();
     const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const newThisMonth = serverStats?.newThisMonth ?? users.filter((u) => new Date(u.createdAt) >= thisMonthStart).length;
+    const newThisMonth =
+      serverStats?.newThisMonth ??
+      users.filter((u) => new Date(u.createdAt) >= thisMonthStart).length;
     return { total, admins, customers, verified, unverified, newThisMonth };
   }, [users, usersTotal, serverStats]);
 
-  // Filtered users
+  /* ---------- Filtered list ---------- */
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
       const matchSearch =
@@ -147,7 +252,7 @@ export default function AdminUsers() {
     });
   }, [users, search, roleFilter, verifiedFilter]);
 
-  // Role changes are reflected only after the server confirms the update.
+  /* ---------- Mutations ---------- */
   const toggleRole = async (id: string, newRole: string) => {
     try {
       const response = await fetch(`/api/admin/users/${id}`, {
@@ -156,17 +261,26 @@ export default function AdminUsers() {
         body: JSON.stringify({ role: newRole }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Unable to update this account role.");
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to update this account role.");
+      }
       setError("");
       setUsers((prev) =>
-        prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
+        prev.map((u) =>
+          u._id === id
+            ? { ...u, role: newRole === "admin" ? "admin" : "customer" }
+            : u
+        )
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to update this account role.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update this account role."
+      );
     }
   };
 
-  // Verification changes are reflected only after the server confirms the update.
   const toggleVerify = async (id: string, verified: boolean) => {
     try {
       const response = await fetch(`/api/admin/users/${id}`, {
@@ -175,17 +289,24 @@ export default function AdminUsers() {
         body: JSON.stringify({ isVerified: !verified }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Unable to update account verification.");
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Unable to update account verification."
+        );
+      }
       setError("");
       setUsers((prev) =>
-        prev.map((u) => u._id === id ? { ...u, isVerified: !verified } : u)
+        prev.map((u) => (u._id === id ? { ...u, isVerified: !verified } : u))
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to update account verification.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update account verification."
+      );
     }
   };
 
-  // Delete user only after the server confirms the destructive operation.
   const handleDelete = async () => {
     if (!deleteModal) return;
     if (confirmEmail !== deleteModal.user.email) {
@@ -195,120 +316,221 @@ export default function AdminUsers() {
     setDeleteLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/users/${deleteModal.user._id}`, { method: "DELETE" });
+      const response = await fetch(
+        `/api/admin/users/${deleteModal.user._id}`,
+        { method: "DELETE" }
+      );
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Unable to delete this account.");
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to delete this account.");
+      }
       setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
       setDeleteModal(null);
       setConfirmEmail("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to delete this account.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to delete this account."
+      );
     } finally {
       setDeleteLoading(false);
     }
   };
 
+  const clearAllFilters = () => {
+    setSearch("");
+    setRoleFilter("all");
+    setVerifiedFilter("all");
+  };
+
   const isFiltersActive =
     search !== "" || roleFilter !== "all" || verifiedFilter !== "all";
 
-  if (loading) return <AdminPageSkeleton />;
-  if (error && users.length === 0) return (
-    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST EXPERIENCE / ACCOUNTS</p>
-      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Guest accounts unavailable</h1>
-      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
-      <button type="button" onClick={() => void fetchUsers()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
-    </section>
-  );
+  /* ---------- Initial loading ---------- */
+  if (loading && users.length === 0) return <AdminPageSkeleton />;
 
-  // ---------- White Personalized Loader for Users ----------
-
+  /* ---------- Fatal error ---------- */
+  if (error && users.length === 0) {
+    return (
+      <DashboardEntryAnimation>
+        <section
+          className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
+          role="alert"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            Guest experience / Accounts
+          </p>
+          <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
+            Guest accounts unavailable
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => void fetchUsers()}
+            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+          >
+            Try again
+          </button>
+        </section>
+      </DashboardEntryAnimation>
+    );
+  }
 
   return (
-    <div className={`${styles.page} admin-route sola-page-users mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-users">
-      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchUsers()} className="ml-2 font-semibold underline">Retry</button></p>}
-      {/* Subtle decorative blobs (very light) */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-[var(--st-paper-muted)]/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
-      <div className="absolute top-40 right-0 w-96 h-96 bg-[var(--st-paper-muted)]/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
-        {/* Header & Refresh */}
-        <header className="admin-header flex items-center justify-between gap-3">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
+    <DashboardEntryAnimation>
+      <div
+        className={`${styles.page} admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        data-sola-screen="admin-users"
+      >
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--st-clay-coral)]/30 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
           >
-            <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
+            {error}{" "}
+            <button
+              type="button"
+              onClick={() => void fetchUsers()}
+              className="ml-2 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              Retry
+            </button>
+          </p>
+        )}
+
+        {/* Header */}
+        <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+              Guest experience / Accounts
+            </p>
+            <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
               Users
             </h1>
-            <p className="text-sm text-[var(--st-muted-ink)] mt-1 font-medium">Manage your community</p>
-          </motion.div>
-          <div className="flex items-center gap-3">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={fetchUsers}
-              disabled={refreshing}
-              className="p-2.5 bg-[var(--st-soft-surface)]/90 backdrop-blur border border-[var(--st-line)] rounded-2xl text-[var(--st-clay-coral)] shadow-sm hover:shadow-md transition disabled:opacity-60 active:bg-[var(--st-paper-muted)]"
-              title="Refresh"
-            >
-              <RefreshCw size={18} className={`${refreshing ? "animate-spin" : ""}`} />
-            </motion.button>
+            <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--st-muted-ink)]">
+              Manage roles, verification and account access for everyone on
+              the property.
+            </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => void fetchUsers()}
+            disabled={refreshing}
+            aria-label="Refresh guest accounts"
+            className="grid h-10 w-10 place-items-center rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-60"
+          >
+            <RefreshCw
+              size={17}
+              className={refreshing ? "animate-spin" : ""}
+              aria-hidden="true"
+            />
+          </button>
         </header>
 
+        {/* Stats */}
+        <section
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
+          aria-label="Account summary"
+        >
+          <StatCard title="Total users" value={stats.total} icon={Users} />
+          <StatCard
+            title="New this month"
+            value={stats.newThisMonth}
+            icon={UserPlus}
+          />
+          <StatCard title="Admins" value={stats.admins} icon={Shield} />
+          <StatCard title="Customers" value={stats.customers} icon={Users} />
+          <StatCard
+            title="Verified"
+            value={stats.verified}
+            icon={BadgeCheck}
+          />
+          <StatCard
+            title="Unverified"
+            value={stats.unverified}
+            icon={AlertTriangle}
+          />
+        </section>
 
-        {/* Stats Cards */}
-        <div className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
-          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-[var(--st-muted-ink)]" bg="bg-[var(--st-warm-paper)]" />
-          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
-          <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
-          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
-          <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
-          <StatCard title="Unverified" value={stats.unverified} icon={AlertTriangle} color="text-rose-600" bg="bg-rose-50" />
-        </div>
-
-        {/* Filters - Mobile version */}
-        <div className="sm:hidden">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-3 shadow-md shadow-black/5 space-y-3"
-          >
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-moss-mineral)] w-4 h-4" />
+        {/* Unified filters */}
+        <section
+          className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
+          aria-label="Account filters"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {/* Search */}
+            <div className="relative min-w-0 sm:flex-1 sm:min-w-[240px]">
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-muted-ink)]"
+                aria-hidden="true"
+              />
+              <label htmlFor="user-search" className="sr-only">
+                Search users
+              </label>
               <input
-                type="text"
-                placeholder="Search name or email..."
-                className="w-full pl-9 pr-4 py-3 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl text-base text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
+                id="user-search"
+                type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name or email…"
+                className="w-full rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] py-2.5 pl-9 pr-10 text-sm text-[var(--st-forest-ink)] outline-none placeholder:text-[var(--st-muted-ink)] focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/40"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[var(--st-muted-ink)] transition hover:bg-[var(--st-paper-muted)] hover:text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-3 min-h-[44px] active:bg-[var(--st-paper-muted)] transition">
-                <Filter size={16} className="text-[var(--st-clay-coral)] shrink-0" />
+            {/* Role + verification */}
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
+              <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
+                <Filter
+                  size={14}
+                  className="shrink-0 text-[var(--st-clay-coral)]"
+                  aria-hidden="true"
+                />
+                <label htmlFor="user-role" className="sr-only">
+                  Filter by role
+                </label>
                 <select
+                  id="user-role"
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer w-full min-w-0"
+                  className="w-full min-w-0 bg-transparent text-sm text-[var(--st-forest-ink)] outline-none focus-visible:outline-none"
                 >
-                  <option value="all">All Roles</option>
+                  <option value="all">All roles</option>
                   <option value="admin">Admin</option>
                   <option value="customer">Customer</option>
                 </select>
               </div>
 
-              <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-3 min-h-[44px] active:bg-[var(--st-paper-muted)] transition">
-                <Filter size={16} className="text-[var(--st-clay-coral)] shrink-0" />
+              <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
+                <Filter
+                  size={14}
+                  className="shrink-0 text-[var(--st-clay-coral)]"
+                  aria-hidden="true"
+                />
+                <label htmlFor="user-verified" className="sr-only">
+                  Filter by verification
+                </label>
                 <select
+                  id="user-verified"
                   value={verifiedFilter}
                   onChange={(e) => setVerifiedFilter(e.target.value)}
-                  className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer w-full min-w-0"
+                  className="w-full min-w-0 bg-transparent text-sm text-[var(--st-forest-ink)] outline-none focus-visible:outline-none"
                 >
-                  <option value="all">All Verification</option>
+                  <option value="all">All verification</option>
                   <option value="verified">Verified</option>
                   <option value="unverified">Unverified</option>
                 </select>
@@ -316,244 +538,312 @@ export default function AdminUsers() {
             </div>
 
             {isFiltersActive && (
-              <div className="flex justify-end">
-                <button
-                  onClick={() => {
-                    setSearch("");
-                    setRoleFilter("all");
-                    setVerifiedFilter("all");
-                  }}
-                  className="text-xs font-medium text-[var(--st-clay-coral)] hover:underline active:text-[var(--st-forest-ink)]"
-                >
-                  Clear all filters
-                </button>
-              </div>
-            )}
-          </motion.div>
-        </div>
-
-        {/* Filters - Desktop version */}
-        <div className="hidden sm:block">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col sm:flex-row flex-wrap gap-3 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 shadow-md shadow-black/5"
-          >
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-moss-mineral)] w-4 h-4" />
-              <input
-                type="text"
-                placeholder="Search name or email..."
-                className="w-full pl-9 pr-4 py-2.5 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl text-sm text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <div className="flex items-center gap-2 text-sm">
-              <Filter size={16} className="text-[var(--st-clay-coral)]" />
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] text-[var(--st-forest-ink)] px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none cursor-pointer"
-              >
-                <option value="all">All Roles</option>
-                <option value="admin">Admin</option>
-                <option value="customer">Customer</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm">
-              <Filter size={16} className="text-[var(--st-clay-coral)]" />
-              <select
-                value={verifiedFilter}
-                onChange={(e) => setVerifiedFilter(e.target.value)}
-                className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] text-[var(--st-forest-ink)] px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none cursor-pointer"
-              >
-                <option value="all">All Verification</option>
-                <option value="verified">Verified</option>
-                <option value="unverified">Unverified</option>
-              </select>
-            </div>
-
-            {isFiltersActive && (
-              <div className="flex items-center">
-                <button
-                  onClick={() => {
-                    setSearch("");
-                    setRoleFilter("all");
-                    setVerifiedFilter("all");
-                  }}
-                  className="text-xs text-[var(--st-clay-coral)] hover:underline whitespace-nowrap font-medium"
-                >
-                  Clear all filters
-                </button>
-              </div>
-            )}
-          </motion.div>
-        </div>
-
-        {/* Users Table */}
-        <div className="overflow-x-auto rounded-2xl border border-[var(--st-line)]/60 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl shadow-md shadow-black/5">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gradient-to-r from-[var(--st-paper-muted)] to-[var(--st-paper-muted)] text-[var(--st-muted-ink)] uppercase text-xs tracking-wider">
-              <tr>
-                <th className="py-4 px-5 text-left font-semibold">Name</th>
-                <th className="py-4 px-5 text-left font-semibold">Email</th>
-                <th className="py-4 px-5 text-left font-semibold">Role</th>
-                <th className="py-4 px-5 text-left font-semibold">Verified</th>
-                <th className="py-4 px-5 text-left font-semibold">Joined</th>
-                <th className="py-4 px-5 text-center font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/40">
-              <AnimatePresence>
-                {filteredUsers.map((user, index) => (
-                  <motion.tr
-                    key={user._id}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: index * 0.02, duration: 0.25 }}
-                    className="hover:bg-[var(--st-paper-muted)]/30 active:bg-[var(--st-paper-muted)]/50 transition-colors group"
-                  >
-                    <td className="py-4 px-5 font-medium text-[var(--st-forest-ink)] whitespace-nowrap text-sm">
-                      {user.name}
-                    </td>
-                    <td className="py-4 px-5 text-[var(--st-muted-ink)] whitespace-nowrap text-sm">
-                      {user.email}
-                    </td>
-                    <td className="py-4 px-5">
-                      <select
-                        value={user.role}
-                        onChange={(e) => toggleRole(user._id, e.target.value)}
-                        className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] text-[var(--st-forest-ink)] text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none cursor-pointer active:bg-[var(--st-paper-muted)]"
-                      >
-                        <option value="customer">Customer</option>
-                        <option value="admin">Admin</option>
-                      </select>
-                    </td>
-                    <td className="py-4 px-5">
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => toggleVerify(user._id, user.isVerified)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition active:scale-95 ${
-                          user.isVerified
-                            ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                            : "bg-rose-100 text-rose-700 border border-rose-200"
-                        }`}
-                      >
-                        {user.isVerified ? <UserCheck size={14} /> : <UserX size={14} />}
-                        {user.isVerified ? "Yes" : "No"}
-                      </motion.button>
-                    </td>
-                    <td className="py-4 px-5 text-[var(--st-muted-ink)] text-xs whitespace-nowrap">
-                      {new Date(user.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-4 px-5 text-center">
-                      <motion.button
-                        whileHover={{ scale: 1.2 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => setDeleteModal({ user })}
-                        className="text-[var(--st-moss-mineral)] hover:text-red-500 transition p-1 rounded-lg hover:bg-rose-50 active:bg-rose-100"
-                      >
-                        <Trash2 size={18} />
-                      </motion.button>
-                    </td>
-                  </motion.tr>
-                ))}
-              </AnimatePresence>
-            </tbody>
-          </table>
-          {filteredUsers.length === 0 && (
-            <div className="text-center py-16 text-[var(--st-muted-ink)]">
-              No users match your filters.
               <button
-                onClick={() => {
-                  setSearch("");
-                  setRoleFilter("all");
-                  setVerifiedFilter("all");
-                }}
-                className="text-[var(--st-clay-coral)] underline ml-2 hover:text-[var(--st-forest-ink)]"
+                type="button"
+                onClick={clearAllFilters}
+                className="whitespace-nowrap rounded-full border border-[var(--st-line)] px-3 py-1.5 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] sm:ml-auto"
               >
-                Clear filters
+                Clear all filters
               </button>
+            )}
+          </div>
+        </section>
+
+        {/* Table */}
+        {filteredUsers.length === 0 ? (
+          <div
+            className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--st-line)] bg-[var(--st-soft-surface)] px-6 py-16 text-center"
+            role="status"
+          >
+            <Users
+              size={36}
+              className="text-[var(--st-muted-ink)]"
+              aria-hidden="true"
+            />
+            <p className="font-serif text-lg text-[var(--st-forest-ink)]">
+              {isFiltersActive
+                ? "No users match your filters"
+                : "No user accounts yet"}
+            </p>
+            <p className="max-w-sm text-sm text-[var(--st-muted-ink)]">
+              {isFiltersActive
+                ? "Try adjusting the filters, or clear them to see everyone."
+                : "Registered guests will appear here once they create an account."}
+            </p>
+            {isFiltersActive && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="mt-2 rounded-full border border-[var(--st-line)] px-4 py-1.5 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+              >
+                Clear all filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <section
+            className="overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]"
+            aria-labelledby="users-table-heading"
+          >
+            <div className="overflow-x-auto">
+              <table className="min-w-[820px] w-full text-sm">
+                <caption className="sr-only">
+                  User accounts with name, email, role, verification, joined
+                  date and actions.
+                </caption>
+                <thead>
+                  <tr className="border-b border-[var(--st-line)] bg-[var(--st-paper-muted)] text-[11px] uppercase tracking-wide text-[var(--st-muted-ink)]">
+                    <th scope="col" className="px-5 py-3 text-left font-semibold">
+                      Name
+                    </th>
+                    <th scope="col" className="px-5 py-3 text-left font-semibold">
+                      Email
+                    </th>
+                    <th scope="col" className="px-5 py-3 text-left font-semibold">
+                      Role
+                    </th>
+                    <th scope="col" className="px-5 py-3 text-left font-semibold">
+                      Verified
+                    </th>
+                    <th scope="col" className="px-5 py-3 text-left font-semibold">
+                      Joined
+                    </th>
+                    <th scope="col" className="px-5 py-3 text-center font-semibold">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((user) => (
+                    <tr
+                      key={user._id}
+                      className="border-b border-[var(--st-line)] transition-colors last:border-b-0 hover:bg-[var(--st-paper-muted)]/40"
+                    >
+                      <td className="whitespace-nowrap px-5 py-3 text-sm font-medium text-[var(--st-forest-ink)]">
+                        {user.name}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3 text-sm text-[var(--st-muted-ink)]">
+                        {user.email}
+                      </td>
+                      <td className="px-5 py-3">
+                        <label
+                          htmlFor={`role-${user._id}`}
+                          className="sr-only"
+                        >
+                          Role for {user.name}
+                        </label>
+                        <select
+                          id={`role-${user._id}`}
+                          value={user.role}
+                          onChange={(e) =>
+                            void toggleRole(user._id, e.target.value)
+                          }
+                          className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-2 py-1.5 text-xs text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                        >
+                          <option value="customer">Customer</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </td>
+                      <td className="px-5 py-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void toggleVerify(user._id, user.isVerified)
+                          }
+                          aria-pressed={user.isVerified}
+                          aria-label={
+                            user.isVerified
+                              ? `Mark ${user.name} as unverified`
+                              : `Mark ${user.name} as verified`
+                          }
+                          className={[
+                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
+                            user.isVerified
+                              ? "bg-[var(--st-volt-citron)]/40 text-[var(--st-forest-ink)]"
+                              : "bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]",
+                          ].join(" ")}
+                        >
+                          {user.isVerified ? (
+                            <UserCheck size={13} aria-hidden="true" />
+                          ) : (
+                            <UserX size={13} aria-hidden="true" />
+                          )}
+                          {user.isVerified ? "Verified" : "Unverified"}
+                        </button>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3 text-xs text-[var(--st-muted-ink)]">
+                        <time dateTime={user.createdAt}>
+                          {new Date(user.createdAt).toLocaleDateString()}
+                        </time>
+                      </td>
+                      <td className="px-5 py-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setDeleteModal({ user })}
+                          aria-label={`Delete ${user.name}`}
+                          className="grid h-8 w-8 place-items-center rounded-full text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
-        </div>
 
-        {usersPages > 1 && <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--st-line)] px-5 py-4 sm:flex-row"><p className="text-xs text-[var(--st-muted-ink)]">Page {usersPage} of {usersPages} · {usersTotal} users</p><div className="flex gap-2"><button type="button" disabled={usersPage <= 1} onClick={() => setUsersPage(page => Math.max(1, page - 1))} className="rounded-lg border border-[var(--st-line)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] disabled:opacity-40">Previous</button><button type="button" disabled={usersPage >= usersPages} onClick={() => setUsersPage(page => Math.min(usersPages, page + 1))} className="rounded-lg border border-[var(--st-line)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] disabled:opacity-40">Next</button></div></div>}
+            {/* Pagination */}
+            {usersPages > 1 && (
+              <footer className="flex flex-col items-center justify-between gap-3 border-t border-[var(--st-line)] px-5 py-4 sm:flex-row">
+                <p className="text-xs text-[var(--st-muted-ink)]">
+                  Page{" "}
+                  <span className="font-semibold text-[var(--st-forest-ink)]">
+                    {usersPage}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-[var(--st-forest-ink)]">
+                    {usersPages}
+                  </span>{" "}
+                  · {usersTotal.toLocaleString()} users
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={usersPage <= 1}
+                    onClick={() =>
+                      setUsersPage((page) => Math.max(1, page - 1))
+                    }
+                    className="rounded-lg border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={usersPage >= usersPages}
+                    onClick={() =>
+                      setUsersPage((page) => Math.min(usersPages, page + 1))
+                    }
+                    className="rounded-lg border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </footer>
+            )}
+          </section>
+        )}
 
-        {/* Delete Confirmation Modal */}
+        {/* Delete confirmation dialog */}
         <AnimatePresence>
           {deleteModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              role="presentation"
+            >
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-                onClick={() => setDeleteModal(null)}
+                className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                onClick={() => {
+                  if (deleteLoading) return;
+                  setDeleteModal(null);
+                  setConfirmEmail("");
+                }}
+                aria-hidden="true"
               />
+
               <motion.div
+                ref={deleteDialogRef}
                 initial={{ scale: 0.95, opacity: 0, y: 20 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="relative bg-[var(--st-soft-surface)] rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 border border-[var(--st-line)]/60"
+                transition={{ type: "spring", damping: 26, stiffness: 320 }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-user-dialog-title"
+                aria-describedby="delete-user-dialog-description"
+                className="relative w-full max-w-md rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 shadow-2xl"
               >
-                <h3 className="text-xl font-bold text-[var(--st-forest-ink)] mb-2">
-                  Confirm Deletion
-                </h3>
-                <p className="text-sm text-[var(--st-muted-ink)] mb-4">
-                  This action is permanent. Please type{" "}
-                  <span className="font-semibold text-[var(--st-forest-ink)] break-all">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  >
+                    <AlertTriangle size={20} />
+                  </span>
+                  <h2
+                    id="delete-user-dialog-title"
+                    className="font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]"
+                  >
+                    Delete account?
+                  </h2>
+                </div>
+
+                <p
+                  id="delete-user-dialog-description"
+                  className="mt-4 text-sm leading-relaxed text-[var(--st-muted-ink)]"
+                >
+                  This action is permanent. To confirm, type{" "}
+                  <span className="break-all font-semibold text-[var(--st-forest-ink)]">
                     {deleteModal.user.email}
                   </span>{" "}
-                  to confirm.
+                  below.
                 </p>
+
+                <label htmlFor="confirm-email" className="sr-only">
+                  Confirmation email
+                </label>
                 <input
+                  id="confirm-email"
                   type="email"
                   value={confirmEmail}
                   onChange={(e) => setConfirmEmail(e.target.value)}
-                  placeholder="Type user email..."
-                  className="w-full px-4 py-2.5 border border-[var(--st-line)] rounded-2xl text-sm focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none transition mb-4"
-                  autoFocus
+                  placeholder="Type user email…"
+                  autoComplete="off"
+                  disabled={deleteLoading}
+                  className="mt-3 w-full rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2.5 text-sm text-[var(--st-forest-ink)] outline-none placeholder:text-[var(--st-muted-ink)] focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/40 disabled:opacity-50"
                 />
-                <div className="flex justify-end gap-3">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setDeleteModal(null)}
-                    className="px-4 py-2 rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)] text-sm font-medium hover:bg-[var(--st-paper-muted)] transition active:bg-slate-300"
+
+                <div className="mt-6 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteModal(null);
+                      setConfirmEmail("");
+                    }}
+                    disabled={deleteLoading}
+                    className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2 text-sm font-medium text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50"
                   >
                     Cancel
-                  </motion.button>
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handleDelete}
-                    disabled={confirmEmail !== deleteModal.user.email || deleteLoading}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium text-white transition ${
-                      confirmEmail === deleteModal.user.email
-                        ? "bg-red-500 hover:bg-red-600 active:bg-red-700"
-                        : "bg-red-300 cursor-not-allowed"
-                    }`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete()}
+                    disabled={
+                      confirmEmail !== deleteModal.user.email || deleteLoading
+                    }
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-clay-coral)] px-4 py-2 text-sm font-semibold text-white transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {deleteLoading ? (
-                      <Loader2 size={16} className="animate-spin inline" />
-                    ) : (
-                      "Delete User"
+                    {deleteLoading && (
+                      <Loader2
+                        size={14}
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
                     )}
-                  </motion.button>
+                    {deleteLoading ? "Deleting…" : "Delete user"}
+                  </button>
                 </div>
               </motion.div>
-            </div>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </DashboardEntryAnimation>
   );
 }

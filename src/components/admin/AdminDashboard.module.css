@@ -1,2 +1,142 @@
-.page.page{min-width:0;width:100%}
-.page.page{min-width:0;width:100%}.page.page :global(.admin-content){gap:clamp(20px,2.4vw,34px)}.page.page :global(.admin-header){align-items:end;border-bottom:1px solid var(--ops-line);padding-bottom:20px}.page.page :global(.still-dashboard-page-heading){font-size:clamp(2.2rem,4vw,3.8rem);letter-spacing:-.065em}.page.page :global(.metric-grid){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.page.page :global(.metric-grid>*){border-radius:4px!important;border:0!important;border-top:2px solid var(--ops-green)!important;background:var(--ops-paper)!important;box-shadow:none!important;padding:22px!important}.page.page :global(.admin-dashboard-panel),.page.page :global(.still-dashboard-chart){border:1px solid var(--ops-line)!important;border-radius:4px!important;background:var(--ops-paper)!important;box-shadow:none!important}@media(max-width:900px){.page.page :global(.metric-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.page.page :global(.metric-grid){grid-template-columns:1fr}}
+/* ==========================================================================
+   STILL / SOLA — Admin dashboard page
+   Token-driven. Works in light and dark mode via global --st-* variables.
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  color: var(--st-forest-ink, #17211b);
+}
+
+/* Content rhythm ---------------------------------------------------------- */
+
+.page.page :global(.admin-content) {
+  gap: clamp(20px, 2.4vw, 34px);
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.page.page :global(.admin-header) {
+  align-items: end;
+  border-bottom: 1px solid var(--st-line, #d8d6cb);
+  padding-bottom: 20px;
+}
+
+.page.page :global(.still-dashboard-page-heading) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :global(.still-dashboard-page-description) {
+  max-width: 52ch;
+  color: var(--st-muted-ink, #58635a);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+/* KPI grid ---------------------------------------------------------------- */
+
+.page.page :global(.metric-grid) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.page.page :global(.metric-grid > *) {
+  border-radius: 18px;
+  border: 1px solid var(--st-line, #d8d6cb);
+  background: var(--st-soft-surface, #fbfaf5);
+  box-shadow: none;
+  padding: 22px;
+}
+
+/* Panels ------------------------------------------------------------------ */
+
+.page.page :global(.sola-panel) {
+  border: 1px solid var(--st-line, #d8d6cb);
+  border-radius: 22px;
+  background: var(--st-soft-surface, #fbfaf5);
+  box-shadow: none;
+}
+
+/* Tables inside panels ---------------------------------------------------- */
+
+.page.page :global(.sola-panel table) {
+  border-collapse: collapse;
+}
+
+.page.page :global(.sola-panel th),
+.page.page :global(.sola-panel td) {
+  border-color: var(--st-line, #d8d6cb);
+}
+
+/* Accessibility ----------------------------------------------------------- */
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .page.page :global(.metric-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .page.page :global(.metric-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark mode --------------------------------------------------------------- */
+/* Assumes the app sets [data-theme="dark"] on <html>. If it uses a class,
+   replace the selector accordingly. Token values are still the source of
+   truth; these rules only enforce the blueprint’s dark surfaces.            */
+
+:global([data-theme="dark"]) .page.page {
+  color: #f0f0e7;
+}
+
+:global([data-theme="dark"]) .page.page :global(.still-dashboard-page-heading) {
+  color: #f0f0e7;
+}
+
+:global([data-theme="dark"]) .page.page :global(.still-dashboard-page-description) {
+  color: #b6c0b3;
+}
+
+:global([data-theme="dark"]) .page.page :global(.metric-grid > *) {
+  background: #17221b;
+  border-color: #344338;
+}
+
+:global([data-theme="dark"]) .page.page :global(.sola-panel) {
+  background: #17221b;
+  border-color: #344338;
+}
+
+:global([data-theme="dark"]) .page.page :global(.sola-panel th) {
+  background: #223129;
+  color: #f0f0e7;
+}
+
+:global([data-theme="dark"]) .page.page :global(.sola-panel td) {
+  border-color: #344338;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

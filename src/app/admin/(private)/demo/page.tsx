@@ -1,4 +1,117 @@
+import type { Metadata } from "next";
 import styles from "./page.module.css";
+import {
+  Compass,
+  DoorOpen,
+  Image as ImageIcon,
+  ShieldAlert,
+  Star,
+  Users,
+} from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Demo walkthrough · Zain’s Serenity Admin",
+  description:
+    "Explore the single-property guest journey and property operations.",
+};
+
+const sections = [
+  {
+    title: "Guest journey",
+    icon: Compass,
+    steps:
+      "Browse rooms, compare rates, choose dates and optional services, submit a reservation request, then view the booking voucher in the guest workspace.",
+  },
+  {
+    title: "Property operations",
+    icon: DoorOpen,
+    steps:
+      "Review reservations, confirm stays, manage arrivals and departures, assign housekeeping, handle maintenance and follow up on guest enquiries.",
+  },
+  {
+    title: "Property customization",
+    icon: ImageIcon,
+    steps:
+      "Update the property name, brand copy, hero content, contact information, currency, tax, policies and optional services in Property Settings.",
+  },
+  {
+    title: "Guest trust & reviews",
+    icon: Star,
+    steps:
+      "New guest reviews enter a moderation queue. Approve verified feedback for public display or reject unsuitable content; each decision is recorded in Activity History.",
+  },
+  {
+    title: "Protected presentation",
+    icon: Users,
+    steps:
+      "Set DEMO_READ_ONLY=true in the deployment environment to block administrative API writes while presenting a stable demonstration.",
+  },
+];
+
 export default function DemoGuidePage() {
-  return <div className={`${styles.page} admin-route sola-page-demo mx-auto w-full !max-w-[1200px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-demo"><header className="admin-header"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--st-clay-coral)]">Showcase workspace</p><h1 className="mt-2 text-3xl font-normal text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Demo walkthrough</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--st-muted-ink)]">Explore the single-property guest journey and property operations. After running the seed command, the admin workspace includes a fictional reservation/cancellation request, a housekeeping task and a contact enquiry. All seeded property details and guest records are fictional examples.</p></header><div className="admin-card-grid grid gap-4 md:grid-cols-2">{[{title:"Guest journey",steps:"Browse rooms, compare rates, choose dates and optional services, submit a reservation request, then view the booking voucher in the guest workspace."},{title:"Property operations",steps:"Review reservations, confirm stays, manage arrivals and departures, assign housekeeping, handle maintenance and follow up on guest enquiries."},{title:"Property customization",steps:"Update the property name, brand copy, hero content, contact information, currency, tax, policies and optional services in Property Settings."},{title:"Guest trust & reviews",steps:"New guest reviews enter a moderation queue. Approve verified feedback for public display or reject unsuitable content; each decision is recorded in Activity History."},{title:"Protected presentation",steps:"Set DEMO_READ_ONLY=true in the deployment environment to block administrative API writes while presenting a stable demonstration."}].map(item=><section key={item.title} className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm"><h2 className="text-lg font-semibold text-[var(--st-forest-ink)]">{item.title}</h2><p className="mt-2 text-sm leading-6 text-[var(--st-muted-ink)]">{item.steps}</p></section>)}</div><p className="sola-panel rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Do not use sample property claims, guest reviews, prices, policies or seed records as real-world information. Replace them with verified client content before a production deployment.</p></div>;
+  return (
+    <div
+      className={`${styles.page} admin-route sola-page-demo mx-auto w-full max-w-[1200px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+      data-sola-screen="admin-demo"
+    >
+      {/* Header */}
+      <header className="admin-header border-b border-[var(--st-line)] pb-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          Showcase workspace
+        </p>
+        <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
+          Demo walkthrough
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--st-muted-ink)]">
+          Explore the single-property guest journey and property operations.
+          After running the seed command, the admin workspace includes a
+          fictional reservation/cancellation request, a housekeeping task and a
+          contact enquiry. All seeded property details and guest records are
+          fictional examples.
+        </p>
+      </header>
+
+      {/* Cards */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {sections.map(({ title, icon: Icon, steps }) => (
+          <section
+            key={title}
+            className="flex min-h-[190px] flex-col rounded-2xl bg-[var(--st-forest-ink)] p-6 text-[var(--st-paper-muted)] sm:p-7"
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--st-volt-citron)] text-[var(--st-forest-ink)]"
+                aria-hidden="true"
+              >
+                <Icon size={18} />
+              </span>
+              <h2 className="font-serif text-xl leading-tight tracking-[-0.02em] text-[var(--st-paper-muted)]">
+                {title}
+              </h2>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--st-paper-muted)]/85">
+              {steps}
+            </p>
+          </section>
+        ))}
+      </div>
+
+      {/* Production warning */}
+      <aside
+        role="note"
+        className="flex items-start gap-3 rounded-xl border border-[var(--st-clay-coral)]/40 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm leading-relaxed text-[var(--st-forest-ink)]"
+      >
+        <ShieldAlert
+          size={18}
+          className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+          aria-hidden="true"
+        />
+        <p>
+          Do not use sample property claims, guest reviews, prices, policies or
+          seed records as real-world information. Replace them with verified
+          client content before a production deployment.
+        </p>
+      </aside>
+    </div>
+  );
 }

@@ -1,2 +1,40 @@
-.page.page{min-width:0;width:100%}
-.page.page :global(.admin-content){max-width:none}.page.page :global(.admin-header){align-items:center;border-bottom:1px solid var(--ops-line);padding-bottom:18px}.page.page :global(.admin-card-grid){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}.page.page :global(img){object-fit:cover}.page.page :global(button){border-radius:4px}.page.page :global(.admin-content>section:first-of-type){border:1px dashed var(--ops-muted);background:var(--ops-paper);padding:clamp(18px,3vw,30px)}
+/* ==========================================================================
+   STILL / SOLA — Gallery page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :global(img) {
+  object-fit: cover;
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input,
+.page.page select {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+:global([data-theme="dark"]) .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

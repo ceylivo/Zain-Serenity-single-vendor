@@ -1,22 +1,397 @@
 "use client";
+
 import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Download, CalendarDays, Users, User, CreditCard } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  CalendarDays,
+  Users,
+  User,
+  CreditCard,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Baby,
+  MessageSquare,
+  Receipt,
+} from "lucide-react";
 import { formatStayDate } from "@/lib/formatStayDate";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { StatusBadge } from "@/components/admin/DashboardComponents";
 import BookingMessages from "@/components/BookingMessages";
-type Data={booking:{_id:string;userId:string;roomId:string;checkIn:string;checkOut:string;guests:number;children:number;specialRequests:string;totalPrice:number;subtotal:number;taxAmount:number;taxRate:number;currency:string;status:string;createdAt:string;addOns:{name:string;price:number}[]};room:{name:string;price:number;status:string}|null;guest:{name:string;email:string;isVerified:boolean;createdAt:string}|null;payment:{amountDue:number;amountPaid:number;refundedAmount:number;currency:string;status:string;transactions:{type:string;amount:number;method:string;recordedAt:string;reference:string}[]}|null};
-export default function AdminBookingDetailPage(){
- const params=useParams<{id:string}>();const [data,setData]=useState<Data|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
- useEffect(()=>{let active=true;fetch("/api/admin/bookings/"+encodeURIComponent(params.id),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load booking.");if(active)setData(d);}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Unable to load booking.");}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[params.id]);
- if(loading)return <AdminPageSkeleton />;
- if(error||!data)return <div className="p-8"><p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-700">{error}</p><Link href="/admin/bookings" className="mt-4 inline-block text-[var(--st-clay-coral)]">Back to bookings</Link></div>;
- const {booking,guest,room,payment}=data;
- return <div className={`${styles.page} admin-route sola-page-booking-detail mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-booking-detail"><Link href="/admin/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--st-forest-ink)]"><ArrowLeft size={16}/> Bookings</Link><header className="admin-header flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--st-clay-coral)]">Operations record</p><h1 className="mt-1 text-3xl font-normal text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Reservation detail</h1><p className="mt-1 text-sm text-[var(--st-muted-ink)]">Reference {booking._id}</p></div><div className="flex flex-wrap gap-2"><a href={`/api/bookings/${booking._id}/invoice`} className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-4 py-3 text-sm font-semibold text-white"><Download size={16}/> Invoice PDF</a><Link href="/admin/payments" className="inline-flex items-center gap-2 rounded-xl border border-[var(--st-line)] px-4 py-3 text-sm font-semibold text-[var(--st-forest-ink)]"><CreditCard size={16}/> Payments</Link></div></header>
- <div className="admin-grid grid gap-4 xl:grid-cols-3"><section className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm xl:col-span-2"><div className="flex flex-wrap justify-between gap-3"><h2 className="text-xl font-semibold">{room?.name||"Archived room"}</h2><span className="rounded-full bg-[var(--st-paper-muted)] px-3 py-1 text-xs font-semibold capitalize text-[var(--st-forest-ink)]">{booking.status.replaceAll("_"," ")}</span></div><div className="mt-5 grid gap-4 sm:grid-cols-2"><div className="flex items-center gap-3"><CalendarDays className="text-[var(--st-clay-coral)]"/><div><p className="text-xs text-[var(--st-muted-ink)]">Stay dates</p><p className="text-sm font-semibold">{formatStayDate(booking.checkIn)} – {formatStayDate(booking.checkOut)}</p></div></div><div className="flex items-center gap-3"><Users className="text-[var(--st-clay-coral)]"/><div><p className="text-xs text-[var(--st-muted-ink)]">Party</p><p className="text-sm font-semibold">{booking.guests} adults · {booking.children||0} children</p></div></div></div>{booking.specialRequests&&<div className="mt-5 rounded-xl bg-[var(--st-warm-paper)] p-4 text-sm"><b>Special requests</b><p className="mt-1 whitespace-pre-wrap text-[var(--st-muted-ink)]">{booking.specialRequests}</p></div>}<div className="mt-5 border-t border-[var(--st-line)] pt-4"><h3 className="font-semibold">Price snapshot</h3><div className="mt-3 flex justify-between text-sm"><span>Subtotal</span><span>{formatCurrency(booking.subtotal??booking.totalPrice,booking.currency||"USD")}</span></div><div className="mt-2 flex justify-between text-sm"><span>Tax ({booking.taxRate||0}%)</span><span>{formatCurrency(booking.taxAmount||0,booking.currency||"USD")}</span></div><div className="mt-3 flex justify-between border-t pt-3 text-lg font-bold"><span>Total</span><span>{formatCurrency(booking.totalPrice,booking.currency||"USD")}</span></div></div></section>
- <section className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm"><h2 className="flex items-center gap-2 font-semibold"><User size={18} className="text-[var(--st-clay-coral)]"/> Guest</h2><p className="mt-4 font-semibold">{guest?.name||"Guest record unavailable"}</p><p className="mt-1 break-all text-sm text-[var(--st-muted-ink)]">{guest?.email||"—"}</p><p className="mt-3 text-xs text-[var(--st-muted-ink)]">Account verified: {guest?.isVerified?"Yes":"No"}</p><div className="mt-5 rounded-xl bg-[var(--st-warm-paper)] p-3"><p className="text-xs text-[var(--st-muted-ink)]">Payment ledger</p><p className="mt-1 text-lg font-bold capitalize">{payment?.status||"unpaid"}</p><p className="mt-1 text-xs text-[var(--st-muted-ink)]">Paid {formatCurrency(payment?.amountPaid||0,payment?.currency||booking.currency||"USD")}</p><p className="text-xs text-[var(--st-muted-ink)]">Refunded {formatCurrency(payment?.refundedAmount||0,payment?.currency||booking.currency||"USD")}</p></div></section></div>
- <BookingMessages bookingId={booking._id} admin/><p className="text-xs text-[var(--st-muted-ink)]">Messages, staff actions and payment entries are scoped to this reservation. Refunds are external amounts recorded by staff, not processor-issued refunds.</p></div>;
+
+/* ------------------------------------------------------------------ */
+/*  Types                                                              */
+/* ------------------------------------------------------------------ */
+
+type Data = {
+  booking: {
+    _id: string;
+    userId: string;
+    roomId: string;
+    checkIn: string;
+    checkOut: string;
+    guests: number;
+    children: number;
+    specialRequests: string;
+    totalPrice: number;
+    subtotal: number;
+    taxAmount: number;
+    taxRate: number;
+    currency: string;
+    status: string;
+    createdAt: string;
+    addOns: { name: string; price: number }[];
+  };
+  room: { name: string; price: number; status: string } | null;
+  guest: {
+    name: string;
+    email: string;
+    isVerified: boolean;
+    createdAt: string;
+  } | null;
+  payment: {
+    amountDue: number;
+    amountPaid: number;
+    refundedAmount: number;
+    currency: string;
+    status: string;
+    transactions: {
+      type: string;
+      amount: number;
+      method: string;
+      recordedAt: string;
+      reference: string;
+    }[];
+  } | null;
+};
+
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
+
+export default function AdminBookingDetailPage() {
+  const params = useParams<{ id: string }>();
+  const [data, setData] = useState<Data | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/bookings/" + encodeURIComponent(params.id), {
+      cache: "no-store",
+    })
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "Unable to load booking.");
+        if (active) setData(d);
+      })
+      .catch((e) => {
+        if (active) {
+          setError(
+            e instanceof Error ? e.message : "Unable to load booking."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [params.id]);
+
+  /* ---------- Loading ---------- */
+  if (loading) return <AdminPageSkeleton />;
+
+  /* ---------- Error ---------- */
+  if (error || !data) {
+    return (
+      <DashboardEntryAnimation>
+        <div
+          className={`${styles.page} mx-auto w-full max-w-3xl space-y-4 px-4 py-10 sm:px-7 lg:px-10`}
+        >
+          <Link
+            href="/admin/bookings"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--st-forest-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to bookings
+          </Link>
+          <div
+            role="alert"
+            className="rounded-2xl border border-[var(--st-clay-coral)]/30 bg-[var(--st-clay-coral)]/10 p-5 text-sm text-[var(--st-forest-ink)]"
+          >
+            <p className="font-semibold">Reservation unavailable</p>
+            <p className="mt-1">
+              {error || "The booking record could not be loaded."}
+            </p>
+          </div>
+        </div>
+      </DashboardEntryAnimation>
+    );
+  }
+
+  const { booking, guest, room, payment } = data;
+  const currency = booking.currency || "USD";
+  const paymentCurrency = payment?.currency || currency;
+  const subtotal = booking.subtotal ?? booking.totalPrice;
+
+  return (
+    <DashboardEntryAnimation>
+      <div
+        className={`${styles.page} admin-route sola-page-booking-detail mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        data-sola-screen="admin-booking-detail"
+      >
+        {/* Breadcrumb */}
+        <Link
+          href="/admin/bookings"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--st-forest-ink)] transition hover:text-[var(--st-clay-coral)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Bookings
+        </Link>
+
+        {/* Header */}
+        <header className="admin-header flex flex-wrap items-start justify-between gap-4 border-b border-[var(--st-line)] pb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+              Operations record
+            </p>
+            <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
+              Reservation detail
+            </h1>
+            <p className="mt-1 break-all text-xs text-[var(--st-muted-ink)]">
+              Reference <code className="font-mono">{booking._id}</code>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`/api/bookings/${booking._id}/invoice`}
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-4 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            >
+              <Download size={16} aria-hidden="true" />
+              Invoice PDF
+            </a>
+            <Link
+              href="/admin/payments"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            >
+              <CreditCard size={16} aria-hidden="true" />
+              Payments
+            </Link>
+          </div>
+        </header>
+
+        {/* Content grid */}
+        <div className="admin-grid grid gap-4 xl:grid-cols-3">
+          {/* Stay + price snapshot */}
+          <section className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm xl:col-span-2">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h2 className="font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
+                {room?.name || "Archived room"}
+              </h2>
+              <StatusBadge status={booking.status} />
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="flex items-start gap-3">
+                <CalendarDays
+                  size={18}
+                  className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
+                    Stay dates
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-[var(--st-forest-ink)]">
+                    {formatStayDate(booking.checkIn)} –{" "}
+                    {formatStayDate(booking.checkOut)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Users
+                  size={18}
+                  className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
+                    Party
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-[var(--st-forest-ink)]">
+                    {booking.guests} adults
+                    {booking.children ? ` · ${booking.children} children` : ""}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {booking.specialRequests && (
+              <div className="mt-5 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/50 p-4">
+                <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
+                  <MessageSquare size={12} aria-hidden="true" />
+                  Special requests
+                </p>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--st-forest-ink)]">
+                  {booking.specialRequests}
+                </p>
+              </div>
+            )}
+
+            {/* Price snapshot */}
+            <div className="mt-6 border-t border-[var(--st-line)] pt-4">
+              <h3 className="flex items-center gap-2 font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]">
+                <Receipt
+                  size={16}
+                  className="text-[var(--st-clay-coral)]"
+                  aria-hidden="true"
+                />
+                Price snapshot
+              </h3>
+              <dl className="mt-3 space-y-2 text-sm">
+                {booking.addOns?.length ? (
+                  <>
+                    {booking.addOns.map((addOn, i) => (
+                      <div
+                        key={`${addOn.name}-${i}`}
+                        className="flex justify-between text-[var(--st-muted-ink)]"
+                      >
+                        <dt>{addOn.name}</dt>
+                        <dd className="tabular-nums">
+                          {formatCurrency(addOn.price, currency)}
+                        </dd>
+                      </div>
+                    ))}
+                    <div className="flex justify-between">
+                      <dt className="text-[var(--st-muted-ink)]">Subtotal</dt>
+                      <dd className="tabular-nums text-[var(--st-forest-ink)]">
+                        {formatCurrency(subtotal, currency)}
+                      </dd>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between">
+                    <dt className="text-[var(--st-muted-ink)]">Subtotal</dt>
+                    <dd className="tabular-nums text-[var(--st-forest-ink)]">
+                      {formatCurrency(subtotal, currency)}
+                    </dd>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-[var(--st-muted-ink)]">
+                    Tax ({booking.taxRate || 0}%)
+                  </dt>
+                  <dd className="tabular-nums text-[var(--st-forest-ink)]">
+                    {formatCurrency(booking.taxAmount || 0, currency)}
+                  </dd>
+                </div>
+                <div className="flex justify-between border-t border-[var(--st-line)] pt-3 font-serif text-lg text-[var(--st-forest-ink)]">
+                  <dt>Total</dt>
+                  <dd className="tabular-nums">
+                    {formatCurrency(booking.totalPrice, currency)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          {/* Guest + payment ledger */}
+          <section className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm">
+            <h2 className="flex items-center gap-2 font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]">
+              <User
+                size={16}
+                className="text-[var(--st-clay-coral)]"
+                aria-hidden="true"
+              />
+              Guest
+            </h2>
+            <p className="mt-4 font-semibold text-[var(--st-forest-ink)]">
+              {guest?.name || "Guest record unavailable"}
+            </p>
+            <p className="mt-1 break-all text-sm text-[var(--st-muted-ink)]">
+              {guest?.email || "—"}
+            </p>
+            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--st-muted-ink)]">
+              {guest?.isVerified ? (
+                <>
+                  <CheckCircle2
+                    size={14}
+                    className="text-[var(--st-volt-citron)]"
+                    aria-hidden="true"
+                  />
+                  Account verified
+                </>
+              ) : (
+                <>
+                  <XCircle
+                    size={14}
+                    className="text-[var(--st-clay-coral)]"
+                    aria-hidden="true"
+                  />
+                  Account not verified
+                </>
+              )}
+            </p>
+
+            <div className="mt-5 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
+                Payment ledger
+              </p>
+              <p className="mt-1 font-serif text-lg capitalize text-[var(--st-forest-ink)]">
+                {payment?.status || "unpaid"}
+              </p>
+              <dl className="mt-2 space-y-1 text-xs text-[var(--st-muted-ink)]">
+                <div className="flex justify-between">
+                  <dt>Paid</dt>
+                  <dd className="tabular-nums">
+                    {formatCurrency(payment?.amountPaid || 0, paymentCurrency)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Refunded</dt>
+                  <dd className="tabular-nums">
+                    {formatCurrency(
+                      payment?.refundedAmount || 0,
+                      paymentCurrency
+                    )}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Due</dt>
+                  <dd className="tabular-nums">
+                    {formatCurrency(payment?.amountDue || 0, paymentCurrency)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        {/* Messages */}
+        <BookingMessages bookingId={booking._id} admin />
+
+        {/* Footer note */}
+        <p className="flex items-start gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 px-4 py-3 text-xs leading-relaxed text-[var(--st-muted-ink)]">
+          <Clock
+            size={14}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          Messages, staff actions and payment entries are scoped to this
+          reservation. Refunds are external amounts recorded by staff, not
+          processor-issued refunds.
+        </p>
+      </div>
+    </DashboardEntryAnimation>
+  );
 }
