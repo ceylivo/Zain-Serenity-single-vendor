@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";

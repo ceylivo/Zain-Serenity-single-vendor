@@ -4,6 +4,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import PWARegistration from "./PWARegistration";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
+import styles from "./PublicLayoutWrapper.module.css";
 
 export default function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
       <PWARegistration />
       <Navbar />
       
-       <main className={`still-public-main flex-1 ${isHomePage ? "" : "still-interior-main"}`} data-sola-route={screenId ?? undefined}>
+       <main className={`${styles.layout} still-public-main flex-1 ${isHomePage ? "" : "still-interior-main"}`} data-sola-route={screenId ?? undefined}>
         {children}
       </main>
       <Footer />

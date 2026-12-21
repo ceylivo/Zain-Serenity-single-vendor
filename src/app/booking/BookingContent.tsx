@@ -15,6 +15,7 @@ import {
   Baby, Check
 } from "lucide-react";
 import Link from "next/link";
+import styles from "./booking.module.css";
 import { formatCurrency } from "@/lib/formatCurrency";
 import PublicPageSkeleton from "@/components/PublicPageSkeleton";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
@@ -247,7 +248,7 @@ export default function BookingContent() {
   }
 
   return (
-    <div className="page-shell still-booking-page min-h-screen pt-20 pb-16" data-sola-screen="booking">
+    <div className={`${styles.page} page-shell still-booking-page min-h-screen pt-20 pb-16`} data-sola-screen="booking">
       <div className="wrap booking-layout max-w-6xl mx-auto px-4">
         <header className="page-top still-booking-page-top">
           <div>
