@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
 import SearchBar from "./SearchBar";
+import styles from "./StoryHero.module.css";
 import { useHeroLoading } from "./HeroLoadingContext"; // 👈 import
 import { trackVideoEngagement } from "@/lib/ga4"; // ← GA4 tracking import
 
@@ -155,7 +156,7 @@ const LoadingScreen = memo(function LoadingScreen({
 
   return (
     <motion.div
-      className="still-video-loader absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden"
+      className={`${styles.hero} still-video-loader absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.3 } }}

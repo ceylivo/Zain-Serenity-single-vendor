@@ -9,7 +9,6 @@ import {
   RefreshCw,
   Sparkles,
   AlertCircle,
-  CheckCircle2,
   Clock,
 } from "lucide-react";
 

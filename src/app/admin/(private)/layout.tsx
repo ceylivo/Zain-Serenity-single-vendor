@@ -7,6 +7,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopbar from "@/components/admin/AdminTopbar";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import "@/app/admin/admin-shell.css";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
 
 /* ------------------------------------------------------------------ */
