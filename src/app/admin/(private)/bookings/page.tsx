@@ -58,7 +58,6 @@ const STATUS_OPTIONS = [
   { value: "expired", label: "Expired" },
 ];
 
-const MOBILE_STATUS_OPTIONS = STATUS_OPTIONS;
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */

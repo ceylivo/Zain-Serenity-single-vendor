@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Baby,
   MessageSquare,
   Receipt,
 } from "lucide-react";

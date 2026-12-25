@@ -8,9 +8,7 @@ import {
   Inbox,
   Search,
   X,
-  Mail,
   Clock,
-  CheckCircle2,
   MessageSquare,
   RefreshCw,
 } from "lucide-react";

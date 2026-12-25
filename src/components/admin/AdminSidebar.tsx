@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -244,7 +244,8 @@ export default function AdminSidebar({
 
   /* ----- Auto-close mobile drawer on route change ------------------- */
   useEffect(() => {
-    closeSidebar();
+    const timeoutId = window.setTimeout(closeSidebar, 0);
+    return () => window.clearTimeout(timeoutId);
   }, [pathname, closeSidebar]);
 
   /* ----- Escape + focus management ---------------------------------- */

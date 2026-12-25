@@ -42,8 +42,6 @@ const CATEGORIES = [
   "other",
 ] as const;
 
-type CategoryKey = (typeof CATEGORIES)[number];
-
 const categoryTones: Record<string, { bg: string; fg: string }> = {
   featured: {
     bg: "var(--st-volt-citron)",
