@@ -168,8 +168,8 @@ html[data-theme="dark"] .admin-theme .still-dashboard-status-badge.is-cancelled{
 html[data-theme="dark"] .admin-theme .still-dashboard-positive{ color:#A8C5A6; }
 html[data-theme="dark"] .admin-theme .still-dashboard-negative{ color:#F1B9A8; }
 .admin-theme{width:100%;max-width:100%;min-width:0;height:100dvh;background:var(--bg,#F1EFE6)!important;color:var(--text,#17211B)}
-.admin-theme .admin-workspace{min-width:0;width:0;flex:1 1 auto;background:var(--bg)}
-.admin-theme .still-admin-main{padding:clamp(16px,2.2vw,42px)!important;background:var(--bg)!important}
+.admin-theme .admin-workspace{min-width:0;width:auto;flex:1 1 0%;background:var(--bg)}
+.admin-theme .still-admin-main{width:auto;min-width:0;max-width:100%;flex:1 1 0%;box-sizing:border-box;padding:clamp(16px,2.2vw,42px)!important;background:var(--bg)!important}
 @media(max-width:767px){.admin-theme .still-admin-main{padding:14px!important}}
 .admin-theme .still-admin-main{scrollbar-gutter:stable}
 .still-loading-track span{display:block;width:42%;height:100%;background:var(--st-volt-citron,#D9FB62);animation:still-admin-progress 1.7s ease-in-out infinite alternate}
