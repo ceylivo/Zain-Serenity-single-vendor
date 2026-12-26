@@ -1,4 +1,6 @@
 "use client";
+
+import "./SearchBar.global.css";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";

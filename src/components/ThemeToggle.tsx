@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./ThemeToggle.global.css";
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import styles from "./ThemeToggle.module.css";

@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./StoryHero.global.css";
 import { useRef, useState, useEffect, useCallback, memo } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
