@@ -607,7 +607,7 @@ export default function AdminGallery() {
           </div>
         ) : (
           <ul
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4"
+            className="admin-card-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4"
             role="list"
           >
             <AnimatePresence mode="popLayout">
