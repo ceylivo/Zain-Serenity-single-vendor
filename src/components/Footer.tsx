@@ -1,4 +1,6 @@
 "use client";
+
+import "./Footer.global.css";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Mail, Send } from "lucide-react";

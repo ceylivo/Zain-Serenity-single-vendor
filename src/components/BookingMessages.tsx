@@ -1,4 +1,6 @@
 "use client";
+
+import "./BookingMessages.global.css";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { MessageCircle, Send, RefreshCw } from "lucide-react";
 import styles from "./BookingMessages.module.css";
