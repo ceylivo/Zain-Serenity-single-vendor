@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -242,12 +242,13 @@ export default function AdminSidebar({
     else setInternalOpen(false);
   }, [parentOnClose]);
 
-  /* ----- Auto-close mobile drawer on route change ------------------- */
+  /* ----- Auto-close mobile drawer only when the route changes ------- */
+  const previousPathname = useRef(pathname);
   useEffect(() => {
-    if (!isOpen) return;
-    const closeTask = window.setTimeout(closeSidebar, 0);
-    return () => window.clearTimeout(closeTask);
-  }, [pathname, isOpen, closeSidebar]);
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    closeSidebar();
+  }, [pathname, closeSidebar]);
 
   /* ----- Escape + focus management ---------------------------------- */
   useEffect(() => {

@@ -88,22 +88,19 @@ export default function HousekeepingPage() {
     setLoading(true);
     setError("");
     try {
-      const [taskResponse, roomResponse] = await Promise.all([
-        fetch("/api/admin/housekeeping", { cache: "no-store" }),
-        fetch("/api/admin/rooms?limit=100", { cache: "no-store" }),
-      ]);
-      if (!taskResponse.ok || !roomResponse.ok) {
-        throw new Error("Unable to load housekeeping data.");
-      }
-      const [taskData, roomData] = await Promise.all([
-        taskResponse.json(),
-        roomResponse.json(),
-      ]);
-      setTasks(Array.isArray(taskData) ? taskData : []);
-      setRooms(Array.isArray(roomData) ? roomData : []);
-      if (!roomId && Array.isArray(roomData) && roomData[0]?._id) {
-        setRoomId(roomData[0]._id);
-      }
+      const roomsPromise = fetch("/api/admin/rooms?limit=100", { cache: "no-store" }).then(async (response) => {
+        if (!response.ok) throw new Error("Unable to load room inventory.");
+        const data = await response.json();
+        const availableRooms = Array.isArray(data) ? data : [];
+        setRooms(availableRooms);
+        setRoomId((current) => current || availableRooms[0]?._id || "");
+      });
+      const tasksPromise = fetch("/api/admin/housekeeping", { cache: "no-store" }).then(async (response) => {
+        if (!response.ok) throw new Error("Unable to load housekeeping tasks.");
+        const data = await response.json();
+        setTasks(Array.isArray(data) ? data : []);
+      });
+      await Promise.all([roomsPromise, tasksPromise]);
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -113,7 +110,7 @@ export default function HousekeepingPage() {
     } finally {
       setLoading(false);
     }
-  }, [roomId]);
+  }, []);
 
   useEffect(() => {
     const task = window.setTimeout(() => void refresh(), 0);
@@ -195,7 +192,7 @@ export default function HousekeepingPage() {
     (task) => task.status !== "inspected"
   ).length;
 
-  if (loading && tasks.length === 0) return <AdminPageSkeleton />;
+  if (loading && rooms.length === 0) return <AdminPageSkeleton />;
 
   return (
     <DashboardEntryAnimation>
@@ -266,6 +263,7 @@ export default function HousekeepingPage() {
             </span>
             <select
               id="housekeeping-room"
+              aria-label="Room"
               data-testid="housekeeping-room-select"
               required
               value={roomId}

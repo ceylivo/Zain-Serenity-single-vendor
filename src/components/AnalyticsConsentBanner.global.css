@@ -1,4 +1,4 @@
-.still-consent-banner{position:fixed;inset:auto max(18px,calc((100vw - 1440px)/2)) 18px auto;z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;width:min(760px,calc(100vw - 36px));padding:20px 22px;border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.28);pointer-events:auto}
+.still-consent-banner{position:fixed;inset:auto auto 18px max(18px,calc((100vw - 1440px)/2));z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;width:min(760px,calc(100vw - 36px));padding:20px 22px;border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.28);pointer-events:auto}
 .still-consent-copy{min-width:0}
 .still-consent-kicker{margin:0 0 7px;color:var(--coral);font:9px var(--mono);letter-spacing:.14em}
 .still-consent-copy>p:not(.still-consent-kicker){margin:0;color:var(--text);font-size:12px;line-height:1.7}
