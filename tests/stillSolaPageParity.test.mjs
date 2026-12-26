@@ -117,7 +117,7 @@ test("global CSS is a compact foundation and route styling is page-owned", async
 test("page and admin route styles are scoped and loaded at their owning route", async () => {
   const adminPage = await readFile(new URL("../src/app/admin/(private)/analytics/page.tsx", import.meta.url), "utf8");
   const adminRouteCss = await readFile(new URL("../src/app/admin/(private)/analytics/route-migration.css", import.meta.url), "utf8");
-  const home = await readFile(new URL("../src/app/home.module.css", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/home.global.css", import.meta.url), "utf8");
   const rooms = await readFile(new URL("../src/app/rooms/rooms.global.css", import.meta.url), "utf8");
   const adminShell = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   assert.ok(adminPage.includes('import "./route-migration.css";'));
@@ -177,7 +177,7 @@ test("root loading boundary selects a route-specific skeleton for all 39 screens
 
 test("page roots do not clip horizontal content or hide responsive endpoints", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const publicShell = await readFile(new URL("../src/components/PublicLayoutWrapper.module.css", import.meta.url), "utf8");
+  const publicShell = await readFile(new URL("../src/components/PublicLayoutWrapper.global.css", import.meta.url), "utf8");
   const adminShellCss = await readFile(new URL("../src/app/admin/admin-shell.css", import.meta.url), "utf8");
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
@@ -202,7 +202,7 @@ test("hero and secondary availability searches retain separate responsive compos
 
 test("shared actions, room media and mobile navigation keep their STILL contrast", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const roomCss = await readFile(new URL("../src/components/RoomDetailContent.module.css", import.meta.url), "utf8");
+  const roomCss = await readFile(new URL("../src/components/RoomDetailContent.global.css", import.meta.url), "utf8");
   const navbarCss = await readFile(new URL("../src/components/Navbar.global.css", import.meta.url), "utf8");
   const adminShellCss = await readFile(new URL("../src/app/admin/admin-shell.css", import.meta.url), "utf8");
   const adminSidebar = await readFile(new URL("../src/components/admin/AdminSidebar.tsx", import.meta.url), "utf8");
