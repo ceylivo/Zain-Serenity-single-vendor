@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import styles from "./legal.module.css";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article
-      className="legal-page legal-copy page-shell still-legal-page"
+      className={`${styles.page} legal-page legal-copy page-shell still-legal-page`}
       data-sola-screen="privacy"
     >
       <header className="still-legal-heading">

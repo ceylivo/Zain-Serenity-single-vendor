@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";

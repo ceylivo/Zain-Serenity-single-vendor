@@ -244,9 +244,10 @@ export default function AdminSidebar({
 
   /* ----- Auto-close mobile drawer on route change ------------------- */
   useEffect(() => {
-    const timeoutId = window.setTimeout(closeSidebar, 0);
-    return () => window.clearTimeout(timeoutId);
-  }, [pathname, closeSidebar]);
+    if (!isOpen) return;
+    const closeTask = window.setTimeout(closeSidebar, 0);
+    return () => window.clearTimeout(closeTask);
+  }, [pathname, isOpen, closeSidebar]);
 
   /* ----- Escape + focus management ---------------------------------- */
   useEffect(() => {

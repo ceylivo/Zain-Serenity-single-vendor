@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { trackGenerateLead } from "@/lib/ga4";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
+import styles from "./contact.module.css";
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
@@ -142,7 +143,7 @@ export default function ContactPage() {
   const isLoading = status === "loading";
 
   return (
-    <div className="contact-page page-shell" data-sola-screen="contact">
+    <div className={`${styles.page} contact-page page-shell`} data-sola-screen="contact">
       <div className="contact-page-inner">
         <header className="still-contact-page-heading">
           <p className="eyebrow">CONNECT / PROPERTY CONTACT</p>
