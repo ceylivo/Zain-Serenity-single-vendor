@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./AdminPageSkeleton.global.css";
 import styles from "./AdminPageSkeleton.module.css";
 
 import { usePathname } from "next/navigation";
