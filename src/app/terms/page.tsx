@@ -1,3 +1,4 @@
+import "./legal.global.css";
 import type { Metadata } from "next";
 import styles from "./legal.module.css";
 

@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./rooms.global.css";
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import RoomCard from "@/components/RoomCard";

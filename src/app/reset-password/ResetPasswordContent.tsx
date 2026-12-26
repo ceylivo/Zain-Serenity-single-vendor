@@ -1,4 +1,6 @@
 "use client";
+
+import "./reset.global.css";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
