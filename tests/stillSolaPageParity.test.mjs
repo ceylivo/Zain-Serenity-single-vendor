@@ -102,8 +102,8 @@ test("public and admin shells expose the canonical route identity, including loa
 
 test("global CSS is a compact foundation and route styling is page-owned", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const home = await readFile(new URL("../src/app/home.module.css", import.meta.url), "utf8");
-  const publicShell = await readFile(new URL("../src/components/PublicLayoutWrapper.module.css", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/app/home.global.css", import.meta.url), "utf8");
+  const publicShell = await readFile(new URL("../src/components/PublicLayoutWrapper.global.css", import.meta.url), "utf8");
   const adminShell = await readFile(new URL("../src/app/admin/admin-shell.css", import.meta.url), "utf8");
   assert.equal((globals.match(/@import/g) || []).length, 1, "Only Tailwind should be imported globally");
   assert.ok(globals.includes("--st-forest-ink"));
@@ -118,7 +118,7 @@ test("page and admin route styles are scoped and loaded at their owning route", 
   const adminPage = await readFile(new URL("../src/app/admin/(private)/analytics/page.tsx", import.meta.url), "utf8");
   const adminRouteCss = await readFile(new URL("../src/app/admin/(private)/analytics/route-migration.css", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/home.module.css", import.meta.url), "utf8");
-  const rooms = await readFile(new URL("../src/app/rooms/rooms.module.css", import.meta.url), "utf8");
+  const rooms = await readFile(new URL("../src/app/rooms/rooms.global.css", import.meta.url), "utf8");
   const adminShell = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   assert.ok(adminPage.includes('import "./route-migration.css";'));
   assert.ok(adminRouteCss.includes("admin-analytics") || adminRouteCss.includes("sola-page-analytics"));
@@ -130,19 +130,19 @@ test("page and admin route styles are scoped and loaded at their owning route", 
 
 test("interactive and loading components own their visual styles", async () => {
   const pairs = [
-    ["src/components/ThemeToggle.tsx", "src/components/ThemeToggle.module.css", "still-theme-toggle"],
-    ["src/components/StoryHero.tsx", "src/components/StoryHero.module.css", "still-video-loader__sun"],
-    ["src/components/PublicPageSkeleton.tsx", "src/components/PublicPageSkeleton.module.css", "still-public-skeleton"],
-    ["src/components/admin/AdminPageSkeleton.tsx", "src/components/admin/AdminPageSkeleton.module.css", "admin-skeleton-block"],
-    ["src/components/BookingMessages.tsx", "src/components/BookingMessages.module.css", "still-booking-messages"],
-    ["src/components/ReviewForm.tsx", "src/components/ReviewForm.module.css", "still-review-form"],
-    ["src/components/SearchBar.tsx", "src/components/SearchBar.module.css", "still-search-panel"],
-    ["src/components/Room3DViewer.tsx", "src/components/Room3DViewer.module.css", "still-room-3d-viewer"],
+    ["src/components/ThemeToggle.tsx", "src/components/ThemeToggle.global.css", "still-theme-toggle"],
+    ["src/components/StoryHero.tsx", "src/components/StoryHero.global.css", "still-video-loader__sun"],
+    ["src/components/PublicPageSkeleton.tsx", "src/components/PublicPageSkeleton.global.css", "still-public-skeleton"],
+    ["src/components/admin/AdminPageSkeleton.tsx", "src/components/admin/AdminPageSkeleton.global.css", "admin-skeleton-block"],
+    ["src/components/BookingMessages.tsx", "src/components/BookingMessages.global.css", "still-booking-messages"],
+    ["src/components/ReviewForm.tsx", "src/components/ReviewForm.global.css", "still-review-form"],
+    ["src/components/SearchBar.tsx", "src/components/SearchBar.global.css", "still-search-panel"],
+    ["src/components/Room3DViewer.tsx", "src/components/Room3DViewer.global.css", "still-room-3d-viewer"],
   ];
   for (const [componentPath, cssPath, selector] of pairs) {
     const component = await readFile(new URL("../" + componentPath, import.meta.url), "utf8");
     const css = await readFile(new URL("../" + cssPath, import.meta.url), "utf8");
-    assert.ok(component.includes(cssPath.split("/").pop()), componentPath + " must import its own module");
+    assert.ok(component.includes(cssPath.split("/").pop()), componentPath + " must import its owned global stylesheet");
     assert.ok(css.includes(selector), cssPath + " must own " + selector);
   }
 });
@@ -150,8 +150,8 @@ test("interactive and loading components own their visual styles", async () => {
 test("SOLA tokens, responsive layouts and reduced-motion support survive migration", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const home = await readFile(new URL("../src/app/home-reference.css", import.meta.url), "utf8");
-  const publicSkeleton = await readFile(new URL("../src/components/PublicPageSkeleton.module.css", import.meta.url), "utf8");
-  const adminSkeleton = await readFile(new URL("../src/components/admin/AdminPageSkeleton.module.css", import.meta.url), "utf8");
+  const publicSkeleton = await readFile(new URL("../src/components/PublicPageSkeleton.global.css", import.meta.url), "utf8");
+  const adminSkeleton = await readFile(new URL("../src/components/admin/AdminPageSkeleton.global.css", import.meta.url), "utf8");
   for (const token of ["#17211B", "#F1EFE6", "#FBFAF5", "#D9FB62", "#E47A5F", "#0E1510", "#223129", "#D9DED3"]) {
     assert.ok(globals.includes(token), "Missing shared SOLA token " + token);
   }
@@ -181,7 +181,7 @@ test("page roots do not clip horizontal content or hide responsive endpoints", a
   const adminShellCss = await readFile(new URL("../src/app/admin/admin-shell.css", import.meta.url), "utf8");
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
-  const roomCss = await readFile(new URL("../src/components/RoomDetailContent.module.css", import.meta.url), "utf8");
+  const roomCss = await readFile(new URL("../src/components/RoomDetailContent.global.css", import.meta.url), "utf8");
   const roomViewer = await readFile(new URL("../src/components/Room3DViewer.tsx", import.meta.url), "utf8");
   assert.ok(roomViewer.includes('useGLTF.setDecoderPath("/draco/")'));
   assert.ok(!roomViewer.includes("Environment preset="));
@@ -195,7 +195,7 @@ test("page roots do not clip horizontal content or hide responsive endpoints", a
 
 test("hero and secondary availability searches retain separate responsive compositions", async () => {
   const home = await readFile(new URL("../src/app/home-reference.css", import.meta.url), "utf8");
-  const homePolish = await readFile(new URL("../src/app/home.module.css", import.meta.url), "utf8");
+  const homePolish = await readFile(new URL("../src/app/home.global.css", import.meta.url), "utf8");
   assert.ok((home + homePolish).includes(".sola-homepage .hero-search .still-search-panel"));
   assert.ok((home + homePolish).includes(".sola-homepage .search-band"));
 });
@@ -203,7 +203,7 @@ test("hero and secondary availability searches retain separate responsive compos
 test("shared actions, room media and mobile navigation keep their STILL contrast", async () => {
   const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const roomCss = await readFile(new URL("../src/components/RoomDetailContent.module.css", import.meta.url), "utf8");
-  const navbarCss = await readFile(new URL("../src/components/Navbar.module.css", import.meta.url), "utf8");
+  const navbarCss = await readFile(new URL("../src/components/Navbar.global.css", import.meta.url), "utf8");
   const adminShellCss = await readFile(new URL("../src/app/admin/admin-shell.css", import.meta.url), "utf8");
   const adminSidebar = await readFile(new URL("../src/components/admin/AdminSidebar.tsx", import.meta.url), "utf8");
   const adminTopbar = await readFile(new URL("../src/components/admin/AdminTopbar.tsx", import.meta.url), "utf8");
