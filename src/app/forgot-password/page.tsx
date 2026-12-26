@@ -1,4 +1,6 @@
 "use client";
+
+import "./recovery.global.css";
 import Image from "next/image";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";

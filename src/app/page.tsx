@@ -1,3 +1,4 @@
+import "./home.global.css";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import HousekeepingTask from "@/models/HousekeepingTask";

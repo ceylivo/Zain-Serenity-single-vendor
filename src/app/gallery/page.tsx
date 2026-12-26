@@ -1,4 +1,6 @@
 "use client";
+
+import "./gallery.global.css";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
