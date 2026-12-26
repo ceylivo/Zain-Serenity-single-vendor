@@ -1,3 +1,4 @@
+import "./PublicPageSkeleton.global.css";
 import styles from "./PublicPageSkeleton.module.css";
 
 type Variant =
