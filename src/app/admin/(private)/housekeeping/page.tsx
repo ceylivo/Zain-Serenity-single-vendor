@@ -90,7 +90,7 @@ export default function HousekeepingPage() {
     try {
       const [taskResponse, roomResponse] = await Promise.all([
         fetch("/api/admin/housekeeping", { cache: "no-store" }),
-        fetch("/api/admin/rooms?limit=50", { cache: "no-store" }),
+        fetch("/api/admin/rooms?limit=100", { cache: "no-store" }),
       ]);
       if (!taskResponse.ok || !roomResponse.ok) {
         throw new Error("Unable to load housekeeping data.");
@@ -260,11 +260,13 @@ export default function HousekeepingPage() {
           onSubmit={createTask}
           className="grid gap-4 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 md:grid-cols-2 lg:grid-cols-6 lg:items-end"
         >
-          <label className="block lg:col-span-1">
+          <label htmlFor="housekeeping-room" className="block lg:col-span-1">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
               Room
             </span>
             <select
+              id="housekeeping-room"
+              data-testid="housekeeping-room-select"
               required
               value={roomId}
               onChange={(event) => setRoomId(event.target.value)}

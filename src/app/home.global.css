@@ -436,7 +436,7 @@ html[data-theme=dark] .sola-homepage .still-featured-rooms .room-card :where(.ro
 .sola-homepage .search-band{background:#D9FB62!important;color:#17211B!important}
 .sola-homepage .search-band .search-band-heading :where(.eyebrow,strong){color:#17211B!important}
 .sola-homepage .search-band .still-search-panel label{color:#344338!important}
-.sola-homepage .search-band .still-search-panel :where(input,select){
+.sola-homepage .search-band .search-band-inner .still-search-panel :where(input,select){
   background:#FBFAF5!important;color:#17211B!important;border-color:#A8B2A4!important;color-scheme:light!important;
 }
 .sola-homepage .search-band .still-search-panel :where(input,select)::placeholder{color:#58635A!important;opacity:1}

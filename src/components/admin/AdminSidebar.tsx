@@ -288,6 +288,7 @@ export default function AdminSidebar({
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? 0 : "-100%" }}
+        style={{ visibility: isOpen ? "visible" : "hidden" }}
         transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
         className="fixed left-0 top-0 z-50 h-dvh w-[280px] max-w-[calc(100vw-24px)] lg:hidden"
         role="dialog"
