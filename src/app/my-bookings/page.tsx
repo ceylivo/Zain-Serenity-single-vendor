@@ -1,4 +1,6 @@
 "use client";
+
+import "./bookings.global.css";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState, useMemo, useCallback } from "react";
