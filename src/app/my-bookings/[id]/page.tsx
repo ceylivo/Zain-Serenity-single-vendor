@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./booking-detail.global.css";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";

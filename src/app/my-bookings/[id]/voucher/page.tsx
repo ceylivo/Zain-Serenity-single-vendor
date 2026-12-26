@@ -1,3 +1,4 @@
+import "./voucher.global.css";
 import { getServerSession } from "next-auth";
 import mongoose from "mongoose";
 import { notFound } from "next/navigation";
