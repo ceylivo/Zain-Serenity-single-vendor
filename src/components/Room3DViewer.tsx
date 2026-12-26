@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./Room3DViewer.global.css";
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF, OrbitControls, ContactShadows } from "@react-three/drei";
