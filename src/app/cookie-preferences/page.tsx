@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./cookie.global.css";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import styles from "./cookie.module.css";

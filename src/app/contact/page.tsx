@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./contact.global.css";
 import Image from "next/image";
 
 import { useCallback, useEffect, useRef, useState } from "react";

@@ -1,4 +1,6 @@
 "use client";
+
+import "./booking.global.css";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react"; // ← useEffect added
