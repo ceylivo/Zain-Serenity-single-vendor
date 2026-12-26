@@ -1,6 +1,6 @@
 "use client";
 
-import "./login.global.css";
+import "@/app/shared/auth.global.css";
 import Image from "next/image";
 import Link from "next/link";
 import { signIn, useSession } from "next-auth/react";
