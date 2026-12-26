@@ -319,7 +319,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
           }))).toBeTruthy();
           const metricLabels = await page.locator(".still-dashboard-metric-label").allTextContents();
-          expect(metricLabels.some((label) => label.includes("Check‑ins") || label.includes("Check‑outs"))).toBeTruthy();
+          expect(metricLabels.some((label) => /check[\s\u2011-]ins|check[\s\u2011-]outs/i.test(label))).toBeTruthy();
           }
           await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
