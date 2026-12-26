@@ -247,7 +247,8 @@ export default function AdminSidebar({
   useEffect(() => {
     if (previousPathname.current === pathname) return;
     previousPathname.current = pathname;
-    closeSidebar();
+    const closeTask = window.setTimeout(closeSidebar, 0);
+    return () => window.clearTimeout(closeTask);
   }, [pathname, closeSidebar]);
 
   /* ----- Escape + focus management ---------------------------------- */
