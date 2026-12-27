@@ -188,11 +188,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
       <button
         type="submit"
         aria-label={submitLabel}
-        className="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-500 
-                   text-white rounded-xl font-semibold 
-                   flex items-center justify-center gap-2 
-                   transition-all hover:from-teal-600 hover:to-emerald-600
-                   px-3 py-2.5 sm:px-6 sm:py-3.5"
+        className="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-500 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-all hover:from-teal-600 hover:to-emerald-600 px-3 py-2.5 sm:px-6 sm:py-3.5"
       >
         <Search size={18} className="sm:w-5 sm:h-5" />
         <span>{submitLabel}</span>
