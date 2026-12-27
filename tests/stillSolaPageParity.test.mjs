@@ -138,7 +138,7 @@ test("route styles are colocated in their owning TSX files", async () => {
   assert.ok(home.includes(".sola-homepage .hero-search .still-search-panel"));
   assert.ok(rooms.includes("<style jsx global>"));
   assert.ok(rooms.includes(".still-rooms-page"));
-  assert.ok(adminPage.includes("<style jsx global>"));
+  assert.ok(adminPage.includes("<style jsx>"), "Analytics owns its scoped page styles in TSX");
   assert.ok(adminPage.includes("admin-analytics"));
   assert.ok(!adminPage.includes("route-migration.css"));
   assert.ok(adminShell.includes("admin-shell.css"));
