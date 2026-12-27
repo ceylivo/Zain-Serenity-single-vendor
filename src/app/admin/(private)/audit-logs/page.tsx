@@ -506,4 +506,4 @@ export default function AuditPage() {
 `}</style>
     </>
   );
-}}
+}

@@ -850,4 +850,4 @@ export default function AdminBookings() {
 `}</style>
     </>
   );
-}}
+}
