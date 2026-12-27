@@ -153,7 +153,7 @@ export default function MyBookingsPage() {
   return (
     <>
       {(
-    <div className={`${page min-w-0 isolate} still-my-bookings-page page-shell min-h-screen py-16`} data-sola-screen="my-bookings">
+    <div className={`page min-w-0 isolate still-my-bookings-page page-shell min-h-screen py-16`} data-sola-screen="my-bookings">
       <div className="wrap still-bookings-inner mx-auto px-4">
         {/* Header */}
                 <div className="page-top still-bookings-page-top mb-5">

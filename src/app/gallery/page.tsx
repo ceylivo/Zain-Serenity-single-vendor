@@ -75,7 +75,7 @@ export default function GalleryPage() {
   return (
     <>
       {(
-    <div className={`${page min-w-0 isolate} page-shell still-gallery-page gallery-section min-h-screen py-16`} data-sola-screen="gallery">
+    <div className={`page min-w-0 isolate page-shell still-gallery-page gallery-section min-h-screen py-16`} data-sola-screen="gallery">
       <div className="still-gallery-inner wrap max-w-7xl mx-auto px-4">
         <header className="page-top still-gallery-page-top">
           <div>

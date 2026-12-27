@@ -64,7 +64,7 @@ export default function LoginContent() {
   }
 
   return (
-    <div className={`${page min-w-0 isolate} still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="login">
+    <div className={`page min-w-0 isolate still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="login">
               <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>

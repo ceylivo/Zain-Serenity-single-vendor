@@ -50,7 +50,7 @@ export default async function HomePage() {
   return (
     <>
       {(
-    <div className={`sola-homepage ${home min-w-0 isolate}`} data-sola-screen="home">
+    <div className={`sola-homepage home min-w-0 isolate`} data-sola-screen="home">
       <StillSolaHero />
       <StillSolaIntroSections />
       <section className="section rooms-showcase" id="rooms">

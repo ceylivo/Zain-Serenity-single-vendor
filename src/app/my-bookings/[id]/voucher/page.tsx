@@ -41,7 +41,7 @@ export default async function BookingVoucherPage({
   return (
     <>
       {(
-    <div className={`${page min-w-0 isolate} booking-voucher still-voucher-page page-shell min-h-screen px-4 py-10 print:bg-white print:p-0`} data-sola-screen="voucher">
+    <div className={`page min-w-0 isolate booking-voucher still-voucher-page page-shell min-h-screen px-4 py-10 print:bg-white print:p-0`} data-sola-screen="voucher">
       <div className="still-voucher-actions mx-auto mb-5 flex max-w-3xl items-center justify-between print:hidden">
         <Link href="/my-bookings" className="still-voucher-back">← Back to my bookings</Link>
         <PrintButton />
