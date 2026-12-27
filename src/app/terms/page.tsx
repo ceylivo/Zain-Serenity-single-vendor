@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <article
-      className={`${page min-w-0 isolate} legal-page legal-copy page-shell still-legal-page`}
+      className={`page min-w-0 isolate legal-page legal-copy page-shell still-legal-page`}
       data-sola-screen="terms"
     >
       <header className="still-legal-heading">

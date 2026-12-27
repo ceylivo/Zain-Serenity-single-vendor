@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article
-      className={`${page min-w-0 isolate} legal-page legal-copy page-shell still-legal-page`}
+      className={`page min-w-0 isolate legal-page legal-copy page-shell still-legal-page`}
       data-sola-screen="privacy"
     >
       <header className="still-legal-heading">
