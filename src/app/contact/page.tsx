@@ -144,7 +144,7 @@ export default function ContactPage() {
   return (
     <>
       {(
-    <div className={`${page min-w-0 isolate} contact-page page-shell`} data-sola-screen="contact">
+    <div className={`page min-w-0 isolate contact-page page-shell`} data-sola-screen="contact">
       <div className="contact-page-inner">
         <header className="still-contact-page-heading">
           <p className="eyebrow">CONNECT / PROPERTY CONTACT</p>

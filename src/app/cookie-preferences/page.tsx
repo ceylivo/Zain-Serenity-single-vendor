@@ -42,7 +42,7 @@ export default function CookiePreferencesPage() {
     <>
       {(
     <div
-      className={`${page min-w-0 isolate} page-shell still-legal-page still-cookie-page`}
+      className={`page min-w-0 isolate page-shell still-legal-page still-cookie-page`}
       data-sola-screen="cookie-preferences"
       data-consent-ready={consentReady ? "true" : "false"}
     >
