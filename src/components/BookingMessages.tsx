@@ -44,7 +44,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
     finally { setBusy(false); }
   }
   return (
-    <section className={component min-w-0 + " still-booking-messages " + (admin ? "still-booking-messages--admin" : "still-booking-messages--guest")} aria-label="Booking conversation">
+    <section className={"component min-w-0" + " still-booking-messages " + (admin ? "still-booking-messages--admin" : "still-booking-messages--guest")} aria-label="Booking conversation">
       <header className="still-booking-messages-header">
         <div className="min-w-0">
           <p className="still-booking-messages-kicker">GUEST / PROPERTY TEAM</p>

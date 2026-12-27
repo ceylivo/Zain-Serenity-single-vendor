@@ -39,7 +39,7 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
   return (
     <>
       {(
-    <div role="status" aria-busy="true" aria-label={"Loading " + page.title} className={skeleton min-w-0 + " still-public-skeleton still-public-skeleton-" + variant}>
+    <div role="status" aria-busy="true" aria-label={"Loading " + page.title} className={"skeleton min-w-0" + " still-public-skeleton still-public-skeleton-" + variant}>
       <div className="still-public-skeleton-inner">
         {home ? (
           <>

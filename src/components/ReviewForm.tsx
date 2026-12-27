@@ -28,7 +28,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className={component min-w-0 + " still-review-login-prompt"}
+        className={"component min-w-0" + " still-review-login-prompt"}
       >
         <div className="still-review-login-icon">
           <LogIn className="still-review-login-icon-mark" size={22} />
@@ -96,7 +96,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
-      className={component min-w-0 + " still-review-form"}
+      className={"component min-w-0" + " still-review-form"}
     >
       {/* Decorative gradient top bar */}
       <div className="still-review-form-rule" />

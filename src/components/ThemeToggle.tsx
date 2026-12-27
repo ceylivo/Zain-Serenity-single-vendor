@@ -63,7 +63,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       {(
     <button
       type="button"
-      className={toggle min-w-0 + " still-theme-toggle " + className}
+      className={"toggle min-w-0" + " still-theme-toggle " + className}
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       aria-pressed={dark}
