@@ -126,6 +126,80 @@ export default function MessagesPage() {
   }
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Booking inbox (messages) page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page .inbox-layout {
+  min-height: min(690px, calc(100dvh - 190px));
+}
+
+.page.page .inbox-list {
+  min-width: 0;
+}
+
+.page.page .inbox-thread {
+  min-width: 0;
+}
+
+.page.page .inbox-mobile-back {
+  display: none;
+}
+
+/* Mobile thread toggle — data-mobile-thread lives on the .page element */
+
+@media (max-width: 1023px) {
+  .page.page[data-mobile-thread="true"] .inbox-list {
+    display: none;
+  }
+
+  .page.page[data-mobile-thread="false"] .inbox-thread {
+    display: none;
+  }
+
+  .page.page[data-mobile-thread="true"] .inbox-mobile-back {
+    display: inline-flex;
+  }
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-messages: migrated page-specific rules from legacy global layers. */
+@media(max-width:767px){.admin-theme .admin-route[data-sola-screen=admin-messages][data-mobile-thread=true] .inbox-list{display:none}
+.admin-theme .admin-route[data-sola-screen=admin-messages][data-mobile-thread=false] .inbox-thread{display:none}
+.admin-theme .admin-route[data-sola-screen=admin-messages] .inbox-list{max-height:calc(100svh - 250px)}}
+`}</style>
     <DashboardEntryAnimation>
       <div
         className={`page min-w-0 isolate admin-route sola-page-messages mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
@@ -228,8 +302,6 @@ export default function MessagesPage() {
                   item.guestName || item.user?.name || item.userEmail;
                 const active = selected === item._id;
                 return (
-    <>
-      {(
                   <button
                     key={item._id}
                     type="button"
@@ -307,80 +379,6 @@ export default function MessagesPage() {
         </div>
       </div>
     </DashboardEntryAnimation>
-      )}
-      <style jsx global>{`/* ==========================================================================
-   STILL / SOLA — Booking inbox (messages) page
-   ========================================================================== */
-
-.page {
-  min-width: 0;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-forest-ink, #17211b);
-}
-
-.page .inbox-layout {
-  min-height: min(690px, calc(100dvh - 190px));
-}
-
-.page .inbox-list {
-  min-width: 0;
-}
-
-.page .inbox-thread {
-  min-width: 0;
-}
-
-.page .inbox-mobile-back {
-  display: none;
-}
-
-/* Mobile thread toggle — data-mobile-thread lives on the .page element */
-
-@media (max-width: 1023px) {
-  .page[data-mobile-thread="true"] .inbox-list {
-    display: none;
-  }
-
-  .page[data-mobile-thread="false"] .inbox-thread {
-    display: none;
-  }
-
-  .page[data-mobile-thread="true"] .inbox-mobile-back {
-    display: inline-flex;
-  }
-}
-
-.page :focus-visible {
-  outline: 2px solid var(--st-volt-citron, #d9fb62);
-  outline-offset: 2px;
-}
-
-.page button,
-.page input {
-  min-height: 42px;
-}
-
-/* Dark mode --------------------------------------------------------------- */
-
-[data-theme="dark"] .page {
-  color: #f0f0e7;
-}
-
-/* Reduced motion ---------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .page * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* admin-messages: migrated page-specific rules from legacy global layers. */
-@media(max-width:767px){.admin-theme .admin-route[data-sola-screen=admin-messages][data-mobile-thread=true] .inbox-list{display:none}
-.admin-theme .admin-route[data-sola-screen=admin-messages][data-mobile-thread=false] .inbox-thread{display:none}
-.admin-theme .admin-route[data-sola-screen=admin-messages] .inbox-list{max-height:calc(100svh - 250px)}}
-`}</style>
     </>
   );
 }
