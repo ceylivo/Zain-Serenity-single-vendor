@@ -53,7 +53,7 @@ export default function Navbar() {
   return (
     <>
       {(
-    <header className={`${navbar min-w-0} site-header ${isHero ? "" : "scrolled"}`} data-hero={isHero ? "true" : "false"}>
+    <header className={`navbar min-w-0 isolate site-header ${isHero ? "" : "scrolled"}`} data-hero={isHero ? "true" : "false"}>
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="Zain's Serenity home">
           <span className="brand-symbol">

@@ -91,7 +91,7 @@ export default function Footer() {
       {(
     <motion.footer
       ref={footerRef}
-      className={`${footer min-w-0} still-footer footer relative mt-auto overflow-hidden`}
+      className={`footer min-w-0 isolate still-footer footer relative mt-auto overflow-hidden`}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
     >

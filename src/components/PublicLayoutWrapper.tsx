@@ -21,7 +21,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
       <PWARegistration />
       <Navbar />
       
-       <main className={`${layout min-w-0} still-public-main flex-1 ${isHomePage ? "" : "still-interior-main"}`} data-sola-route={screenId ?? undefined}>
+       <main className={`layout min-w-0 isolate still-public-main flex-1 ${isHomePage ? "" : "still-interior-main"}`} data-sola-route={screenId ?? undefined}>
         {children}
       </main>
       <Footer />

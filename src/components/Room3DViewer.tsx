@@ -145,7 +145,7 @@ export default function Room3DViewer() {
   return (
     <>
       {(
-    <div className={`${viewer min-w-0} still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState}>
+    <div className={`viewer min-w-0 isolate still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState}>
       {previewState !== "ready" && (
         <div className="still-room-3d-fallback pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#f7f1e6_0%,#d8cbbb_100%)] px-6 text-center text-[#26342b]" role="img" aria-label="Room preview illustration">
           <div className="flex h-36 w-56 items-end justify-center rounded-t-[5rem] border-8 border-[#b9a68d] bg-[#e9e0d2] shadow-xl">
