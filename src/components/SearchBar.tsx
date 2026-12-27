@@ -88,10 +88,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           startDate={checkIn}
           endDate={checkOut}
           placeholderText="Add date"
-          className="w-full bg-transparent text-white placeholder-white/40
-                     pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
-                     border-b border-white/30 focus:outline-none focus:border-b-teal-400
-                     cursor-pointer transition-all duration-300"
+          className="w-full bg-transparent text-white placeholder-white/40 pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base border-b border-white/30 focus:outline-none focus:border-b-teal-400 cursor-pointer transition-all duration-300"
           dateFormat="EEE, dd MMM yyyy"
           showMonthDropdown
           showYearDropdown
@@ -142,10 +139,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           endDate={checkOut}
           minDate={checkoutMinDate}
           placeholderText="Add date"
-          className="w-full bg-transparent text-white placeholder-white/40
-                     pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
-                     border-b border-white/30 focus:outline-none focus:border-b-teal-400
-                     cursor-pointer transition-all duration-300"
+          className="w-full bg-transparent text-white placeholder-white/40 pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base border-b border-white/30 focus:outline-none focus:border-b-teal-400 cursor-pointer transition-all duration-300"
           dateFormat="EEE, dd MMM yyyy"
           showMonthDropdown
           showYearDropdown
