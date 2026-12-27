@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useEffect, useState } from "react";
@@ -190,7 +188,7 @@ export default function PaymentsPage() {
   return (
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-payments mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`${page min-w-0 isolate} admin-route sola-page-payments mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-payments"
       >
         {error && (
@@ -387,6 +385,8 @@ export default function PaymentsPage() {
               ];
 
               return (
+    <>
+      {(
                 <li key={id}>
                   <article className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm">
                     {/* Header */}
@@ -531,5 +531,48 @@ export default function PaymentsPage() {
         )}
       </div>
     </DashboardEntryAnimation>
+      )}
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Payments page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input,
+.page.page select {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-payments: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-payments] article{min-width:0}
+.admin-theme [data-admin-route="/admin/payments"] .admin-toolbar{display:flex;flex-wrap:wrap;gap:12px}
+`}</style>
+    </>
   );
 }
