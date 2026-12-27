@@ -255,6 +255,51 @@ export default function NewRoom() {
     "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]";
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — New room form
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input,
+.page.page select,
+.page.page textarea {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-room-new: migrated page-specific rules from legacy global layers. */
+.admin-theme [data-admin-route="/admin/rooms/new"] .admin-route{max-width:1240px}
+.admin-theme [data-admin-route="/admin/rooms/new"] form{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);align-items:start;gap:18px}
+.admin-theme [data-admin-route="/admin/rooms/new"] form>section{min-width:0}
+@media(max-width:767px){.admin-theme [data-admin-route="/admin/rooms/new"] form{display:flex;flex-direction:column}}
+`}</style>
     <DashboardEntryAnimation>
       <div
         className={`page min-w-0 isolate admin-route sola-page-room-create mx-auto w-full max-w-[1180px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
@@ -685,8 +730,6 @@ export default function NewRoom() {
                     {filteredAmenities.map((amenity) => {
                       const selected = form.amenities.includes(amenity);
                       return (
-    <>
-      {(
                         <button
                           key={amenity}
                           type="button"
@@ -926,51 +969,6 @@ export default function NewRoom() {
         </div>
       </div>
     </DashboardEntryAnimation>
-      )}
-      <style jsx global>{`/* ==========================================================================
-   STILL / SOLA — New room form
-   ========================================================================== */
-
-.page {
-  min-width: 0;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-forest-ink, #17211b);
-}
-
-.page :focus-visible {
-  outline: 2px solid var(--st-volt-citron, #d9fb62);
-  outline-offset: 2px;
-}
-
-.page button,
-.page input,
-.page select,
-.page textarea {
-  min-height: 42px;
-}
-
-/* Dark mode --------------------------------------------------------------- */
-
-[data-theme="dark"] .page {
-  color: #f0f0e7;
-}
-
-/* Reduced motion ---------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .page * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* admin-room-new: migrated page-specific rules from legacy global layers. */
-.admin-theme [data-admin-route="/admin/rooms/new"] .admin-route{max-width:1240px}
-.admin-theme [data-admin-route="/admin/rooms/new"] form{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);align-items:start;gap:18px}
-.admin-theme [data-admin-route="/admin/rooms/new"] form>section{min-width:0}
-@media(max-width:767px){.admin-theme [data-admin-route="/admin/rooms/new"] form{display:flex;flex-direction:column}}
-`}</style>
     </>
   );
 }
