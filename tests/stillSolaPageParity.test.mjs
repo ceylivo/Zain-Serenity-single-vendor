@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url));
@@ -12,7 +12,7 @@ async function listCssFiles(directory = sourceRoot, prefix = "") {
     const relative = prefix ? join(prefix, entry.name) : entry.name;
     const absolute = join(directory, entry.name);
     if (entry.isDirectory()) return listCssFiles(absolute, relative);
-    return entry.isFile() && entry.name.endsWith(".css") ? [relative.replaceAll("\\\\", "/")] : [];
+    return entry.isFile() && entry.name.endsWith(".css") ? [relative.split(sep).join("/")] : [];
   }));
   return nested.flat();
 }
