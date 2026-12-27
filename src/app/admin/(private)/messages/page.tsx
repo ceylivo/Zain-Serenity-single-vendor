@@ -128,7 +128,7 @@ export default function MessagesPage() {
   return (
     <DashboardEntryAnimation>
       <div
-        className={`${page min-w-0 isolate} admin-route sola-page-messages mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-messages mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-messages"
         data-mobile-thread={mobileThreadOpen ? "true" : "false"}
       >
@@ -312,65 +312,65 @@ export default function MessagesPage() {
    STILL / SOLA — Booking inbox (messages) page
    ========================================================================== */
 
-.page.page {
+.page {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page .inbox-layout {
+.page .inbox-layout {
   min-height: min(690px, calc(100dvh - 190px));
 }
 
-.page.page .inbox-list {
+.page .inbox-list {
   min-width: 0;
 }
 
-.page.page .inbox-thread {
+.page .inbox-thread {
   min-width: 0;
 }
 
-.page.page .inbox-mobile-back {
+.page .inbox-mobile-back {
   display: none;
 }
 
 /* Mobile thread toggle — data-mobile-thread lives on the .page element */
 
 @media (max-width: 1023px) {
-  .page.page[data-mobile-thread="true"] .inbox-list {
+  .page[data-mobile-thread="true"] .inbox-list {
     display: none;
   }
 
-  .page.page[data-mobile-thread="false"] .inbox-thread {
+  .page[data-mobile-thread="false"] .inbox-thread {
     display: none;
   }
 
-  .page.page[data-mobile-thread="true"] .inbox-mobile-back {
+  .page[data-mobile-thread="true"] .inbox-mobile-back {
     display: inline-flex;
   }
 }
 
-.page.page :focus-visible {
+.page :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input {
+.page button,
+.page input {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
