@@ -583,11 +583,11 @@ export default function AdminUsers() {
           </div>
         ) : (
           <section
-            className={`${tablePanel} overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]`}
+            className={`tablePanel min-w-0 isolate overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]`}
             aria-labelledby="users-table-heading"
           >
-            <div className={tableScroll}>
-              <table className={`${usersTable} min-w-[820px] w-full text-sm`}>
+            <div className="tableScroll min-w-0 isolate">
+              <table className={`usersTable min-w-0 isolate min-w-[820px] w-full text-sm`}>
                 <caption className="sr-only">
                   User accounts with name, email, role, verification, joined
                   date and actions.
