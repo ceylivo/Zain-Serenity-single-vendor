@@ -137,6 +137,48 @@ export default function EnquiriesPage() {
   const isFiltering = statusFilter !== "all" || query.trim() !== "";
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Enquiries page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input,
+.page.page select,
+.page.page textarea {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-enquiries: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-enquiries] article{min-width:0}
+`}</style>
     <DashboardEntryAnimation>
       <div
         className={`page min-w-0 isolate admin-route sola-page-enquiries mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
@@ -270,8 +312,6 @@ export default function EnquiriesPage() {
               const tone = statusStyles[item.status];
 
               return (
-    <>
-      {(
                 <li key={item._id}>
                   <article className="sola-panel rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm">
                     <header className="flex flex-wrap items-start justify-between gap-3">
@@ -369,48 +409,6 @@ export default function EnquiriesPage() {
         )}
       </div>
     </DashboardEntryAnimation>
-      )}
-      <style jsx global>{`/* ==========================================================================
-   STILL / SOLA — Enquiries page
-   ========================================================================== */
-
-.page {
-  min-width: 0;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-forest-ink, #17211b);
-}
-
-.page :focus-visible {
-  outline: 2px solid var(--st-volt-citron, #d9fb62);
-  outline-offset: 2px;
-}
-
-.page button,
-.page input,
-.page select,
-.page textarea {
-  min-height: 42px;
-}
-
-/* Dark mode --------------------------------------------------------------- */
-
-[data-theme="dark"] .page {
-  color: #f0f0e7;
-}
-
-/* Reduced motion ---------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .page * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* admin-enquiries: migrated page-specific rules from legacy global layers. */
-.admin-theme .admin-route[data-sola-screen=admin-enquiries] article{min-width:0}
-`}</style>
     </>
   );
 }
