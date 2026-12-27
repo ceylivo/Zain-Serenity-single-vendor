@@ -412,7 +412,7 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
 .still-route-skeleton-detail .facts{ grid-template-columns:minmax(0,1fr); }
 .still-route-skeleton-cookie section{ grid-template-columns:34px minmax(0,1fr) 30px; gap:10px; }}
 @media(prefers-reduced-motion:reduce){.still-route-skeleton-line:after{ animation:none!important; }}
-@media(prefers-reduced-motion:reduce){.still-route-skeleton-line:after{ animation:none!important; }}
+
 
 
 .skeleton{min-width:0;width:100%}
