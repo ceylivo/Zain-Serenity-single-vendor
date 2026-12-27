@@ -176,7 +176,7 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
       <span className="sr-only">Loading {page.title}…</span>
     </div>
       )}
-      <style jsx global>{`@keyframes still-skeleton-shimmer{100%{transform:translateX(100%)}}@keyframes still-booking-shimmer{to{background-position-x:-220%}}@keyframes still-account-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+      <style{`@keyframes still-skeleton-shimmer{100%{transform:translateX(100%)}}@keyframes still-booking-shimmer{to{background-position-x:-220%}}@keyframes still-account-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
 .still-public-skeleton{min-height:68vh;padding:36px 0 90px;background:var(--bg);color:var(--text)}
 .still-public-skeleton .skeleton-heading{max-width:760px;margin:0 auto 42px;text-align:center}
 .still-public-skeleton .skeleton-heading-left{margin-left:0;text-align:left}

@@ -75,7 +75,7 @@ export default async function BookingVoucherPage({
       <style>{`@media print { @page { size: A4; margin: 12mm; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }`}</style>
     </div>
       )}
-      <style jsx global>{`.still-voucher-page{ background:var(--st-warm-paper); }
+      <style{`.still-voucher-page{ background:var(--st-warm-paper); }
 .still-voucher-page .still-voucher-actions{ width:min(100%,900px); }
 .still-voucher-page .still-voucher-back{
   display:inline-flex;align-items:center;gap:8px;
