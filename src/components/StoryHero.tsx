@@ -156,7 +156,7 @@ const LoadingScreen = memo(function LoadingScreen({
 
   return (
     <motion.div
-      className={`${hero min-w-0} still-video-loader absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden`}
+      className={`hero min-w-0 isolate still-video-loader absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.3 } }}

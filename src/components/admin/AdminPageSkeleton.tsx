@@ -227,7 +227,7 @@ export default function AdminPageSkeleton() {
     <>
       {(
     <section
-      className={`${skeleton min-w-0} admin-page-skeleton mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+      className={`skeleton min-w-0 isolate admin-page-skeleton mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
       role="status"
       aria-busy="true"
       aria-label={`Loading ${page.title}`}

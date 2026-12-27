@@ -231,7 +231,7 @@ export default function AdminDashboard() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`${page min-w-0} admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-dashboard"
       >
         {error && (
@@ -929,7 +929,7 @@ export default function AdminDashboard() {
    Token-driven. Works in light and dark mode via global --st-* variables.
    ========================================================================== */
 
-.page.page {
+.page {
   min-width: 0;
   width: 100%;
   color: var(--st-forest-ink, #17211b);
@@ -937,19 +937,19 @@ export default function AdminDashboard() {
 
 /* Content rhythm ---------------------------------------------------------- */
 
-.page.page .admin-content {
+.page .admin-content {
   gap: clamp(20px, 2.4vw, 34px);
 }
 
 /* Header ------------------------------------------------------------------ */
 
-.page.page .admin-header {
+.page .admin-header {
   align-items: end;
   border-bottom: 1px solid var(--st-line, #d8d6cb);
   padding-bottom: 20px;
 }
 
-.page.page .still-dashboard-page-heading {
+.page .still-dashboard-page-heading {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   line-height: 1.05;
@@ -957,7 +957,7 @@ export default function AdminDashboard() {
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page .still-dashboard-page-description {
+.page .still-dashboard-page-description {
   max-width: 52ch;
   color: var(--st-muted-ink, #58635a);
   font-size: 0.95rem;
@@ -966,12 +966,12 @@ export default function AdminDashboard() {
 
 /* KPI grid ---------------------------------------------------------------- */
 
-.page.page .metric-grid {
+.page .metric-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
-.page.page .metric-grid > * {
+.page .metric-grid > * {
   border-radius: 18px;
   border: 1px solid var(--st-line, #d8d6cb);
   background: var(--st-soft-surface, #fbfaf5);
@@ -981,7 +981,7 @@ export default function AdminDashboard() {
 
 /* Panels ------------------------------------------------------------------ */
 
-.page.page .sola-panel {
+.page .sola-panel {
   border: 1px solid var(--st-line, #d8d6cb);
   border-radius: 22px;
   background: var(--st-soft-surface, #fbfaf5);
@@ -990,18 +990,18 @@ export default function AdminDashboard() {
 
 /* Tables inside panels ---------------------------------------------------- */
 
-.page.page .sola-panel table {
+.page .sola-panel table {
   border-collapse: collapse;
 }
 
-.page.page .sola-panel th,
-.page.page .sola-panel td {
+.page .sola-panel th,
+.page .sola-panel td {
   border-color: var(--st-line, #d8d6cb);
 }
 
 /* Accessibility ----------------------------------------------------------- */
 
-.page.page :focus-visible {
+.page :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
@@ -1009,13 +1009,13 @@ export default function AdminDashboard() {
 /* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 900px) {
-  .page.page .metric-grid {
+  .page .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 480px) {
-  .page.page .metric-grid {
+  .page .metric-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1025,41 +1025,41 @@ export default function AdminDashboard() {
    replace the selector accordingly. Token values are still the source of
    truth; these rules only enforce the blueprint’s dark surfaces.            */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page {
   color: #f0f0e7;
 }
 
-[data-theme="dark"] .page.page .still-dashboard-page-heading {
+[data-theme="dark"] .page .still-dashboard-page-heading {
   color: #f0f0e7;
 }
 
-[data-theme="dark"] .page.page .still-dashboard-page-description {
+[data-theme="dark"] .page .still-dashboard-page-description {
   color: #b6c0b3;
 }
 
-[data-theme="dark"] .page.page .metric-grid > * {
+[data-theme="dark"] .page .metric-grid > * {
   background: #17221b;
   border-color: #344338;
 }
 
-[data-theme="dark"] .page.page .sola-panel {
+[data-theme="dark"] .page .sola-panel {
   background: #17221b;
   border-color: #344338;
 }
 
-[data-theme="dark"] .page.page .sola-panel th {
+[data-theme="dark"] .page .sola-panel th {
   background: #223129;
   color: #f0f0e7;
 }
 
-[data-theme="dark"] .page.page .sola-panel td {
+[data-theme="dark"] .page .sola-panel td {
   border-color: #344338;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -1067,12 +1067,12 @@ export default function AdminDashboard() {
   }
 }
 /* Stable metric hooks keep KPI values readable at the narrowest admin widths. */
-.page.page .still-dashboard-metric-label {
+.page .still-dashboard-metric-label {
   word-break: normal;
   overflow-wrap: normal;
   hyphens: none;
 }
-.page.page .still-dashboard-metric-value {
+.page .still-dashboard-metric-value {
   display: block;
   min-width: 0;
   max-width: 100%;
