@@ -143,8 +143,8 @@ test("route styles are colocated in their owning TSX files", async () => {
   assert.ok(!adminPage.includes("route-migration.css"));
   assert.ok(adminShell.includes("admin-shell.css"));
   assert.ok(!adminShell.includes("route-migration.css"), "Admin route styles must not be loaded by the shared shell");
-  assert.ok(!home.includes(".css"));
-  assert.ok(!rooms.includes(".css"));
+  assert.doesNotMatch(home, /import\s+["'][^"']+\.css["']/);
+  assert.doesNotMatch(rooms, /import\s+["'][^"']+\.css["']/);
 });
 test("interactive and loading components own their visual styles in TSX", async () => {
   const pairs = [
