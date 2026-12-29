@@ -62,7 +62,10 @@ const StatCard = ({
     className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 max-[400px]:flex-col max-[400px]:gap-2 max-[400px]:p-3"
   >
     <div className="min-w-0 flex-1 max-[400px]:w-full">
-      <p className="still-stat-label text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)] max-[400px]:text-[9px] max-[400px]:tracking-[0.12em]">
+      <p
+        className="still-stat-label text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)] max-[400px]:text-[9px] max-[400px]:tracking-[0.12em]"
+        style={{ overflowWrap: "normal", wordBreak: "normal", hyphens: "none" }}
+      >
         {title}
       </p>
       <p className="mt-2 font-serif text-2xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)] max-[400px]:text-xl">
