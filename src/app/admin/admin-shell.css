@@ -72,9 +72,9 @@
 }
 
 .admin-theme .admin-route-scope :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-  color: var(--st-forest-ink);
-  border-color: var(--st-line);
-  background-color: var(--st-soft-surface);
+  color: var(--st-input-fg);
+  border-color: var(--st-input-border);
+  background-color: var(--st-input-bg);
 }
 
 .admin-theme .admin-route-scope :where(input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible) {
