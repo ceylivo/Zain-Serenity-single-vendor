@@ -502,12 +502,12 @@ export default function AdminPageSkeleton() {
 .admin-page-skeleton .admin-skeleton-title,
 .admin-page-skeleton .admin-skeleton-description,
 .admin-page-skeleton .admin-skeleton-kicker { background: var(--panel-2); }
-.admin-page-skeleton .admin-skeleton-block {
+.admin-page-skeleton :global(.admin-skeleton-block) {
   position: relative;
   overflow: hidden;
   background: var(--ops-line, var(--border));
 }
-.admin-page-skeleton .admin-skeleton-block::after {
+.admin-page-skeleton :global(.admin-skeleton-block)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -519,7 +519,7 @@ export default function AdminPageSkeleton() {
   100% { transform: translateX(100%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .admin-page-skeleton .admin-skeleton-block::after { animation: none !important; }
+  .admin-page-skeleton :global(.admin-skeleton-block)::after { animation: none !important; }
 }
 .admin-page-skeleton.skeleton { min-width: 0; width: 100%; }
 `}</style>
