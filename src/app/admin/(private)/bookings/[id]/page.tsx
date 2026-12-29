@@ -398,37 +398,37 @@ export default function AdminBookingDetailPage() {
    STILL / SOLA — Booking detail page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-booking-detail"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page .admin-grid {
+.page[data-sola-screen="admin-booking-detail"] .admin-grid {
   align-items: start;
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-booking-detail"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page a {
+.page[data-sola-screen="admin-booking-detail"] button,
+.page[data-sola-screen="admin-booking-detail"] a {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-booking-detail"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-booking-detail"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
