@@ -169,14 +169,6 @@ function describeRoute(pathname: string) {
       kind: "table",
     };
   }
-  if (pathname.startsWith("/admin/visitors")) {
-    return {
-      title: "Visitors",
-      label: "Insights / Visitors",
-      description: "Explore public-site traffic and visitor activity.",
-      kind: "table",
-    };
-  }
   if (pathname.startsWith("/admin/emails")) {
     return {
       title: "Email activity",
