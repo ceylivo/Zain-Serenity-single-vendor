@@ -122,10 +122,10 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
 }
 .still-booking-message[data-own="true"]{
   justify-self:end;
-  border-color:var(--st-deep-forest);
+  border-color:var(--st-action-primary-border);
   border-radius:15px 15px 5px 15px;
-  background:var(--st-deep-forest);
-  color:var(--st-warm-paper);
+  background:var(--st-action-primary-bg);
+  color:var(--st-action-primary-fg);
 }
 .still-booking-message-sender{
   margin:0 0 6px;
@@ -134,7 +134,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
   letter-spacing:.12em;
   text-transform:uppercase;
 }
-.still-booking-message[data-own="true"] .still-booking-message-sender{ color:var(--st-volt-citron); }
+.still-booking-message[data-own="true"] .still-booking-message-sender{ color:var(--st-action-primary-fg); }
 .still-booking-message-copy{
   margin:0;
   color:inherit;
@@ -193,7 +193,6 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
 .still-booking-message-send:disabled{ cursor:not-allowed;opacity:.48; }
 .still-booking-message-error{ margin:0;color:var(--st-clay-coral);font-size:12px;line-height:1.5; }
 :global(html[data-theme="dark"]) .still-booking-messages{ box-shadow:0 14px 34px rgba(0,0,0,.18); }
-:global(html[data-theme="dark"]) .still-booking-message[data-own="true"]{ background:var(--st-paper-muted);border-color:var(--st-line); }
 :global(html[data-theme="dark"]) .still-booking-message-input{ background:var(--st-input-bg); }
 @media (max-width:560px){.still-booking-messages{ gap:13px;padding:15px;border-radius:17px; }
 .still-booking-messages-header{ gap:9px; }
