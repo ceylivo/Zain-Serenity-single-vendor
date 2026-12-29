@@ -102,6 +102,15 @@ The original structure included a root route fallback, a private-admin `loading.
 - `src/components/BookingMessages.tsx`: component-scoped theme-aware chat styles.
 - Route-owned CSS isolation: admin audit logs, bookings/list/detail, cancellations, emails, enquiries, gallery, housekeeping, messages, payments, reports, reviews, rooms/list/new/edit, settings, users, visitors; plus public rooms and guest reservation detail.
 
+## Browser findings from the first full CI run
+
+The first full browser run completed with 62 passing tests and 3 failures. The failures exposed three concrete issues, all corrected on this branch:
+- The admin all-routes test still targeted the removed animation wrapper (`.still-admin-main > .min-w-0`). It now checks the actual stable `.admin-reference-page` content wrapper.
+- The users summary labels inherited generic paragraph wrapping from the shared global reset. The Users page now explicitly keeps short KPI labels as normal, unbroken text, matching its compact metric design.
+- The public legacy cyan-700 utility was not included in the public wrapper's semantic color bridge. Teal/cyan 600 and 700 buttons now map to the Volt citron surface with Forest Ink text in both themes.
+
+These corrections were made from the uploaded Playwright error contexts and job logs, not by suppressing the failed assertions. A second complete CI run is required to validate the fixes.
+
 ## Validation status and remaining work
 
 **Not yet visually verified.** The working environment could not clone GitHub because the runtime could not resolve GitHub, and no browser session was available. Therefore no local `npm ci`, `npm test`, typecheck, lint, build, Playwright run or screenshot review is claimed.
