@@ -226,7 +226,7 @@ export default function VisitorsPage() {
                   {label}
                 </p>
                 <span
-                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   aria-hidden="true"
                 >
                   <Icon size={16} />
