@@ -253,7 +253,7 @@ export default function HousekeepingPage() {
 
           <div className="flex items-center gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-3">
             <span
-              className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+              className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
               aria-hidden="true"
             >
               <ClipboardCheck size={18} />
@@ -369,7 +369,7 @@ export default function HousekeepingPage() {
           <button
             type="submit"
             disabled={saving || !roomId}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50 lg:col-span-1"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50 lg:col-span-1"
           >
             <Sparkles size={16} aria-hidden="true" />
             {saving ? "Saving…" : "Add task"}
