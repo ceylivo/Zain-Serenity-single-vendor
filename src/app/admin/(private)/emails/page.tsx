@@ -354,39 +354,39 @@ export default function EmailsPage() {
    STILL / SOLA — Email activity page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-emails"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page .admin-header {
+.page[data-sola-screen="admin-emails"] .admin-header {
   border-bottom: 1px solid var(--st-line, #d8d6cb);
   padding-bottom: 18px;
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-emails"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page select,
-.page input {
+.page[data-sola-screen="admin-emails"] button,
+.page[data-sola-screen="admin-emails"] select,
+.page[data-sola-screen="admin-emails"] input {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-emails"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-emails"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
