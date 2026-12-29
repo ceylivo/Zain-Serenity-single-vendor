@@ -44,6 +44,13 @@ async function expectAdminLogo(page, theme) {
   }
 }
 
+async function expectAdminSidebarPalette(page) {
+  const sidebar = page.locator('aside[aria-label="Desktop property navigation"] > div');
+  await expect(sidebar).toBeVisible();
+  await expect(sidebar).toHaveCSS("background-color", "rgb(23, 33, 27)");
+  await expect(sidebar).toHaveCSS("color", "rgb(241, 239, 230)");
+}
+
 async function expectToggleState(page, theme) {
   const toggle = page.locator("[data-theme-toggle]").first();
   await expect(toggle).toBeEnabled();
@@ -149,6 +156,7 @@ test.describe("theme contract", () => {
       );
       await expectToggleState(page, scenario.expected);
       await expectAdminLogo(page, scenario.expected);
+      await expectAdminSidebarPalette(page);
       expect(hydrationWarnings).toEqual([]);
 
       await context.close();
@@ -195,6 +203,15 @@ test.describe("theme contract", () => {
     );
     await expectToggleState(first, "dark");
     await expectAdminLogo(first, "dark");
+    await expectAdminSidebarPalette(first);
+
+    for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+      await first.setViewportSize({ width, height: 900 });
+      const hasDocumentOverflow = await first.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(hasDocumentOverflow, `Unexpected document overflow at ${width}px`).toBe(false);
+    }
 
     await context.close();
   });
