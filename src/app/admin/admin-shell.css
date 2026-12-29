@@ -130,9 +130,9 @@
 }
 
 .admin-theme .admin-route-scope :where(.bg-cyan-600, .bg-cyan-700, .bg-teal-600, .bg-teal-700) {
-  color: var(--st-warm-paper);
-  background-color: var(--st-deep-forest);
-  border-color: var(--st-deep-forest);
+  color: var(--st-action-primary-fg);
+  background-color: var(--st-action-primary-bg);
+  border-color: var(--st-action-primary-border);
 }
 
 .admin-theme .admin-route-scope :where(.text-cyan-800, .text-cyan-700, .text-cyan-600, .text-teal-800, .text-teal-700, .text-teal-600) {
@@ -140,7 +140,7 @@
 }
 
 .admin-theme .admin-route-scope :where(.hover\:bg-cyan-700:hover, .hover\:bg-teal-700:hover) {
-  background-color: var(--st-deep-forest-2);
+  background-color: var(--st-action-primary-hover-bg);
 }
 
 @media (max-width: 767px) {
