@@ -201,8 +201,9 @@ test("public, auth and protected admin loading boundaries have one clear owner",
   for (const screen of ["home", "rooms", "room-detail", "booking", "gallery", "about", "contact", "login", "register", "forgot-password", "reset-password", "my-bookings", "guest-booking-detail", "voucher", "privacy", "terms", "cookie-preferences"]) {
     assert.ok(loader.includes('"'+screen+'"'), "Missing guest skeleton mapping for "+screen);
   }
-  assert.match(loader, /import AdminPageSkeleton/);
   assert.match(loader, /screen\?\.startsWith\("admin-"\)/);
+  assert.match(loader, /return null/);
+  assert.ok(!loader.includes("AdminPageSkeleton"), "The root fallback must not replace the admin shell with a second full-page skeleton");
   assert.match(privateLayout, /function AdminLoadingScreen/);
   assert.match(privateLayout, /status === "loading"/);
   assert.match(privateLayout, /AdminLoadingScreen screenId=\{screenId\}/);
