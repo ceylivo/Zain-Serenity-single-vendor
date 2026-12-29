@@ -348,38 +348,38 @@ export default function AdminGallery() {
    STILL / SOLA — Gallery page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page img {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] img {
   object-fit: cover;
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] button,
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] input,
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
