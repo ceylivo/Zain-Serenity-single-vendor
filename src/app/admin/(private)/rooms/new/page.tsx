@@ -260,35 +260,35 @@ export default function NewRoom() {
    STILL / SOLA — New room form
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select,
-.page.page textarea {
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] button,
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] input,
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] select,
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] textarea {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
