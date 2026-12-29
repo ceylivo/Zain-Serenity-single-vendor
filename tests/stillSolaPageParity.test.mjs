@@ -208,6 +208,9 @@ test("public, auth and protected admin loading boundaries have one clear owner",
   assert.match(privateLayout, /status === "loading"/);
   assert.match(privateLayout, /AdminLoadingScreen screenId=\{screenId\}/);
   assert.match(adminLoginLoading, /still-admin-auth-skeleton/);
+  assert.equal((adminSkeleton.match(/pathname\.startsWith\("\/admin\/visitors"\)/g) || []).length, 1);
+  assert.match(adminSkeleton, /title: "Visitors"[\s\S]*?kind: "insights"/);
+
 
   for (const routePrefix of [
     '/admin/bookings/', '/admin/bookings', '/admin/rooms/new', '/edit',
