@@ -285,7 +285,7 @@ export default function AdminDashboard() {
               }
               disabled={refreshing}
               aria-label="Refresh dashboard data"
-              className="flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] shadow-sm transition hover:shadow-md disabled:opacity-60"
+              className="flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] shadow-sm transition hover:shadow-md disabled:opacity-60"
             >
               <RefreshCw
                 size={18}
