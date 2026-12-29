@@ -174,7 +174,7 @@ export default function AdminBookingDetailPage() {
           <div className="flex flex-wrap gap-2">
             <a
               href={`/api/bookings/${booking._id}/invoice`}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-4 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
             >
               <Download size={16} aria-hidden="true" />
               Invoice PDF
