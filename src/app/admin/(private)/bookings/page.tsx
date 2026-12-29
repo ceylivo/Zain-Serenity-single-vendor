@@ -250,34 +250,34 @@ export default function AdminBookings() {
    STILL / SOLA — Bookings page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select {
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] button,
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] input,
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] select {
   min-height: 42px;
 }
 
 /* Keep the paired date filters from forcing the bookings page wider
    than a narrow mobile viewport. Each date control gets its own row
    when the available width cannot accommodate both. */
-.page.page :global([aria-label="Reservation filters"] > div > div:nth-child(4)) {
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] :global([aria-label="Reservation filters"] > div > div:nth-child(4)) {
   min-width: 0;
   max-width: 100%;
   flex-wrap: wrap;
 }
 
-.page.page :global([aria-label="Reservation filters"] > div > div:nth-child(4) > label) {
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] :global([aria-label="Reservation filters"] > div > div:nth-child(4) > label) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   flex: 1 1 140px;
@@ -285,7 +285,7 @@ export default function AdminBookings() {
   max-width: 100%;
 }
 
-.page.page :global([aria-label="Reservation filters"] > div > div:nth-child(4) input[type="date"]) {
+.page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] :global([aria-label="Reservation filters"] > div > div:nth-child(4) input[type="date"]) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -294,14 +294,14 @@ export default function AdminBookings() {
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-bookings"].page[data-sola-screen="admin-bookings"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
