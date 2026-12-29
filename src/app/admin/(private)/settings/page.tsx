@@ -788,35 +788,35 @@ export default function PropertySettingsPage() {
    STILL / SOLA — Property settings page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-settings"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-settings"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page input,
-.page select,
-.page textarea {
+.page[data-sola-screen="admin-settings"] button,
+.page[data-sola-screen="admin-settings"] input,
+.page[data-sola-screen="admin-settings"] select,
+.page[data-sola-screen="admin-settings"] textarea {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-settings"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-settings"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
