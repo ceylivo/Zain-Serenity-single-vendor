@@ -81,14 +81,16 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
 .still-public-main :is(button, a).bg-cyan-700,
 .still-public-main :is(button, a)[class*="bg-gradient-to-r"][class*="from-teal"] {
   background: var(--st-volt-citron);
-  color: var(--st-deep-forest);
+  color: var(--forest);
   border-color: var(--st-volt-citron);
 }
 .still-public-main :is(button, a).bg-teal-600:hover,
+.still-public-main :is(button, a).bg-teal-700:hover,
 .still-public-main :is(button, a).bg-cyan-600:hover,
+.still-public-main :is(button, a).bg-cyan-700:hover,
 .still-public-main :is(button, a)[class*="bg-gradient-to-r"][class*="from-teal"]:hover {
   background: var(--st-volt-citron);
-  color: var(--st-deep-forest);
+  color: var(--forest);
   border-color: var(--st-volt-citron);
 }
 
