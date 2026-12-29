@@ -129,7 +129,6 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         @media(max-width:640px){:global(.admin-theme .still-topbar [data-theme-toggle]) > span:not(.theme-sun){ display:none; }
         :global(.admin-theme .still-topbar [data-theme-toggle]) .theme-sun{ display:none; }}
         @media(max-width:640px){:global(.admin-theme .still-topbar .still-admin-theme-control) > span:not(.theme-sun){ display:none; }}
-        :global(html[data-theme="dark"]) .still-theme-toggle{background:#223129!important;color:#F1EFE6!important;border-color:#465449!important}
         :global(.site-header .header-actions) .still-theme-toggle{min-height:38px;white-space:nowrap}
         @media(max-width:767px){:global(.site-header .header-actions) .still-theme-toggle{min-height:38px;padding:8px 10px;font-size:9px}}
         @media(max-width:380px){:global(.site-header .header-actions) .still-theme-toggle{width:38px;min-width:38px;padding:8px;gap:0}
