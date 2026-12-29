@@ -44,6 +44,37 @@ async function expectAdminLogo(page, theme) {
   }
 }
 
+async function expectSemanticThemeTokens(page, theme) {
+  const tokens = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return {
+      actionBackground: root.getPropertyValue("--st-action-primary-bg").trim().toLowerCase(),
+      actionForeground: root.getPropertyValue("--st-action-primary-fg").trim().toLowerCase(),
+      inputBackground: root.getPropertyValue("--st-input-bg").trim().toLowerCase(),
+      inputForeground: root.getPropertyValue("--st-input-fg").trim().toLowerCase(),
+      inputBorder: root.getPropertyValue("--st-input-border").trim().toLowerCase(),
+    };
+  });
+
+  expect(tokens).toEqual(
+    theme === "dark"
+      ? {
+          actionBackground: "#d9fb62",
+          actionForeground: "#0e1510",
+          inputBackground: "#17221b",
+          inputForeground: "#f1efe6",
+          inputBorder: "#344338",
+        }
+      : {
+          actionBackground: "#17211b",
+          actionForeground: "#d9fb62",
+          inputBackground: "#fbfaf5",
+          inputForeground: "#17211b",
+          inputBorder: "#d9ded3",
+        }
+  );
+}
+
 async function expectAdminSidebarPalette(page) {
   const sidebar = page.locator('aside[aria-label="Desktop property navigation"] > div');
   await expect(sidebar).toBeVisible();
@@ -157,6 +188,7 @@ test.describe("theme contract", () => {
       await expectToggleState(page, scenario.expected);
       await expectAdminLogo(page, scenario.expected);
       await expectAdminSidebarPalette(page);
+      await expectSemanticThemeTokens(page, scenario.expected);
       expect(hydrationWarnings).toEqual([]);
 
       await context.close();
@@ -189,6 +221,7 @@ test.describe("theme contract", () => {
     await expect(second.locator("html")).toHaveAttribute("data-theme", "light");
     await expectToggleState(second, "light");
     await expectAdminLogo(second, "light");
+    await expectSemanticThemeTokens(second, "light");
 
     await toggle.click();
     await expect(first.locator("html")).toHaveAttribute("data-theme", "dark");
