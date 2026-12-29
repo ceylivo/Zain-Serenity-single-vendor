@@ -235,7 +235,7 @@ export default function AdminBookings() {
           <button
             type="button"
             onClick={() => void fetchBookings()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -709,7 +709,7 @@ export default function AdminBookings() {
                                           onClick={() =>
                                             void updateStatus(b._id, "confirmed")
                                           }
-                                          className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-2 text-xs font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                                          className="rounded-xl bg-[var(--st-action-primary-bg)] px-4 py-2 text-xs font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                                         >
                                           Confirm
                                         </button>
@@ -731,7 +731,7 @@ export default function AdminBookings() {
                                           onClick={() =>
                                             void updateStatus(b._id, "checked_in")
                                           }
-                                          className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-2 text-xs font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                                          className="rounded-xl bg-[var(--st-action-primary-bg)] px-4 py-2 text-xs font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                                         >
                                           Check in
                                         </button>
@@ -752,7 +752,7 @@ export default function AdminBookings() {
                                         onClick={() =>
                                           void updateStatus(b._id, "checked_out")
                                         }
-                                        className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-2 text-xs font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                                        className="rounded-xl bg-[var(--st-action-primary-bg)] px-4 py-2 text-xs font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                                       >
                                         Check out
                                       </button>
@@ -819,7 +819,7 @@ export default function AdminBookings() {
                           className={[
                             "grid h-10 min-w-[40px] place-items-center rounded-xl px-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                             currentPage === page
-                              ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                              ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                               : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
                           ].join(" ")}
                         >
