@@ -681,38 +681,38 @@ export default function AdminRooms() {
    STILL / SOLA — Room inventory page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-rooms"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page img {
+.page[data-sola-screen="admin-rooms"] img {
   object-fit: cover;
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-rooms"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page input,
-.page select {
+.page[data-sola-screen="admin-rooms"] button,
+.page[data-sola-screen="admin-rooms"] input,
+.page[data-sola-screen="admin-rooms"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-rooms"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-rooms"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
