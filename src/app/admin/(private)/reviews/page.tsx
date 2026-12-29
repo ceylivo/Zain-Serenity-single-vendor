@@ -238,34 +238,34 @@ export default function ReviewModerationPage() {
    STILL / SOLA — Review moderation page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select {
+.page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] button,
+.page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] input,
+.page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-reviews"].page[data-sola-screen="admin-reviews"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
