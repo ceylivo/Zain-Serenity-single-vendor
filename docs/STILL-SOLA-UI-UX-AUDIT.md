@@ -89,7 +89,7 @@ Fixed shell minimum heights could exceed short viewports even though the admin w
 
 The original structure included a root route fallback, a private-admin `loading.tsx`, the admin session gate, page-level API skeletons and a shell-wide entrance animation even though most pages already animate their own content.
 
-**Implemented:** deleted the redundant private-admin route skeleton boundary; root fallback now returns an admin-specific skeleton for protected admin routes instead of public generic UI; removed the shell-level duplicate entrance animation; added reservation-detail and visitor-specific skeleton compositions; changed AdminPageSkeleton CSS to local Styled JSX. Session authorization still gates protected content; data skeletons remain at actual page data boundaries.
+**Implemented:** deleted the redundant private-admin route skeleton boundary; the root route fallback now defers all admin routes so the protected layout keeps its shell stable and owns its single route-aware session skeleton (admin login retains its own loading screen); removed the shell-level duplicate entrance animation; added reservation-detail and visitor-specific skeleton compositions; changed AdminPageSkeleton CSS to local Styled JSX. Session authorization still gates protected content; page data skeletons remain at actual data boundaries.
 
 ## Changed shared foundations and page-owned files
 
@@ -97,7 +97,7 @@ The original structure included a root route fallback, a private-admin `loading.
 - `src/app/admin/admin-shell.css`: shell-only layout, semantic mapping, local scroll and accessibility foundations.
 - `src/components/PublicLayoutWrapper.tsx`: public frame/control foundations only; page compositions remain owned by routes.
 - `src/components/ThemeToggle.tsx`: local component styles and removed duplicate hardcoded dark override.
-- `src/components/RouteLoadingSkeleton.tsx`, `src/components/admin/AdminPageSkeleton.tsx`, `src/app/admin/(private)/layout.tsx`: admin-aware route fallback, tailored skeletons and no duplicate shell entrance animation. Deleted `src/app/admin/(private)/loading.tsx`.
+- `src/components/RouteLoadingSkeleton.tsx`, `src/components/admin/AdminPageSkeleton.tsx`, `src/app/admin/(private)/layout.tsx`: public route fallback plus admin deferral to the stable private layout, tailored auth/data skeletons and no duplicate shell entrance animation. Deleted `src/app/admin/(private)/loading.tsx`.
 - `src/components/admin/AdminSidebar.tsx`, `AdminTopbar.tsx`, `DashboardComponents.tsx`, `DetailModal.tsx`, `AdminDashboard.tsx`: semantic action/sidebar usage.
 - `src/components/BookingMessages.tsx`: component-scoped theme-aware chat styles.
 - Route-owned CSS isolation: admin audit logs, bookings/list/detail, cancellations, emails, enquiries, gallery, housekeeping, messages, payments, reports, reviews, rooms/list/new/edit, settings, users, visitors; plus public rooms and guest reservation detail.
