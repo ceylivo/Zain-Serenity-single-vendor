@@ -329,7 +329,7 @@ export default function AdminGallery() {
           <button
             type="button"
             onClick={() => void fetchImages()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -601,7 +601,7 @@ export default function AdminGallery() {
                   type="button"
                   onClick={() => void handleUpload()}
                   disabled={!file || uploading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-6 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-6 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto"
                 >
                   {uploading ? (
                     <>
@@ -639,7 +639,7 @@ export default function AdminGallery() {
               className={[
                 "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                 !filterCategory
-                  ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
               ].join(" ")}
             >
@@ -655,7 +655,7 @@ export default function AdminGallery() {
                 className={[
                   "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                   filterCategory === cat
-                    ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                    ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                     : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
                 ].join(" ")}
               >
