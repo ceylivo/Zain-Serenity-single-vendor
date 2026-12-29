@@ -2,11 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import PublicPageSkeleton from "@/components/PublicPageSkeleton";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
 
 export default function RouteLoadingSkeleton() {
   const pathname = usePathname() || "/";
   const screen = getStillSolaScreenId(pathname);
+
+  if (screen?.startsWith("admin-") && screen !== "admin-login") {
+    return <AdminPageSkeleton />;
+  }
 
   switch (screen) {
     case "home": return <PublicPageSkeleton variant="home" />;
