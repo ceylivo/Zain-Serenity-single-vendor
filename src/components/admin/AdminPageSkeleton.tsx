@@ -485,7 +485,7 @@ export default function AdminPageSkeleton() {
       <span className="sr-only">Loading {page.title}…</span>
     </section>
       )}
-      <style jsx global>{`
+      <style jsx>{`
 .admin-page-skeleton {
   width: min(100%, 1600px);
   max-width: 100%;
