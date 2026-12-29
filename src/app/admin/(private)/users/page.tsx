@@ -70,7 +70,7 @@ const StatCard = ({
       </p>
     </div>
     <span
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] max-[400px]:h-8 max-[400px]:w-8"
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)] max-[400px]:h-8 max-[400px]:w-8"
       aria-hidden="true"
     >
       <Icon size={16} />
@@ -369,7 +369,7 @@ export default function AdminUsers() {
           <button
             type="button"
             onClick={() => void fetchUsers()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
