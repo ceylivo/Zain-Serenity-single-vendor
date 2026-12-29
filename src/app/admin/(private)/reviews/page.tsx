@@ -352,7 +352,7 @@ export default function ReviewModerationPage() {
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-4 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
             >
               <Search size={16} aria-hidden="true" />
               Search
@@ -503,7 +503,7 @@ export default function ReviewModerationPage() {
                             onClick={() =>
                               void moderate(review._id, "approved")
                             }
-                            className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-4 py-2 text-xs font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-4 py-2 text-xs font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
                           >
                             <Check size={15} aria-hidden="true" />
                             Approve &amp; publish
