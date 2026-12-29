@@ -76,18 +76,20 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
 .still-public-main :is(.text-gray-700, .text-gray-600, .text-gray-500, .text-slate-700, .text-slate-600, .text-slate-500) { color: var(--st-muted-ink); }
 .still-public-main :is(.border-white\/70, .border-white\/80, .border-white\/90, .border-gray-100, .border-gray-200, .border-slate-100, .border-slate-200) { border-color: var(--st-line); }
 .still-public-main :is(button, a).bg-teal-600,
+.still-public-main :is(button, a).bg-teal-700,
 .still-public-main :is(button, a).bg-cyan-600,
+.still-public-main :is(button, a).bg-cyan-700,
 .still-public-main :is(button, a)[class*="bg-gradient-to-r"][class*="from-teal"] {
-  background: var(--st-action-primary-bg);
-  color: var(--st-action-primary-fg);
-  border-color: var(--st-action-primary-border);
+  background: var(--st-volt-citron);
+  color: var(--st-deep-forest);
+  border-color: var(--st-volt-citron);
 }
 .still-public-main :is(button, a).bg-teal-600:hover,
 .still-public-main :is(button, a).bg-cyan-600:hover,
 .still-public-main :is(button, a)[class*="bg-gradient-to-r"][class*="from-teal"]:hover {
-  background: var(--st-action-primary-hover-bg);
-  color: var(--st-action-primary-hover-fg);
-  border-color: var(--st-action-primary-hover-bg);
+  background: var(--st-volt-citron);
+  color: var(--st-deep-forest);
+  border-color: var(--st-volt-citron);
 }
 
 /* The date picker is a shared vendor control, so its skin remains component-wide. */
