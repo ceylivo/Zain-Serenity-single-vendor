@@ -227,34 +227,34 @@ export default function PaymentsPage() {
    STILL / SOLA — Payments page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select {
+.page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] button,
+.page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] input,
+.page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-payments"].page[data-sola-screen="admin-payments"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
