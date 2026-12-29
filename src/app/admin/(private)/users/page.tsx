@@ -851,34 +851,34 @@ export default function AdminUsers() {
    STILL / SOLA — Users page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-users"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-users"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page input,
-.page select {
+.page[data-sola-screen="admin-users"] button,
+.page[data-sola-screen="admin-users"] input,
+.page[data-sola-screen="admin-users"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-users"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-users"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -886,7 +886,7 @@ export default function AdminUsers() {
 
 /* The account table is intentionally wider than a phone viewport. Keep that
    width inside this page-owned scroller instead of letting it size the shell. */
-.page .tablePanel {
+.page[data-sola-screen="admin-users"] .tablePanel {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -894,7 +894,7 @@ export default function AdminUsers() {
   box-sizing: border-box;
 }
 
-.page .tableScroll {
+.page[data-sola-screen="admin-users"] .tableScroll {
   display: block;
   position: relative;
   width: 100%;
@@ -908,7 +908,7 @@ export default function AdminUsers() {
   contain: inline-size;
 }
 
-.page .usersTable {
+.page[data-sola-screen="admin-users"] .usersTable {
   width: 100%;
   min-width: 820px;
   max-width: none;
