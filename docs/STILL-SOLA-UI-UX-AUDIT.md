@@ -111,6 +111,14 @@ The first full browser run completed with 62 passing tests and 3 failures. The f
 
 These corrections were made from the uploaded Playwright error contexts and job logs, not by suppressing the failed assertions. A second complete CI run is required to validate the fixes.
 
+## Browser findings from the second full CI run
+
+The next Playwright run fixed all three issues from the first run, but two public assertions then surfaced:
+- The legacy cyan button bridge initially used Deep Forest (`#0E1510`) for foreground text; the approved STILL / SOLA contrast contract calls for Forest Ink (`#17211B`). The legacy Volt mapping now uses the exact Forest Ink token, and hover selectors also cover both 600 and 700 utility variants.
+- The Contact page exposes an active form panel plus a hidden transition snapshot in the DOM. The smoke test now targets the visible panel rather than triggering Playwright strict-mode on both nodes. No contact form or routing behavior was changed.
+
+The second CI run completed its screenshots and provided error-context snapshots. A third complete run is required to validate these final corrections.
+
 ## Validation status and remaining work
 
 **Not yet visually verified.** The working environment could not clone GitHub because the runtime could not resolve GitHub, and no browser session was available. Therefore no local `npm ci`, `npm test`, typecheck, lint, build, Playwright run or screenshot review is claimed.
