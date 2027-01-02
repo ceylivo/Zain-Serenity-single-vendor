@@ -4,7 +4,7 @@
 
 Zain's Serenity is a single-property Next.js application. Each installation uses one property settings record and one MongoDB database. Guest-facing pages, protected property operations, route handlers and domain models are deployed together as a Node.js application.
 
-![Application system architecture](./system-architecture.svg)
+![Application system architecture](./assets/system-architecture.svg)
 
 ## Runtime layers
 
@@ -52,7 +52,7 @@ The per-room lease and overlap check reduce concurrent booking races. They are n
 
 The admin booking endpoint accepts only supported status transitions. Check-in requires an active, ready room and respects configured property-local timing. Check-out is recorded through a durable recovery-pending marker. The retry path ensures the post-checkout housekeeping task and audit records exist before clearing the marker; unique idempotency indexes prevent duplicate logical records.
 
-![Reservation lifecycle](./booking-lifecycle.svg)
+![Reservation lifecycle](./assets/booking-lifecycle.svg)
 
 ## Communication flow
 
@@ -64,7 +64,7 @@ A saved enquiry or booking state is not rolled back merely because an SMTP notif
 
 Optional analytics is not initialized for persistence until the browser has accepted the analytics preference. The browser then creates pseudonymous visitor and tab-session IDs and submits allow-listed events. The API rejects private paths, query strings and unsafe custom properties. Analytics documents do not store raw IP addresses or account-level identity.
 
-![Consent-aware analytics data flow](./analytics-data-flow.svg)
+![Consent-aware analytics data flow](./assets/analytics-data-flow.svg)
 
 ## Deployment topology
 
