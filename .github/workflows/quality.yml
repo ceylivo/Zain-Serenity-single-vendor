@@ -143,7 +143,7 @@ jobs:
   publish-container:
     name: Publish validated application image to GHCR
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -154,15 +154,32 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
+      - name: Check personal GHCR publishing credential
+        id: personal-token
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.ZAIN_GHCR_TOKEN }}
+        run: |
+          if [[ -n "${GHCR_TOKEN:-}" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "Personal GHCR credential is configured."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Package publish skipped: add ZAIN_GHCR_TOKEN (created by zainshah3464 with write:packages) to repository Actions secrets."
+            echo "The application CI and documentation checks remain valid; no image has been published." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Set up Docker Buildx
+        if: steps.personal-token.outputs.available == 'true'
         uses: docker/setup-buildx-action@v4
       - name: Authenticate to GitHub Container Registry
+        if: steps.personal-token.outputs.available == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: zainshah3464
           password: ${{ secrets.ZAIN_GHCR_TOKEN }}
       - name: Generate image tags and source metadata
+        if: steps.personal-token.outputs.available == 'true'
         id: meta
         uses: docker/metadata-action@v6
         with:
@@ -178,6 +195,7 @@ jobs:
             org.opencontainers.image.vendor=Zain Shah
             org.opencontainers.image.revision=${{ github.sha }}
       - name: Build and publish the validated image
+        if: steps.personal-token.outputs.available == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -190,3 +208,7 @@ jobs:
           sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Record package publication state
+        if: steps.personal-token.outputs.available == 'true'
+        run: |
+          echo "Published personal package: ghcr.io/zainshah3464/zain-serenity" >> "$GITHUB_STEP_SUMMARY"
