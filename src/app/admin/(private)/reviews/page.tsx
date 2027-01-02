@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
   Check,
@@ -281,6 +282,22 @@ export default function ReviewModerationPage() {
         data-sola-screen="admin-reviews"
       >
         {/* Header */}
+        <AdminAtAGlance
+          title="Moderation snapshot"
+          description="The total reflects the selected moderation queue; rating distribution uses the records loaded on this page."
+          metrics={[
+            { label: "Queue records", value: pagination.total, detail: "Matching the selected status" },
+            { label: "Average rating", value: reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) + " / 5" : "—", detail: "Current page average" },
+            { label: "Visible reviews", value: reviews.length, detail: "Records available for review" },
+            { label: "Page", value: pagination.page + " / " + Math.max(1, pagination.pages), detail: "Current moderation segment" },
+          ]}
+          breakdownTitle="Rating distribution · current page"
+          breakdown={[5, 4, 3, 2, 1].map((rating) => ({
+            label: rating + " stars",
+            value: reviews.filter((review) => review.rating === rating).length,
+          }))}
+        />
+
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest experience
