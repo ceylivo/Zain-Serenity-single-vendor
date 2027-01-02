@@ -373,25 +373,25 @@ The template does not supply real property facts, legal advice, payment-provider
 
 ## 13. GitHub Container Registry distribution
 
-This is a runnable application rather than a reusable npm library. The package workflow publishes a Docker/OCI image to GitHub Container Registry only after a successful main quality workflow.
+This is a runnable application rather than a reusable npm library. The package workflow publishes a Docker/OCI image to the developer's personal GitHub Container Registry namespace only after the validated main workflow succeeds. It uses the repository Actions secret `ZAIN_GHCR_TOKEN`, authenticated as `zainshah3464`, with the `write:packages` scope.
 
 Image names:
 
 ~~~text
-ghcr.io/ceylivo/zain-serenity-single-vendor:latest
-ghcr.io/ceylivo/zain-serenity-single-vendor:sha-<short-commit>
+ghcr.io/zainshah3464/zain-serenity:latest
+ghcr.io/zainshah3464/zain-serenity:sha-<short-commit>
 ~~~
 
 Pull and run:
 
 ~~~bash
-docker pull ghcr.io/ceylivo/zain-serenity-single-vendor:latest
-docker run --env-file .env -p 3000:3000 ghcr.io/ceylivo/zain-serenity-single-vendor:latest
+docker pull ghcr.io/zainshah3464/zain-serenity:latest
+docker run --env-file .env -p 3000:3000 ghcr.io/zainshah3464/zain-serenity:latest
 ~~~
 
 The image contains the web application only. MongoDB and provider credentials remain external. The container uses a non-root runtime, Next.js standalone output and local Draco assets. The image currently targets linux/amd64. Check package visibility and repository access after first publication; GHCR packages may be private initially and can be switched to Public in package settings when appropriate.
 
-The package namespace follows the GitHub repository owner for registry routing. It is not a developer-credit statement. The developer attribution remains Zain Shah and the source link remains the supplied original repository.
+The package identity is the developer's personal namespace and points to the supplied source repository. It is deliberately independent of the repository used to run the CI workflow.
 
 ## 14. Quality engineering and release evidence
 
