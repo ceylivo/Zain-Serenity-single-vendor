@@ -130,6 +130,7 @@ export default function ReportsPage() {
         .sola-page-reports :global(p),
         .sola-page-reports :global(span),
         .sola-page-reports :global(a) { text-shadow: none; }
+        .sola-page-reports :global(a[href="/api/admin/reports?format=csv"]) { color: var(--st-action-primary-fg); }
         .sola-page-reports :global(.recharts-cartesian-axis-tick-value) { fill: var(--st-muted-ink); }
       `}</style>
       <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-4" data-sola-screen="admin-reports">
