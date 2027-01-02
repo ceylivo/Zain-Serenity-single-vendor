@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import BookingMessages from "@/components/BookingMessages";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import {
   MessageCircle,
   Search,
@@ -222,7 +223,23 @@ export default function MessagesPage() {
           </p>
         )}
 
-        {/* Header */}
+<AdminAtAGlance
+          title="Conversation workload"
+          description="The inbox is reservation-linked; counts update with the loaded reservations and search results."
+          metrics={[
+            { label: "Reservations", value: items.length, detail: "Records available in the inbox" },
+            { label: "Matching", value: filtered.length, detail: "Current search results" },
+            { label: "Pending", value: items.filter((item) => item.status === "pending").length, detail: "Awaiting reservation decision", tone: "attention" },
+            { label: "Confirmed / active", value: items.filter((item) => ["confirmed", "checked_in"].includes(item.status)).length, detail: "Guest stays with active context", tone: "positive" },
+          ]}
+          breakdownTitle="Reservation conversation mix"
+          breakdown={Array.from(new Set(items.map((item) => item.status))).sort().map((status) => ({
+            label: status.replaceAll("_", " "),
+            value: items.filter((item) => item.status === status).length,
+          }))}
+        />
+
+                {/* Header */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest communications
