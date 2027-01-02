@@ -16,8 +16,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/public/draco ./public/draco
 COPY . .
-ARG NEXT_PUBLIC_BASE_URL
-ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
+ARG NEXT_PUBLIC_BASE_URL=http://localhost:3000
+# Build-only placeholders satisfy module-level configuration guards during
+# Next.js compilation. This builder stage is not copied into the runtime image.
+ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL} \
+    MONGODB_URI=mongodb://127.0.0.1:27017/zain-serenity-build \
+    NEXTAUTH_SECRET=build-only-placeholder-not-for-runtime \
+    NEXTAUTH_URL=http://localhost:3000
 RUN npm run build
 
 FROM node:22-bookworm-slim AS runner
