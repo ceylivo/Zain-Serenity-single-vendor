@@ -351,15 +351,9 @@ export default function AdminRooms() {
 {stats && <AdminAtAGlance
           title="Inventory health"
           description="Live room availability and readiness from the existing inventory summary endpoint."
-          metrics={[
-            { label: "Total rooms", value: stats.total, detail: "Rooms in the inventory" },
-            { label: "Available", value: stats.availableRooms, detail: "Ready for booking", tone: "positive" },
-            { label: "Booked now", value: stats.booked, detail: "Currently occupied" },
-            { label: "Needs attention", value: stats.maintenance + stats.inactive, detail: "Maintenance or inactive", tone: stats.maintenance + stats.inactive ? "attention" : "neutral" },
-          ]}
+          metrics={[]}
           breakdownTitle="Room readiness"
           breakdown={[
-            { label: "Active", value: stats.active },
             { label: "Booked", value: stats.booked },
             { label: "Available", value: stats.availableRooms },
             { label: "Maintenance", value: stats.maintenance },
