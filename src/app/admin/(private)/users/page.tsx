@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import {
   Search,
   Trash2,
@@ -460,7 +461,25 @@ export default function AdminUsers() {
           />
         </section>
 
-        {/* Unified filters */}
+<AdminAtAGlance
+          title="Account health"
+          description="Account totals use the server summary; verification and access mix stay visible beside the user list."
+          metrics={[
+            { label: "Registered accounts", value: stats.total, detail: "All matching account records" },
+            { label: "Verified", value: stats.verified, detail: "Email verification complete", tone: "positive" },
+            { label: "Unverified", value: stats.unverified, detail: "May need onboarding follow-up", tone: stats.unverified ? "attention" : "neutral" },
+            { label: "New this month", value: stats.newThisMonth, detail: "Recently created accounts" },
+          ]}
+          breakdownTitle="Account access mix"
+          breakdown={[
+            { label: "Customers", value: stats.customers },
+            { label: "Administrators", value: stats.admins },
+            { label: "Verified", value: stats.verified },
+            { label: "Unverified", value: stats.unverified },
+          ]}
+        />
+
+                {/* Unified filters */}
         <section
           className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
           aria-label="Account filters"
