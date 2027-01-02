@@ -15,7 +15,7 @@
 
 Zain's Serenity is a full-stack, single-property hospitality website and operations application. It connects public room discovery and reservation journeys with the day-to-day work behind a property: booking administration, room readiness, housekeeping, guest communication, payment records, analytics and reporting.
 
-The project is a fictional property showcase and an MIT-licensed software template. It is not a live hotel, booking marketplace or multi-tenant SaaS service. Property stories, photographs, room details, reviews, rates, coordinates, policies and contact information are illustrative until replaced with verified, property-owned information.
+The project is a fictional property showcase and an MIT-licensed software template. A compact [project overview PDF](./README.pdf) is included for sharing. It is not a live hotel, booking marketplace or multi-tenant SaaS service. Property stories, photographs, room details, reviews, rates, coordinates, policies and contact information are illustrative until replaced with verified, property-owned information.
 
 ## Project at a glance
 
@@ -200,7 +200,7 @@ The repository's GitHub Actions quality workflow is the reference for automated 
 | [Developer guide](./docs/DEVELOPER-GUIDE.md), [contribution guide](./docs/CONTRIBUTING.md) and [code of conduct](./docs/CODE-OF-CONDUCT.md) | Working conventions |
 | [Deployment](./docs/DEPLOYMENT.md), [troubleshooting](./docs/TROUBLESHOOTING.md) and [FAQ](./docs/FAQ.md) | Setup and operating guidance |
 | [Roadmap](./docs/ROADMAP.md), [changelog](./docs/CHANGELOG.md) and [idempotency notes](./docs/OPERATIONAL-IDEMPOTENCY.md) | Scope, release notes and operational indexes |
-| [Project README PDF](./README.pdf) and [engineering handbook PDF](./docs/PROJECT-HANDBOOK.pdf) | Shareable document versions |
+| [Project README PDF](./README.pdf) | Shareable document versions |
 | [Full screenshot collection](./serenity-screenshots.pdf) | Existing application screenshots |
 
 ## Adapting the showcase for a real property

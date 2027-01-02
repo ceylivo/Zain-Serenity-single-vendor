@@ -58,7 +58,6 @@ The workflow GIF is an explanatory vector-style sequence, not recorded applicati
 ## PDF references
 
 - [README presentation PDF](../README.pdf)
-- [Project and engineering handbook](./PROJECT-HANDBOOK.pdf)
 - [Application screenshots](../serenity-screenshots.pdf)
 
 ## Reading conventions and capability boundaries
