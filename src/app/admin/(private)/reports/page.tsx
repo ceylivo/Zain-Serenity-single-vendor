@@ -122,6 +122,16 @@ export default function ReportsPage() {
 
   return (
     <DashboardEntryAnimation>
+      <style jsx>{`
+        .sola-page-reports { color: var(--st-forest-ink); }
+        .sola-page-reports :global(h1),
+        .sola-page-reports :global(h2),
+        .sola-page-reports :global(h3),
+        .sola-page-reports :global(p),
+        .sola-page-reports :global(span),
+        .sola-page-reports :global(a) { text-shadow: none; }
+        .sola-page-reports :global(.recharts-cartesian-axis-tick-value) { fill: var(--st-muted-ink); }
+      `}</style>
       <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-5 py-2 sm:py-4" data-sola-screen="admin-reports">
         {error && (
           <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-xs text-[var(--st-forest-ink)]">
