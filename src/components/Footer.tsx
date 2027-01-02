@@ -263,19 +263,23 @@ export default function Footer() {
           </p>
           <a
             className="footer-developer-card"
-            href="https://github.com/zainshah3464/Zain-Serenity"
+            href="https://github.com/zainshah3464"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Designed and developed by Zain Shah. Open the developer's Zain's Serenity GitHub repository."
+            aria-label="GitHub profile"
           >
             <span className="footer-developer-mark" aria-hidden="true">ZS</span>
             <span className="footer-developer-copy">
               <span className="footer-developer-eyebrow">Designed &amp; Developed by</span>
               <strong className="footer-author">Zain Shah</strong>
-              <span className="footer-developer-repo">View developer repository <span aria-hidden="true">↗</span></span>
+              <span className="footer-developer-repo">Open GitHub profile <span aria-hidden="true">↗</span></span>
             </span>
             <span className="footer-developer-arrow" aria-hidden="true">↗</span>
           </a>
+          <div className="footer-developer-links">
+            <a href="https://github.com/zainshah3464/Zain-Serenity" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
+            <a href="mailto:zainshahas110@gmail.com">zainshahas110@gmail.com</a>
+          </div>
         </div>
       </motion.div>
     </motion.footer>
@@ -515,7 +519,11 @@ export default function Footer() {
 @media(prefers-reduced-motion:reduce) {
   .still-footer :where(*,*::before,*::after) { transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
-`}</style>
+`}.still-footer .footer-developer-links { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
+.still-footer .footer-developer-links a { color:rgba(241,239,230,.72); font:10px/1.5 var(--st-mono); text-decoration:none; overflow-wrap:anywhere; transition:color .18s ease; }
+.still-footer .footer-developer-links a:hover,
+.still-footer .footer-developer-links a:focus-visible { color:var(--st-volt-citron); }
+</style>
     </>
   );
 }
