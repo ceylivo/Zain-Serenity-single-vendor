@@ -88,3 +88,104 @@ jobs:
         run: |
           npm audit --json > /tmp/npm-audit.json || true
           node -e "const r=require('/tmp/npm-audit.json'); console.log('Full audit summary:', JSON.stringify(r.metadata?.vulnerabilities||{}));"
+
+  build-documents:
+    name: Build verified project documents
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install document rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc fonts-dejavu-core libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libgdk-pixbuf-2.0-0 libffi8 shared-mime-info
+          python -m pip install --upgrade pip
+          python -m pip install "weasyprint==68.0" "pypdf==5.9.0" "pillow==12.0.0"
+      - name: Generate diagrams, animation and PDFs
+        run: |
+          python scripts/build-project-assets.py
+          python scripts/build-project-docs.py
+          python scripts/verify-project-docs.py dist/project-docs
+      - name: Publish verified documents and visual assets to main
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git fetch origin main
+          CURRENT_MAIN="$(git rev-parse origin/main)"
+          if [ "$CURRENT_MAIN" != "$SOURCE_SHA" ]; then
+            echo "main advanced after validation; this stale build will not publish."
+            exit 0
+          fi
+          cp dist/project-docs/README.pdf README.pdf
+          cp dist/project-docs/docs/PROJECT-HANDBOOK.pdf docs/PROJECT-HANDBOOK.pdf
+          cp dist/project-docs/docs/DEVELOPER-HANDOFF.pdf docs/DEVELOPER-HANDOFF.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.pdf docs/PROJECT-HANDBOOK.pdf docs/DEVELOPER-HANDOFF.pdf docs/assets/*.svg docs/assets/*.gif
+          if git diff --cached --quiet; then
+            echo "Generated documents and diagrams are already current."
+            exit 0
+          fi
+          git commit -m "docs: publish verified handbooks and visual assets"
+          git push origin HEAD:main
+
+  publish-container:
+    name: Publish validated application image to GHCR
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out the validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Authenticate to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate image tags and source metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/ceylivo/zain-serenity-single-vendor
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-,format=short
+          labels: |
+            org.opencontainers.image.title=Zain's Serenity
+            org.opencontainers.image.description=Single-property hospitality experience and property operations application.
+            org.opencontainers.image.source=https://github.com/ceylivo/Zain-Serenity-single-vendor
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Build and publish the validated image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_BASE_URL=${{ vars.NEXT_PUBLIC_BASE_URL }}
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -97,7 +97,7 @@ def build(source: Path, dest: Path, title: str, subtitle: str, eyebrow: str) -> 
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>{escape(title)}</title>
     <style>{CSS}</style></head><body>{cover}<main>{body}</main></body></html>"""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    HTML(string=html, base_url=str(ROOT)).write_pdf(str(dest), presentational_hints=True)
+    HTML(string=html, base_url=str(source.parent)).write_pdf(str(dest), presentational_hints=True)
     print(f"Built {dest.relative_to(OUTPUT)} ({dest.stat().st_size:,} bytes)")
 
 build(ROOT / "README.md", OUTPUT / "README.pdf", "Zain's Serenity", "Hospitality experience. Property operations. One connected application.", "Executive overview")

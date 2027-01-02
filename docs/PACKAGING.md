@@ -15,7 +15,7 @@ The namespace follows the GitHub repository owner because the repository's workf
 
 ## Publishing gate
 
-.github/workflows/publish-container.yml listens for the completed TypeScript, tests, build and security workflow on main. It publishes only when that upstream run succeeded and checks out the exact successful commit SHA. The workflow uses the repository GITHUB_TOKEN with packages: write, adds OCI source metadata and publishes latest plus an immutable commit-specific tag.
+The `publish-container` job in `.github/workflows/quality.yml` depends on the main `validate` job. It only runs after tests, typecheck, lint, dependency audit, production build and browser workflows have all succeeded, and publishes the exact validated commit. The workflow uses the repository GITHUB_TOKEN with packages: write, adds OCI source metadata and publishes latest plus an immutable commit-specific tag.
 
 ## Build and run
 
