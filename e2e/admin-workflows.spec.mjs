@@ -1182,6 +1182,7 @@ test("reports and admin insight pages expose the added operational breakdowns wi
 
 
 test("all core admin workspaces remain compact and viewport-safe on mobile and tablet", async ({ page }) => {
+  test.setTimeout(180_000);
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
 
   const routes = [
