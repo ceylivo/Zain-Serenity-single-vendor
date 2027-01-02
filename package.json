@@ -1,5 +1,5 @@
 {
-  "name": "guesthouse-website-2",
+  "name": "zain-serenity-single-vendor",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,7 +12,9 @@
     "ensure:operational-indexes": "node scripts/ensure-operational-idempotency-indexes.mjs",
     "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.mjs",
     "seed:demo": "node --env-file-if-exists=.env.local scripts/seed-demo.mjs",
-    "postinstall": "node scripts/copy-draco-decoders.mjs"
+    "postinstall": "node scripts/copy-draco-decoders.mjs",
+    "docs:build": "python scripts/build-project-docs.py",
+    "docs:verify": "python scripts/verify-project-docs.py dist/project-docs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",
@@ -45,5 +47,9 @@
   },
   "overrides": {
     "es-toolkit": "1.53.1"
+  },
+  "description": "Single-property hospitality website and property operations application.",
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

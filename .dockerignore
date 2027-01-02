@@ -1,0 +1,24 @@
+# Source control and local build output
+.git
+.github
+.next
+node_modules
+dist
+.vercel
+coverage
+playwright-report
+test-results
+e2e
+tests
+
+# Docs are versioned beside the application, not shipped in the runtime image.
+docs
+*.pdf
+serenity-screenshots.pdf
+README*
+
+# Local-only configuration and logs
+.env*
+!.env.example
+*.log
+.DS_Store

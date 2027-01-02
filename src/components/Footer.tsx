@@ -270,7 +270,7 @@ export default function Footer() {
           >
             <span className="footer-developer-mark" aria-hidden="true">ZS</span>
             <span className="footer-developer-copy">
-              <span className="footer-developer-eyebrow">DESIGNED &amp; DEVELOPED BY</span>
+              <span className="footer-developer-eyebrow">Designed &amp; Developed by</span>
               <strong className="footer-author">Zain Shah</strong>
               <span className="footer-developer-repo">View developer repository <span aria-hidden="true">↗</span></span>
             </span>
