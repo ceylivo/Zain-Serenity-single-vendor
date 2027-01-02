@@ -508,7 +508,15 @@ For new admin routes, keep the route under the protected admin layout, add the n
 
 ### After release
 
-Monitor readiness and application logs without exposing guest data or credentials. Maintain a tested backup and explicit restore owner/cadence; record the package image tag/digest and exact quality-run URL; keep rollback instructions, incident contacts and known limitations available. Preserve the single-property product boundary unless a separate multi-tenant architecture is designed and approved.
+- Monitor the generic readiness endpoint and application availability. Investigate degraded database readiness before treating booking or admin workflows as healthy.
+- Review redacted server errors, SMTP failure rates and configured media-upload failures. Never copy passwords, reset links, guest messages or payment details into shared incident notes.
+- Record the deployed commit, container tag/digest, successful quality-run URL and deployment environment so an issue can be traced to the exact release.
+- Confirm automated database backups and run a restore exercise on a documented schedule. A backup that has never been restored is not proven recovery.
+- Review administrator access when staff roles change, rotate provider credentials when access owners change and remove one-time bootstrap secrets after initial setup.
+- Keep rollback instructions, incident contacts, known limitations and the property owner's operational escalation path available to the people supporting the installation.
+- Revisit analytics consent, event retention and guest-data handling whenever the property's privacy policy or applicable obligations change.
+
+Preserve the single-property product boundary unless a separate multi-tenant architecture is designed, threat-modelled and approved.
 
 ---
 
