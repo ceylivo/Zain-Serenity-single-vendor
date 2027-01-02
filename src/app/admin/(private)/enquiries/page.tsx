@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { useCallback, useEffect, useState } from "react";
 import {
   Inbox,
@@ -185,6 +186,22 @@ export default function EnquiriesPage() {
         data-sola-screen="admin-enquiries"
       >
         {/* Header */}
+        <AdminAtAGlance
+          title="Enquiry pipeline"
+          description="A snapshot of the current inbox, with open follow-ups called out first."
+          metrics={[
+            { label: "Visible enquiries", value: filtered.length, detail: "Current inbox and filter scope" },
+            { label: "New", value: filtered.filter((item) => item.status === "new").length, detail: "Not yet triaged", tone: "attention" },
+            { label: "Qualified", value: filtered.filter((item) => item.status === "qualified").length, detail: "Potentially ready to convert", tone: "positive" },
+            { label: "Closed", value: filtered.filter((item) => item.status === "closed").length, detail: "Follow-up completed" },
+          ]}
+          breakdownTitle="Enquiry stage"
+          breakdown={Object.entries(statusLabels).map(([value, label]) => ({
+            label,
+            value: filtered.filter((item) => item.status === value).length,
+          }))}
+        />
+
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest relationships
