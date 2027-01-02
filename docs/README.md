@@ -57,7 +57,7 @@ This documentation set describes the actual single-property hospitality applicat
 - [Developer Handoff](./DEVELOPER-HANDOFF.pdf)
 - [Existing screenshot collection](../serenity-screenshots.pdf)
 
-The three generated PDFs are built from committed Markdown sources by the successful `build-documents` job in `.github/workflows/quality.yml`. The successful `publish-container` job builds the GHCR image from the same validated commit.. The source Markdown remains authoritative and editable.
+The five SVG diagrams, animated workflow GIF and three PDFs are generated from committed sources by the successful documentation job. The container job is independently gated by the same successful validation run. The source Markdown and diagram generator remain authoritative and editable.
 
 ## Reading conventions
 
