@@ -1,37 +1,47 @@
 # Application Packaging and GitHub Packages
 
-## Registry selection
+## Distribution format
 
-Zain's Serenity is a runnable Next.js application, not a reusable JavaScript module with an exported library API. It is therefore distributed as a Docker/OCI application image in GitHub Container Registry (GHCR), not published to npm as a library. The root package.json remains private to prevent accidental npm publication.
+Zain's Serenity is a runnable Next.js application, not an importable JavaScript library. Its distributable is a Docker/OCI application image in GitHub Container Registry (GHCR). The root `package.json` remains `private: true`; this prevents the application from being mispublished as an npm dependency.
 
-## Image identity
+## Personal package identity
 
-~~~text
-ghcr.io/ceylivo/zain-serenity-single-vendor:latest
-ghcr.io/ceylivo/zain-serenity-single-vendor:sha-<short-commit>
-~~~
+```text
+ghcr.io/zainshah3464/zain-serenity:latest
+ghcr.io/zainshah3464/zain-serenity:sha-<short-commit>
+```
 
-The namespace follows the GitHub repository owner because the repository's workflow publishes the image. The product's developer credit remains Zain Shah and the source link remains the supplied original developer repository.
+The image metadata points to the developer's original source repository:
 
-## Publishing gate
+- Source: https://github.com/zainshah3464/Zain-Serenity
+- Developer: Zain Shah
+- License: MIT
 
-The `publish-container` job in `.github/workflows/quality.yml` depends on the main `validate` job. It only runs after tests, typecheck, lint, dependency audit, production build and browser workflows have all succeeded, and publishes the exact validated commit. The workflow uses the repository GITHUB_TOKEN with packages: write, adds OCI source metadata and publishes latest plus an immutable commit-specific tag.
+The package is published under the developer's personal namespace, not the account that hosts the mirror/build workflow.
+
+## Required Actions credential
+
+The workflow in `.github/workflows/quality.yml` requires a repository Actions secret named `ZAIN_GHCR_TOKEN`. It must be a personal access token created by `zainshah3464` with the minimum `write:packages` permission. Add it in repository Settings → Secrets and variables → Actions → New repository secret. The token is used only by the container publish job; it is never written to the repository, image, logs or PDF.
+
+The publish job runs only for a push to `main` and only after the exact commit passes unit tests, type-checking, lint, dependency audit, production build and Playwright browser tests. It authenticates as `zainshah3464` and pushes both `latest` and a short-SHA immutable tag. It includes an SBOM and OCI source/revision/license metadata.
+
+A missing or insufficient `ZAIN_GHCR_TOKEN` must fail the publish step visibly; do not silently fall back to a different account namespace.
 
 ## Build and run
 
-~~~bash
-docker pull ghcr.io/ceylivo/zain-serenity-single-vendor:latest
-docker run --env-file .env -p 3000:3000 ghcr.io/ceylivo/zain-serenity-single-vendor:latest
-~~~
+```bash
+docker pull ghcr.io/zainshah3464/zain-serenity:latest
+docker run --env-file .env -p 3000:3000 ghcr.io/zainshah3464/zain-serenity:latest
+```
 
-The image contains the web application only. MongoDB and optional SMTP, Cloudinary, Google OAuth and GA4 services remain separately configured. Supply MONGODB_URI, NEXTAUTH_SECRET and NEXTAUTH_URL at runtime. NEXT_PUBLIC_BASE_URL is a public build-time setting; build a property-specific image with the correct canonical origin when required.
+The image contains the web application only. MongoDB, SMTP, Cloudinary, Google OAuth and GA4 remain external services. Supply `MONGODB_URI`, `NEXTAUTH_SECRET` and `NEXTAUTH_URL` at runtime. `NEXT_PUBLIC_BASE_URL` is embedded at build time because it is a public canonical-origin setting; build a property-specific image with the correct origin.
+
+The builder stage supplies non-secret placeholder values for required server environment checks so the Next.js build can complete. Those values are not copied into the final runtime stage. The runtime container runs as a non-root user and uses Next.js standalone output plus local Draco decoder assets.
 
 ## Visibility and access
 
-The Dockerfile includes the org.opencontainers.image.source label so GitHub can associate the package with this repository. Publishing through the repository workflow with GITHUB_TOKEN also links the package to the source repository.
-
-On first publication, GHCR commonly creates the package as private. Confirm package visibility and inherited repository access in the package settings. To allow public pulls, change the package visibility to Public after the first successful publish. Public GHCR images can be pulled anonymously; private images require an authorized registry token.
+New GHCR packages may be private by default. After the first successful publication, open the package page under the developer's GitHub profile, inspect package settings and explicitly switch visibility to Public when anonymous pulls are intended. Private images require an authenticated registry login.
 
 ## Why not npm?
 
-This application has no documented importable library entry point or package API. The npm package is intentionally private. Publishing its package.json as a public module would misrepresent the deliverable and encourage consumers to install an application as a dependency.
+There is no published library entry point or supported package import API. Publishing the app's root package as a public npm module would misrepresent an application deployment as a reusable dependency.
