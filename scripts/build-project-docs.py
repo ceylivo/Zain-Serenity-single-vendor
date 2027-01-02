@@ -76,19 +76,19 @@ def build(source: Path, dest: Path, title: str, subtitle: str, eyebrow: str, inc
     # Strip the source H1 from the PDF body because the cover already carries
     # the document title. This also prevents a duplicate Pandoc title block.
     markdown = source.read_text(encoding="utf-8")
-    markdown = re.sub(r"\\A#\\s+[^\\n]+\\n+", "", markdown, count=1)
+    markdown = re.sub(r"\A#\s+[^\n]+\n+", "", markdown, count=1)
     if source.name == "README.md":
         # The cover already contains author/source/license; avoid an orphaned
         # final credits page in the executive PDF.
         markdown = re.sub(
-            r"\\n## Developer, source and license\\b.*\\Z", "", markdown, flags=re.S
+            r"\n## Developer, source and license\b.*\Z", "", markdown, flags=re.S
         )
     pandoc_args.extend(["--metadata", f"title={title}", "-"])
     converted = subprocess.run(
         pandoc_args, input=markdown, cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout
     converted = re.sub(
-        r"<header id=\\"title-block-header\\">.*?</header>\\s*",
+        r'<header id="title-block-header">.*?</header>\s*',
         "", converted, count=1, flags=re.I | re.S
     )
     body_match = re.search(r"<body[^>]*>(.*?)</body>", converted, flags=re.I | re.S)
