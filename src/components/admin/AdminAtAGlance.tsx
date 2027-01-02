@@ -16,20 +16,19 @@ type Breakdown = {
 export default function AdminAtAGlance({
   title = "At a glance",
   description = "A live summary of the records currently loaded in this workspace.",
-  metrics,
+  metrics = [],
   breakdown,
   breakdownTitle = "Operational mix",
 }: {
   title?: string;
   description?: string;
-  metrics: Metric[];
+  metrics?: Metric[];
   breakdown?: Breakdown[];
   breakdownTitle?: string;
 }) {
   const rows = (breakdown ?? []).filter(
     (item) => Number.isFinite(item.value) && item.value >= 0
   );
-  const maximum = Math.max(1, ...rows.map((item) => item.value));
   const total = rows.reduce((sum, item) => sum + item.value, 0);
 
   return (
@@ -49,7 +48,7 @@ export default function AdminAtAGlance({
         </span>
       </div>
 
-      <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      {metrics.length > 0 && <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {metrics.slice(0, 4).map((metric) => (
           <article
             key={metric.label}
@@ -77,7 +76,7 @@ export default function AdminAtAGlance({
             </p>
           </article>
         ))}
-      </div>
+      </div>}
 
       {rows.length > 0 && (
         <article className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3.5 py-3.5 shadow-[var(--st-shadow-sm)] sm:rounded-2xl sm:px-4 sm:py-4">
