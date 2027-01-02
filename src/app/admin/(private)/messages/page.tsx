@@ -223,21 +223,7 @@ export default function MessagesPage() {
           </p>
         )}
 
-<AdminAtAGlance
-          title="Conversation workload"
-          description="The inbox is reservation-linked; counts update with the loaded reservations and search results."
-          metrics={[
-            { label: "Reservations", value: items.length, detail: "Records available in the inbox" },
-            { label: "Matching", value: filtered.length, detail: "Current search results" },
-            { label: "Pending", value: items.filter((item) => item.status === "pending").length, detail: "Awaiting reservation decision", tone: "attention" },
-            { label: "Confirmed / active", value: items.filter((item) => ["confirmed", "checked_in"].includes(item.status)).length, detail: "Guest stays with active context", tone: "positive" },
-          ]}
-          breakdownTitle="Reservation conversation mix"
-          breakdown={Array.from(new Set(items.map((item) => item.status))).sort().map((status) => ({
-            label: status.replaceAll("_", " "),
-            value: items.filter((item) => item.status === status).length,
-          }))}
-        />
+
 
                 {/* Header */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
@@ -255,6 +241,22 @@ export default function MessagesPage() {
             Private conversations stay attached to their reservation.
           </p>
         </header>
+
+        <AdminAtAGlance
+          title="Conversation workload"
+          description="The inbox is reservation-linked; counts update with the loaded reservations and search results."
+          metrics={[
+            { label: "Reservations", value: items.length, detail: "Records available in the inbox" },
+            { label: "Matching", value: filtered.length, detail: "Current search results" },
+            { label: "Pending", value: items.filter((item) => item.status === "pending").length, detail: "Awaiting reservation decision", tone: "attention" },
+            { label: "Confirmed / active", value: items.filter((item) => ["confirmed", "checked_in"].includes(item.status)).length, detail: "Guest stays with active context", tone: "positive" },
+          ]}
+          breakdownTitle="Reservation conversation mix"
+          breakdown={Array.from(new Set(items.map((item) => item.status))).sort().map((status) => ({
+            label: status.replaceAll("_", " "),
+            value: items.filter((item) => item.status === status).length,
+          }))}
+        />
 
         {/* Inbox layout */}
         <div className="inbox-layout grid gap-0 overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] lg:grid-cols-[minmax(260px,340px)_1fr]">
