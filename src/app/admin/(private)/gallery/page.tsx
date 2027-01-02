@@ -413,21 +413,7 @@ export default function AdminGallery() {
         )}
 
         {/* Header */}
-<AdminAtAGlance
-          title="Media library"
-          description="Asset counts reflect the images currently stored in this property gallery."
-          metrics={[
-            { label: "Total assets", value: stats.total, detail: "Images in the media library" },
-            { label: "Featured", value: stats.featured, detail: "Highlighted for discovery" },
-            { label: "Room imagery", value: stats.rooms, detail: "Attached to room presentation" },
-            { label: "Other categories", value: Math.max(0, stats.total - stats.featured - stats.rooms), detail: "Amenities, exterior and more" },
-          ]}
-          breakdownTitle="Gallery categories"
-          breakdown={CATEGORIES.map((category) => ({
-            label: category.charAt(0).toUpperCase() + category.slice(1),
-            value: images.filter((image) => image.category === category).length,
-          }))}
-        />
+
 
                 <header className="admin-header flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-5">
           <div>
@@ -503,6 +489,22 @@ export default function AdminGallery() {
             </button>
           </div>
         </header>
+
+        <AdminAtAGlance
+          title="Media library"
+          description="Asset counts reflect the images currently stored in this property gallery."
+          metrics={[
+            { label: "Total assets", value: stats.total, detail: "Images in the media library" },
+            { label: "Featured", value: stats.featured, detail: "Highlighted for discovery" },
+            { label: "Room imagery", value: stats.rooms, detail: "Attached to room presentation" },
+            { label: "Other categories", value: Math.max(0, stats.total - stats.featured - stats.rooms), detail: "Amenities, exterior and more" },
+          ]}
+          breakdownTitle="Gallery categories"
+          breakdown={CATEGORIES.map((category) => ({
+            label: category.charAt(0).toUpperCase() + category.slice(1),
+            value: images.filter((image) => image.category === category).length,
+          }))}
+        />
 
         {/* Upload card */}
         <section
