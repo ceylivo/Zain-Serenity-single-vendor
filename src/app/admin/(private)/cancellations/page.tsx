@@ -280,6 +280,12 @@ export default function CancellationRequestsPage() {
             { label: "Unique rooms", value: new Set(items.map((item) => item.roomName)).size, detail: "Rooms represented in this queue" },
             { label: "Guest contacts", value: items.filter((item) => Boolean(item.guest?.email)).length, detail: "Requests with an email contact" },
           ]}
+          breakdownTitle="Request age"
+          breakdown={[
+            { label: "Last 24 hours", value: items.filter((item) => Date.now() - new Date(item.cancellationRequest.requestedAt).getTime() <= 86_400_000).length },
+            { label: "1–7 days", value: items.filter((item) => { const age = Date.now() - new Date(item.cancellationRequest.requestedAt).getTime(); return age > 86_400_000 && age <= 7 * 86_400_000; }).length },
+            { label: "Over 7 days", value: items.filter((item) => Date.now() - new Date(item.cancellationRequest.requestedAt).getTime() > 7 * 86_400_000).length },
+          ]}
         />
 
         {/* Request list                                                  */}
