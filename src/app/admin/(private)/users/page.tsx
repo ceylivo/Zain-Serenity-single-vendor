@@ -464,18 +464,12 @@ export default function AdminUsers() {
 <AdminAtAGlance
           title="Account health"
           description="Account totals use the server summary; verification and access mix stay visible beside the user list."
-          metrics={[
-            { label: "Registered accounts", value: stats.total, detail: "All matching account records" },
-            { label: "Verified", value: stats.verified, detail: "Email verification complete", tone: "positive" },
-            { label: "Unverified", value: stats.unverified, detail: "May need onboarding follow-up", tone: stats.unverified ? "attention" : "neutral" },
-            { label: "New this month", value: stats.newThisMonth, detail: "Recently created accounts" },
-          ]}
+          metrics={[]}
           breakdownTitle="Account access mix"
           breakdown={[
             { label: "Customers", value: stats.customers },
             { label: "Administrators", value: stats.admins },
-            { label: "Verified", value: stats.verified },
-            { label: "Unverified", value: stats.unverified },
+
           ]}
         />
 
