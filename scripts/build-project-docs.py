@@ -73,10 +73,24 @@ def build(source: Path, dest: Path, title: str, subtitle: str, eyebrow: str, inc
     pandoc_args = ["pandoc", "--from=gfm+pipe_tables", "--to=html5", "--standalone"]
     if include_toc:
         pandoc_args.extend(["--toc", "--toc-depth=3"])
-    pandoc_args.extend(["--metadata", f"title={title}", str(source)])
+    # Strip the source H1 from the PDF body because the cover already carries
+    # the document title. This also prevents a duplicate Pandoc title block.
+    markdown = source.read_text(encoding="utf-8")
+    markdown = re.sub(r"\\A#\\s+[^\\n]+\\n+", "", markdown, count=1)
+    if source.name == "README.md":
+        # The cover already contains author/source/license; avoid an orphaned
+        # final credits page in the executive PDF.
+        markdown = re.sub(
+            r"\\n## Developer, source and license\\b.*\\Z", "", markdown, flags=re.S
+        )
+    pandoc_args.extend(["--metadata", f"title={title}", "-"])
     converted = subprocess.run(
-        pandoc_args, cwd=ROOT, check=True, capture_output=True, text=True,
+        pandoc_args, input=markdown, cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout
+    converted = re.sub(
+        r"<header id=\\"title-block-header\\">.*?</header>\\s*",
+        "", converted, count=1, flags=re.I | re.S
+    )
     body_match = re.search(r"<body[^>]*>(.*?)</body>", converted, flags=re.I | re.S)
     if not body_match:
         raise RuntimeError(f"Pandoc did not produce a body for {source}")
