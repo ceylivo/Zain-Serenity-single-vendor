@@ -282,6 +282,21 @@ export default function ReviewModerationPage() {
         data-sola-screen="admin-reviews"
       >
         {/* Header */}
+        
+
+        <header className="admin-header border-b border-[var(--st-line)] pb-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
+            Guest experience
+          </p>
+          <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
+            Review moderation
+          </h1>
+          <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--st-muted-ink)]">
+            Review guest-submitted feedback before it appears publicly. Every
+            moderation decision is recorded in Activity History.
+          </p>
+        </header>
+
         <AdminAtAGlance
           title="Moderation snapshot"
           description="The total reflects the selected moderation queue; rating distribution uses the records loaded on this page."
@@ -297,19 +312,6 @@ export default function ReviewModerationPage() {
             value: reviews.filter((review) => review.rating === rating).length,
           }))}
         />
-
-        <header className="admin-header border-b border-[var(--st-line)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
-            Guest experience
-          </p>
-          <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
-            Review moderation
-          </h1>
-          <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--st-muted-ink)]">
-            Review guest-submitted feedback before it appears publicly. Every
-            moderation decision is recorded in Activity History.
-          </p>
-        </header>
 
         {/* Toolbar */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
