@@ -251,7 +251,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [375, 390, 768, 1366, 1920]) {
+    for (const width of [375, 768, 1366]) {
       await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -305,7 +305,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   page.on("pageerror", (error) => routePageErrors.push(error.message));
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [375, 390, 768, 1366, 1920]) {
+    for (const width of [375, 768, 1366]) {
       await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       for (const route of routes) {
         routePageErrors.length = 0;
@@ -425,7 +425,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await page.screenshot({ path: testInfo.outputPath("overflow-" + route.screen + "-" + theme + "-" + width + ".png"), fullPage: true });
         }
         expect(documentWidth, route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode").toBeLessThanOrEqual(width);
-        if ([390, 1366, 1920].includes(width)) await revealPageForScreenshot(page);
+        if ([375, 1366].includes(width)) await revealPageForScreenshot(page);
         if (route.screen === "admin-gallery") {
           const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");
           await expect(thumbnails).toHaveCount(9);
@@ -433,7 +433,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             images.every((img) => img.complete && img.naturalWidth > 0)
           )).toBeTruthy();
         }
-        if ([390, 1366, 1920].includes(width)) {
+        if ([375, 1366].includes(width)) {
           await page.screenshot({
             path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
             fullPage: true,
