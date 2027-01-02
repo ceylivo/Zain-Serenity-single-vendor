@@ -358,7 +358,6 @@ export default function AdminRooms() {
             { label: "Available", value: stats.availableRooms },
             { label: "Maintenance", value: stats.maintenance },
             { label: "Inactive", value: stats.inactive },
-            { label: "Featured", value: stats.featured },
           ]}
         />}
 
