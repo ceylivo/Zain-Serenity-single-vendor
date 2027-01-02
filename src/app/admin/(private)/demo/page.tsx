@@ -34,6 +34,9 @@ const journey = [
 export default function DemoGuidePage() {
   return (
     <div className="page admin-route sola-page-demo mx-auto w-full max-w-[1480px] min-w-0 space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-4" data-sola-screen="admin-demo">
+      <style jsx>{`
+        .sola-page-demo :global(a[href="/admin/overview"]) { color: var(--st-action-primary-fg); }
+      `}</style>
       <header className="relative isolate overflow-hidden rounded-[26px] border border-[var(--st-line)] bg-[var(--st-deep-forest)] text-[#F1EFE6] shadow-[var(--st-shadow-sm)]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 -z-10 h-72 w-72 rounded-full border border-[#A8B2A4]/20 shadow-[0_0_0_28px_rgba(168,178,164,.045),0_0_0_64px_rgba(168,178,164,.035)]" />
         <div className="grid gap-7 p-5 sm:p-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)] xl:items-center xl:p-10">
