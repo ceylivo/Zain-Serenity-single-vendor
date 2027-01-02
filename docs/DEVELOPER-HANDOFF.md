@@ -148,11 +148,11 @@ A route screenshot artifact does not prove that the overall quality workflow suc
 The application is distributed as a Docker/OCI image, not as an npm library. After the main quality workflow succeeds, the container workflow publishes:
 
 ~~~bash
-docker pull ghcr.io/ceylivo/zain-serenity-single-vendor:latest
-docker run --env-file .env -p 3000:3000 ghcr.io/ceylivo/zain-serenity-single-vendor:latest
+docker pull ghcr.io/zainshah3464/zain-serenity:latest
+docker run --env-file .env -p 3000:3000 ghcr.io/zainshah3464/zain-serenity:latest
 ~~~
 
-The image contains the Next.js application only. MongoDB and runtime secrets are external. The image is tagged latest and with a commit-specific immutable tag. NEXT_PUBLIC_BASE_URL is a public build-time value, so build a property-specific image with the correct canonical origin when required. GHCR visibility must be reviewed in package settings after first publication.
+The image contains the Next.js application only. MongoDB and runtime secrets are external. The image is tagged `latest` and with a commit-specific immutable tag. NEXT_PUBLIC_BASE_URL is a public build-time value, so build a property-specific image with the correct canonical origin when required. The publish workflow uses the `ZAIN_GHCR_TOKEN` Actions secret (personal token with `write:packages`) to publish under `zainshah3464`; confirm package visibility in settings after first publication.
 
 ## 10. Final handoff ownership
 
