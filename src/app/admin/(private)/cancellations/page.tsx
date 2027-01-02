@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -270,6 +271,17 @@ export default function CancellationRequestsPage() {
         </aside>
 
         {/* ------------------------------------------------------------ */}
+        <AdminAtAGlance
+          title="Cancellation queue"
+          description="Every record shown here is awaiting an explicit approval or decline decision."
+          metrics={[
+            { label: "Requests waiting", value: items.length, detail: "Open cancellation requests", tone: items.length ? "attention" : "positive" },
+            { label: "Latest request", value: items.length ? new Date(items[0].cancellationRequest.requestedAt).toLocaleDateString() : "—", detail: "Most recent request date" },
+            { label: "Unique rooms", value: new Set(items.map((item) => item.roomName)).size, detail: "Rooms represented in this queue" },
+            { label: "Guest contacts", value: items.filter((item) => Boolean(item.guest?.email)).length, detail: "Requests with an email contact" },
+          ]}
+        />
+
         {/* Request list                                                  */}
         {/* ------------------------------------------------------------ */}
         {items.length === 0 ? (
