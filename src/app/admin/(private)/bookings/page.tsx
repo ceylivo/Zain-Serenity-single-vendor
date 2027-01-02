@@ -334,21 +334,7 @@ export default function AdminBookings() {
         )}
 
         {/* Header */}
-        <AdminAtAGlance
-          title="Reservation pulse"
-          description="Counts are based on the reservations loaded in this workspace and respond to the active filters."
-          metrics={[
-            { label: "Matching stays", value: filtered.length, detail: "Current search and date scope" },
-            { label: "Awaiting review", value: filtered.filter((booking) => booking.status === "pending").length, detail: "Need a confirmation decision", tone: "attention" },
-            { label: "Confirmed", value: filtered.filter((booking) => booking.status === "confirmed").length, detail: "Ready for arrival planning", tone: "positive" },
-            { label: "In-house", value: filtered.filter((booking) => booking.status === "checked_in").length, detail: "Guests currently checked in" },
-          ]}
-          breakdownTitle="Reservation status"
-          breakdown={STATUS_OPTIONS.filter((option) => option.value !== "all").map((option) => ({
-            label: option.label,
-            value: filtered.filter((booking) => booking.status === option.value).length,
-          }))}
-        />
+        
 
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
@@ -387,6 +373,22 @@ export default function AdminBookings() {
             </button>
           </div>
         </header>
+
+        <AdminAtAGlance
+          title="Reservation pulse"
+          description="Counts are based on the reservations loaded in this workspace and respond to the active filters."
+          metrics={[
+            { label: "Matching stays", value: filtered.length, detail: "Current search and date scope" },
+            { label: "Awaiting review", value: filtered.filter((booking) => booking.status === "pending").length, detail: "Need a confirmation decision", tone: "attention" },
+            { label: "Confirmed", value: filtered.filter((booking) => booking.status === "confirmed").length, detail: "Ready for arrival planning", tone: "positive" },
+            { label: "In-house", value: filtered.filter((booking) => booking.status === "checked_in").length, detail: "Guests currently checked in" },
+          ]}
+          breakdownTitle="Reservation status"
+          breakdown={STATUS_OPTIONS.filter((option) => option.value !== "all").map((option) => ({
+            label: option.label,
+            value: filtered.filter((booking) => booking.status === option.value).length,
+          }))}
+        />
 
         {/* Filters — single unified panel; adapts to screen */}
         <section
