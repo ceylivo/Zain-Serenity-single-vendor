@@ -132,7 +132,7 @@ export default function ReportsPage() {
         .sola-page-reports :global(a) { text-shadow: none; }
         .sola-page-reports :global(.recharts-cartesian-axis-tick-value) { fill: var(--st-muted-ink); }
       `}</style>
-      <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-5 py-2 sm:py-4" data-sola-screen="admin-reports">
+      <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-4" data-sola-screen="admin-reports">
         {error && (
           <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-xs text-[var(--st-forest-ink)]">
             {error}
