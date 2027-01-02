@@ -1,89 +1,69 @@
 # API Reference
 
-All endpoints are Next.js App Router route handlers under `src/app/api`. Use same-origin HTTP requests and the application's NextAuth session. Responses that include personal, financial or operational data are private and must not be cached publicly.
+All routes are Next.js App Router handlers under `src/app/api`. They are same-origin application endpoints, not a separately deployed API product. Private responses must not be publicly cached.
 
-## Guest and public endpoints
+## Public and guest routes
 
-| Method | Route | Purpose | Access |
-| --- | --- | --- | --- |
-| GET | `/api/health` | Readiness probe | Public, non-sensitive |
-| GET | `/api/rooms` | Public room catalogue/search | Public |
-| GET | `/api/rooms/:id` | Active room details | Public |
-| GET / POST | `/api/bookings` | List own reservations / create a reservation | Signed-in guest |
-| GET | `/api/bookings/:id` | Read a minimal detail DTO for one reservation | Reservation owner |
-| POST | `/api/bookings/:id/cancellation` | Request cancellation | Reservation owner |
-| GET | `/api/bookings/:id/invoice` | Download invoice PDF | Reservation owner or admin |
-| GET / POST | `/api/bookings/:id/messages` | Read/send booking conversation messages | Reservation owner or admin |
-| POST | `/api/contact` | Save enquiry and attempt an SMTP notification | Public, rate-limited |
-| POST | `/api/newsletter` | Store newsletter opt-in | Public |
-| POST | `/api/analytics/events` | Ingest consented first-party events | Public, consent cookie required, rate-limited |
-| GET | `/api/property-settings` | Public-safe property configuration | Public |
-| GET | `/api/gallery` | Public gallery items | Public |
-| GET / POST | `/api/reviews` | Approved reviews / authenticated review submission | Public read; guest create |
+| Method | Route | Purpose / access |
+|---|---|---|
+| GET | `/api/health` | Generic readiness response |
+| GET | `/api/rooms` | Public room catalogue/search |
+| GET | `/api/rooms/:id` | Public room detail |
+| GET | `/api/property-settings` | Public-safe property settings |
+| GET | `/api/gallery` | Public gallery content |
+| GET | `/api/reviews` | Approved public reviews |
+| POST | `/api/reviews` | Submit review; authenticated guest |
+| GET / POST | `/api/bookings` | List own bookings / create booking; authenticated guest |
+| GET | `/api/bookings/:id` | Read own booking; owner check |
+| POST | `/api/bookings/:id/cancellation` | Request cancellation; owner check |
+| GET | `/api/bookings/:id/invoice` | Download invoice; owner or admin |
+| GET / POST | `/api/bookings/:id/messages` | Read/send booking conversation; owner or admin |
+| POST | `/api/contact` | Persist contact enquiry and attempt notification; rate-limited |
+| POST | `/api/newsletter` | Store newsletter opt-in |
+| POST | `/api/analytics/events` | Ingest consented first-party events |
+| POST | `/api/auth/register` | Register account |
+| GET | `/api/auth/verify` | Verify account token |
+| POST | `/api/auth/forgot-password` | Request password reset |
+| POST | `/api/auth/reset-password` | Reset password |
+| NextAuth handlers | `/api/auth/[...nextauth]` | Session and provider callbacks |
 
-### Analytics event example
+## Admin routes
 
-```http
-POST /api/analytics/events
-Content-Type: application/json
-Cookie: analytics_consent=accepted
-```
-
-```json
-{
-  "visitorId": "6e26b3cfd4e34d1896ffb3dc2cf3df88",
-  "sessionId": "a71ce94087e84eeb9e5bcd2ec7a4d892",
-  "eventName": "booking_started",
-  "path": "/booking",
-  "title": "Make a reservation",
-  "referrer": "https://example.test/rooms/ocean-suite",
-  "properties": { "roomId": "room-identifier", "currency": "USD" }
-}
-```
-
-The client must accept optional analytics before an event is persisted. The server enforces the same consent cookie. Event names are allow-listed by `src/models/AnalyticsEvent.ts`; query strings, fragments, API routes and admin routes are rejected. Custom properties are allow-listed by `src/lib/analyticsProperties.ts`. Never include names, emails, phone numbers, passwords, special requests or message bodies.
-
-## Admin endpoints
+Every admin endpoint checks the administrator session in its handler. The private layout is a navigation and presentation boundary, not a substitute for API authorization.
 
 | Method | Route | Purpose |
-| --- | --- | --- |
-| GET | `/api/admin/analytics?range=7d` | Event/session metrics, trends, top pages, referrers and device mix |
-| GET | `/api/admin/visitors?range=30d&limit=50` | Recent pseudonymous session summaries |
-| GET | `/api/admin/reports` | 30-day booking, recorded-payment, enquiry and traffic summary |
-| GET | `/api/admin/reports?format=csv` | Download the current report as CSV |
-| GET | `/api/admin/emails?page=1&limit=25&status=failed&q=` | Paginated SMTP activity log |
-| GET / POST | `/api/admin/payments` | View ledgers / record offline payment or externally arranged refund |
-| GET | `/api/admin/bookings/:id` | Detailed booking, guest, room and payment-ledger data |
-| PATCH | `/api/admin/bookings/:id` | Apply an allowed booking lifecycle transition |
-| GET | `/api/admin/audit-logs` | View administrative activity |
-| GET / POST / PATCH | `/api/admin/enquiries` | Manage contact enquiries and follow-up |
-| GET / POST / PATCH | `/api/admin/housekeeping` | Manage tasks and maintenance status |
-| GET / POST / PATCH / DELETE | `/api/admin/rooms` and `/api/admin/rooms/:id` | Room administration |
-| GET / POST / PATCH | `/api/admin/settings` | Property settings administration |
+|---|---|---|
+| GET | `/api/admin/analytics` | Event/session aggregates and traffic summaries |
+| GET | `/api/admin/audit-logs` | Administrative activity |
+| GET / PATCH | `/api/admin/bookings/:id` | Read detail / apply allowed status transition |
+| GET | `/api/admin/bookings/export` | Export bookings |
+| GET / PATCH | `/api/admin/cancellations` | List / review cancellation requests |
+| GET | `/api/admin/dashboard` | Dashboard data |
+| GET | `/api/admin/overview` | Consolidated operational overview |
+| GET | `/api/admin/stats` | Admin statistics |
+| GET | `/api/admin/emails` | Paginated SMTP activity |
+| GET / PATCH | `/api/admin/enquiries` | List / update enquiries |
+| GET / POST | `/api/admin/gallery` | List / add gallery items |
+| PATCH / DELETE | `/api/admin/gallery/:id` | Update / delete gallery item |
+| GET / POST / PATCH | `/api/admin/housekeeping` | List / create / update housekeeping tasks |
+| GET | `/api/admin/visitors` | Pseudonymous visitor/session summaries |
+| GET | `/api/admin/reports` | Operational report; supports CSV response |
+| GET / POST | `/api/admin/payments` | Read / record manual ledger transactions |
+| GET / PATCH | `/api/admin/reviews` | List / moderate reviews |
+| GET / POST | `/api/admin/rooms` | List / create rooms |
+| GET / PUT / PATCH / DELETE | `/api/admin/rooms/:id` | Read / replace / update / delete room |
+| GET | `/api/admin/rooms/stats` | Room statistics |
+| PATCH | `/api/admin/settings` | Update property settings |
+| POST | `/api/admin/upload` | Upload configured media |
+| GET | `/api/admin/users` | List users |
+| PATCH / DELETE | `/api/admin/users/:id` | Update / delete user |
+| POST | `/api/admin/verify-user` | Admin-assisted user verification |
 
-Admin routes require an active NextAuth session with the admin role. Navigation visibility is not an authorization check; each API route must enforce its own access.
+## Reservation request principles
 
-### Record an offline payment
+The guest booking endpoint expects a room identifier, check-in/check-out values, guest/child counts and optional add-on identifiers. The server validates the request, loads room and property settings, acquires a short atomic per-room lease, checks capacity and overlapping reservations, calculates the price and stores the resulting price snapshot. Browser-submitted totals are not authoritative.
 
-```http
-POST /api/admin/payments
-Content-Type: application/json
-```
-
-```json
-{
-  "bookingId": "mongo-booking-id",
-  "type": "payment",
-  "amount": 125.00,
-  "method": "bank_transfer",
-  "reference": "BANK-REFERENCE",
-  "notes": "Recorded by front desk"
-}
-```
-
-Allowed methods: `cash`, `bank_transfer`, `card_terminal`, `other`. A refund entry must not exceed the net recorded paid amount. It records an external transaction only; no card charge or transfer is initiated.
-
-### Send a booking message
+## Message example
 
 ```http
 POST /api/bookings/:id/messages
@@ -94,16 +74,32 @@ Content-Type: application/json
 { "message": "Could you confirm the arrival time?" }
 ```
 
-Messages are scoped to the booking owner or admin, bounded in length and rate-limited. The complete message remains in the conversation collection; email is a notification only.
+The handler checks booking ownership or admin role and bounds the message input. The conversation record is separate from email delivery metadata.
 
-## Authentication endpoints
+## Manual payment ledger boundary
 
-NextAuth manages sessions through `/api/auth/[...nextauth]`. Registration, verification, forgot-password and reset-password handlers live under `/api/auth`. Use the existing UI for these flows so session/CSRF handling and generic user-facing responses remain consistent.
+```http
+POST /api/admin/payments
+Content-Type: application/json
+```
 
-## Operational response guidance
+```json
+{
+  "bookingId": "mongo-booking-id",
+  "type": "payment",
+  "amount": 125,
+  "method": "bank_transfer",
+  "reference": "BANK-REFERENCE",
+  "notes": "Recorded by front desk"
+}
+```
 
-- Use `Cache-Control: no-store` or private caching for authenticated/financial responses.
-- Treat MongoDB ObjectIds as opaque identifiers and validate them at route boundaries.
-- Validate role, ownership, status transition, amount and page size on the server.
-- A 202 contact response means the enquiry was accepted; its email notification may independently fail.
-- Never expose exception internals, SMTP secrets, analytics digests or token hashes in an API response.
+This records an externally performed transaction. It does not charge a card, initiate a transfer, call a payment processor or issue a refund.
+
+## Response and security guidance
+
+- Authenticate the actor and verify booking ownership or admin role on the server.
+- Validate identifiers, status transitions, dates, amounts, pagination and request sizes.
+- Use explicit DTOs/projections and private/no-store cache headers for sensitive data.
+- Never expose exception internals, SMTP secrets, token hashes or private analytics digests.
+- A saved enquiry or booking change is not proof that an email reached the guest's inbox.

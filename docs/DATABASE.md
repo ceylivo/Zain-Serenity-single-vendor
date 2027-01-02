@@ -1,60 +1,63 @@
 # Database Guide
 
-The application uses MongoDB with Mongoose. A single application installation is configured for one property and one database. Reuse the shared connection helper in `src/lib/dbConnect.ts`; do not create a new Mongoose connection in individual components or route handlers.
+The application uses MongoDB through Mongoose. One installation represents one property and one configured database. Reuse `src/lib/dbConnect.ts`; route handlers and components must not create independent connections.
 
-## Domain collections
+## Domain models
 
-| Model | Responsibility | Important relationships |
-| --- | --- | --- |
-| `User` | Guest/admin account, verification and password-reset metadata | Referenced by bookings, reviews, messages and audit records |
-| `Room` | Room catalogue, capacity, pricing, amenities, images and availability status | Referenced by bookings, reviews, gallery/housekeeping workflows |
-| `Booking` | Stay dates, guests, special requests, price snapshot, lifecycle and cancellation request | References user and room IDs |
-| `PropertySettings` | Property branding, contact, currency, tax, time zone, check-in/out, cancellation policy and add-ons | Singleton-style `default` settings record |
-| `Review` | Guest rating and moderated public comment | References guest and room |
-| `GalleryImage` | Managed gallery content and media metadata | Independent content collection |
-| `HousekeepingTask` | Task status, assignee, due date and room-maintenance transition state | References room and updating admin |
-| `Enquiry` | Persistent website contact submission, subject and follow-up workflow | Independent lead record |
-| `NewsletterSubscriber` | Email opt-in, consent and subscription state | Independent consent record |
-| `AdminAuditLog` | Actor, action, entity, timestamp, summary and bounded metadata | References actor/entity identifiers |
-| `RateLimitCounter` | Shared fixed-window throttles and expiry | Key/window unique index |
-| `AnalyticsEvent` | Pseudonymous visitor/session event and safe page/device metadata | Session and visitor IDs are pseudonymous |
-| `EmailLog` | Recipient, subject, template, SMTP status and safe error summary | Optional booking/actor IDs |
-| `PaymentLedger` | One per-booking ledger, totals and transaction entries | Unique bookingId |
-| `BookingMessage` | Private conversation message, sender role and read timestamp | Booking, room and guest IDs |
+The current source tree contains 15 domain models:
 
-## Important indexes and retention
+| Model | Responsibility |
+|---|---|
+| `User` | Guest/admin account, verification and password-reset metadata |
+| `Room` | Room inventory, capacity, rates, amenities, images and availability |
+| `Booking` | Stay dates, guest counts, price snapshot, lifecycle and cancellation request |
+| `PropertySettings` | Branding, contact, currency, tax, timezone, check-in/out and add-ons |
+| `Review` | Guest feedback and moderation state |
+| `GalleryImage` | Managed gallery media and metadata |
+| `HousekeepingTask` | Cleaning, inspection, assignment and maintenance state |
+| `Enquiry` | Contact submission and follow-up workflow |
+| `NewsletterSubscriber` | Email opt-in, consent and subscription state |
+| `AdminAuditLog` | Actor, action, entity, timestamp and bounded metadata |
+| `RateLimitCounter` | Shared fixed-window throttles and expiry |
+| `AnalyticsEvent` | Pseudonymous visitor/session event and safe page/device data |
+| `EmailLog` | SMTP recipient/template/status metadata and safe error summary |
+| `PaymentLedger` | Per-booking manual transaction ledger |
+| `BookingMessage` | Booking-scoped guest/admin conversation and read timestamps |
+
+## Indexes and retention
 
 - User email uniqueness is enforced by the user schema.
+- Booking indexes support room/status/date overlap checks and guest booking chronology.
 - Rate-limit counters use a compound unique key/window index and TTL cleanup.
-- Reviews enforce the user/room uniqueness rule.
-- Analytics events index session chronology and visitor chronology. A TTL index deletes events after the event's `expiresAt` value, currently 365 days after creation.
-- Payment ledger has a unique `bookingId` index and status/update indexes.
-- Booking messages index booking chronology and guest/unread lookups.
-- Email logs index status, booking and creation time for admin filtering.
+- Reviews enforce the configured user/room uniqueness rule.
+- Analytics events index session and visitor chronology and use an expiry timestamp with a 365-day TTL policy.
+- Payment ledger uses a unique booking identifier and operational status/update indexes.
+- Booking messages index booking chronology and unread lookups.
+- Email activity indexes status, booking and creation time.
 
-MongoDB TTL deletion is asynchronous; retention is a cleanup policy, not an exact-to-the-second deletion guarantee.
+MongoDB TTL deletion is asynchronous; the retention window is not an exact-to-the-second deletion guarantee.
 
-## Booking integrity
+## Reservation integrity
 
-Reservation pricing is derived server-side from the selected room, stay dates, guest count, configured tax and allowed add-ons. The stored booking holds the transaction-time price snapshot so a later room-rate change does not silently rewrite a past reservation.
+Reservation price is derived on the server from room data, stay dates, guest count, configured tax and allowed add-ons. The booking stores the transaction-time price snapshot.
 
-Booking creation uses an atomic per-room lease and overlap checks to reduce concurrent double-booking races. The lease is short-lived and recovers after expiry. It is not a complete distributed inventory ledger or substitute for a transactional reservation system at high throughput.
+Booking creation acquires an atomic, short-lived per-room lease and checks for overlapping bookings. This reduces simultaneous request races, but it is not a complete distributed inventory ledger or a replacement for a transactional high-throughput reservation system.
 
 ## Payment ledger
 
-A ledger starts with the booking's amount due and zero recorded paid/refunded amount. Each entry stores `type`, `amount`, `method`, optional reference/notes, actor and timestamp. The update uses a compare-and-set condition on the previous totals so two concurrent administrators cannot silently overwrite each other's balance update.
+A booking ledger stores its due amount and manual payment/refund entries. Updates compare against prior totals to prevent concurrent administrators from silently overwriting a balance. A refund entry is bounded by the net amount recorded as paid.
 
-A recorded refund is constrained to the net recorded paid amount. It is a staff statement that a refund happened externally; the system does not send money, talk to a bank or reconcile a processor.
+The ledger records external activity entered by staff. It does not connect to a bank or payment processor, initiate a payment, or confirm settlement.
 
-## Analytics data minimization
+## Analytics minimization
 
-Analytics documents intentionally do not include guest name, email, phone number, account ID, message body, raw query string or raw IP. The browser-generated visitor and session identifiers are pseudonymous and should still be treated as personal data under applicable privacy rules.
+Analytics event records do not contain guest names, email addresses, phone numbers, account IDs, message bodies, raw query strings or raw IP addresses. Browser visitor/session identifiers are pseudonymous and must still be treated as potentially personal data under applicable privacy rules.
 
 ## Schema change workflow
 
-1. Update the relevant Mongoose model and indexes.
-2. Add input validation and authorization at the route boundary.
-3. Plan for old documents missing newly added optional fields.
-4. Add unit/integration coverage for migrations, unique-index conflicts and concurrent writes.
-5. Document data retention, export and deletion implications before collecting a new field.
-6. Never store secrets, SMTP credentials, OAuth tokens, plaintext reset tokens or payment-card data in application models.
+1. Update the relevant model and required indexes.
+2. Validate new fields at the route boundary and enforce access rules.
+3. Plan for existing documents that lack newly introduced optional fields.
+4. Test uniqueness conflicts, retry behavior and concurrent updates.
+5. Document retention, export and deletion implications before collecting new data.
+6. Never store credentials, plaintext reset tokens, OAuth secrets or payment-card data in application models.

@@ -13,38 +13,42 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000",
   ),
   title: {
-    default: "Zain's Serenity | Hospitality Website Demo",
-    template: "%s | Zain's Serenity Demo",
+    default: "Zain's Serenity | Hospitality Experience & Property Operations",
+    template: "%s | Zain's Serenity",
   },
   description:
-    "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
+    "A full-stack single-property hospitality application connecting guest discovery and reservations with protected property operations, housekeeping, communication and analytics.",
   keywords: [
-    "hospitality website demo",
-    "hotel website template",
-    "single-property booking website",
-    "Zain's Serenity demo",
+    "hospitality application",
+    "property operations",
+    "hotel booking website",
+    "single-property hospitality software",
+    "Zain's Serenity",
   ],
-  authors: [{ name: "Ceylivo Studio", url: "https://github.com/ceylivo" }],
-  publisher: "Ceylivo Studio",
+  authors: [{ name: "Zain Shah", url: "https://github.com/zainshah3464/Zain-Serenity" }],
+  creator: "Zain Shah",
+  publisher: "Zain Shah",
   openGraph: {
     type: "website",
-    siteName: "Zain's Serenity Demo",
-    title: "Zain's Serenity | Hospitality Website Demo",
-    description: "A fictional single-property hospitality website demonstration.",
+    siteName: "Zain's Serenity",
+    title: "Zain's Serenity | Hospitality Experience & Property Operations",
+    description:
+      "A connected guest journey and property operations workspace, built as a full-stack single-property hospitality application.",
     images: [
       {
         url: "/images/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Zain's Serenity hospitality website demo",
+        alt: "Zain's Serenity hospitality application",
       },
     ],
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zain's Serenity | Hospitality Website Demo",
-    description: "A fictional single-property hospitality website demonstration.",
+    title: "Zain's Serenity | Hospitality Experience & Property Operations",
+    description:
+      "A connected guest journey and property operations workspace for a single-property hospitality application.",
     images: ["/images/og-image.jpg"],
   },
   icons: {
@@ -64,7 +68,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   robots: { index: true, follow: true },
-  category: "technology",
+  category: "travel",
 };
 
 export const viewport: Viewport = {

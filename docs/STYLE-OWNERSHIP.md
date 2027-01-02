@@ -1,46 +1,36 @@
-# Style ownership and page composition
+# Style Ownership and Page Composition
 
-The application keeps page-owned presentation beside the page or component that renders it. Visual page styles are colocated in TSX using the app-wide Styled JSX registry; only shared foundations remain in external CSS files.
+The application keeps page-owned presentation beside the page or component that renders it. Shared CSS provides design tokens and genuinely reusable foundations; route composition remains local to its visual owner.
 
-## Shared stylesheets
+## Shared foundations
 
-- `src/app/globals.css` — Tailwind import, semantic STILL / SOLA tokens, light/dark theme variables, reset, accessibility defaults, shared public primitives, plus the shared authentication and legal-page visual rules.
-- `src/app/admin/admin-shell.css` — admin-only theme tokens, workspace boundaries and controls shared by the protected admin layout.
+- `src/app/globals.css`: Tailwind import, STILL / SOLA semantic tokens, light/dark theme variables, reset, accessibility defaults and shared public primitives.
+- `src/app/admin/admin-shell.css`: admin-only theme tokens, workspace boundaries and controls shared by the protected admin layout.
 
-These two files are intentionally global. Do not add page-specific layout rules here.
+These files are intentionally shared. Do not place route-specific page geometry or unique compositions in them.
 
 ## Page and component styles
 
-- Each route owns its page-specific visual rules inside its `page.tsx` or the primary TSX component rendered by that page.
-- Reusable UI components own their component-specific styles inside their TSX file (for example navigation, footer, skeletons, booking messages, reviews, search, room details and the 3D viewer).
-- Keep route CSS beside its owning TSX. Do not add new `*.global.css`, `route-migration.css`, or one-off `*.module.css` files for page styling.
-- If a style is shared by several routes, put it in the shared foundation or in the TSX component that those routes share; do not copy it into multiple pages.
+- Each route owns page-specific visual rules in its `page.tsx` or primary TSX component.
+- Reusable UI components own their component-specific styles in their TSX or established component stylesheet.
+- Keep new visual rules beside the component that owns the behavior and structure.
+- Share a style only when multiple routes genuinely use the same component or primitive.
+- Do not introduce a universal one-size-fits-all page stylesheet for unrelated routes.
 
-The app wraps its route tree in `StyledJsxRegistry` so colocated styles render during App Router server rendering and client navigation.
+The App Router tree uses `StyledJsxRegistry` so colocated Styled JSX is collected during server rendering and navigation. A `<style jsx global>` declaration is still global CSS; the registry does not automatically scope selectors.
 
 ## Theme and accessibility
 
-Use the semantic tokens in `globals.css` and admin tokens in `admin-shell.css`. Preserve the existing `html[data-theme="dark"]` contract and the `still-theme` local-storage setting.
+Preserve `html[data-theme="light|dark"]` and the `still-theme` local-storage contract. Use the semantic tokens in `globals.css` and admin tokens in `admin-shell.css`.
 
-Every interaction must retain keyboard focus visibility and respect `prefers-reduced-motion`. Fix overflow at the actual component or use a local scroll container for wide data tables; avoid global `overflow-x: hidden/clip` on page roots.
+Every interaction must retain keyboard focus visibility, sufficient contrast and reduced-motion support. Fix overflow at the actual component or provide a local scroll container for wide tables; avoid global overflow rules on page roots.
 
 ## Before changing a page
 
 1. Identify the route and the exact TSX component that renders it.
-2. Keep its page structure, interactions and server/client boundary intact.
-3. Add page-owned visual rules to that TSX file; add genuinely shared rules to the correct shared TSX component or shared foundation.
+2. Preserve its structure, interactions, server/client boundary and business logic.
+3. Add page-owned presentation to that route/component.
 4. Check light and dark themes, mobile/tablet/desktop widths, focus states and reduced motion.
-5. Keep API, booking, authentication and admin business logic unchanged during visual-only work.
+5. Update route and design documentation when the actual implementation changes.
 
-## External component styles
-
-Third-party stylesheets such as `react-datepicker/dist/react-datepicker.css` remain imported from the component that uses that library. They are vendor styles, not duplicated application styles.
-
-
-## Cascade and migration review notes
-
-- The Styled JSX registry ensures styles emitted by route/components are collected during App Router rendering. It does **not** scope a `<style jsx global>` selector; treat these declarations as global for ownership and collision analysis.
-- `globals.css` remains the public/shared foundation and token contract. `admin-shell.css` remains the protected admin theme/shell foundation. Route geometry and component details remain with their TSX owner.
-- Selector repetition alone is not proof of a duplicate. Compare declarations with the enclosing media query, theme selector, specificity and source order before merging.
-- Do not remove legacy selectors or `!important` rules until all actual TSX consumers and route screenshots have been checked at mobile, tablet and desktop breakpoints in both themes.
-- This engineering change does not delete CSS. The high-risk route-specific cascade remains intact pending a full selector-to-consumer inventory and visual parity run.
+Third-party stylesheets remain imported by the component that uses the dependency.

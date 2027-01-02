@@ -1,28 +1,39 @@
 # Changelog
 
-Notable project changes are listed here. The repository's Git history and pull requests remain the authoritative source for exact commit-level attribution.
+This file summarizes product-level capability changes. The Git history remains the authoritative record for commit authorship and exact file-level changes.
 
-## Unreleased — Hospitality Command Center Suite
+## Current application capabilities
 
-### Added
-- First-party, consent-based analytics with pseudonymous visitor/session IDs, allow-listed event properties, rate-limited collection, hashed IP metadata, session summaries and 365-day TTL retention.
-- Admin analytics, visitors and operating-report pages with a CSV export.
-- Transactional email audit model and admin email activity page, with tracking integrated into account, reservation, cancellation, housekeeping, contact and booking-message notification flows.
-- Booking-specific guest/admin conversation storage, read receipts and optional notification emails.
-- Separate guest and admin reservation detail pages.
-- Authorized PDF invoice download for the booking owner and admin.
-- Offline payment ledger for cash, bank transfer, externally recorded card-terminal payments and external refund records.
-- Installable web app manifest, service-worker registration and public-page offline fallback.
-- Expanded API, architecture, data, product, testing, security, deployment, contributor and support documentation, diagrams and PDF handbook.
-- Developer attribution in the public footer.
+### Guest experience
+- Responsive property pages, room catalogue/detail, gallery and contact journey.
+- Authenticated guest registration, verification, sign-in and password recovery.
+- Date-based reservations with server-side price calculation and persisted price snapshots.
+- Guest booking history/detail, cancellation requests, vouchers, invoice PDFs and booking messages.
+- Review submission, newsletter opt-in, privacy, terms and cookie preferences.
 
-### Security and privacy
-- Analytics payloads are allow-listed and exclude query strings, fragments, admin/API paths and user-provided free-form PII.
-- Raw client IP addresses are not persisted in the analytics event record.
-- Booking message, invoice and admin detail endpoints check booking ownership or admin role server-side.
-- Service worker avoids API, admin, authentication, booking and account routes.
-- Email audit records store metadata and safe error summaries, not message bodies or reset tokens.
+### Property operations
+- Protected dashboard and consolidated overview.
+- Reservation lifecycle, cancellation review and booking detail.
+- Room inventory, gallery, property settings and housekeeping.
+- Enquiry triage, review moderation and user administration.
+- Booking conversation inbox, SMTP email activity and admin audit history.
+- Manual payment ledger, analytics, pseudonymous visitors and reports with CSV output.
 
-### Explicit boundaries
-- The payment ledger does not connect to a processor, charge cards, settle funds or initiate refunds.
-- The application continues to use Next.js Node.js deployment on Vercel; existing integrations remain unchanged.
+### Application foundations
+- MongoDB/Mongoose domain models and indexes.
+- Server-side session/role/ownership checks and booking validation.
+- Atomic per-room booking lease and overlap checks.
+- Idempotent checkout housekeeping/audit recovery.
+- Consent-based first-party analytics with allow-listed event properties.
+- Tracked SMTP attempts and local PDF invoice generation.
+- Web manifest, service worker and public offline fallback with private-route exclusions.
+- STILL / SOLA visual system, responsive page composition and light/dark themes.
+
+## Security and capability boundaries
+- Analytics events are consent-gated and exclude private paths and unsafe properties.
+- Raw IP addresses are not persisted in analytics event documents.
+- Booking messages, invoices and admin details enforce server-side ownership or role checks.
+- The service worker excludes private application routes and API responses.
+- Email logs store metadata and safe error summaries, not message bodies or reset tokens.
+- The payment ledger records staff-entered external/offline transactions only; it does not connect to a payment processor or initiate refunds.
+- The product remains a single-property application, not a multi-tenant SaaS platform.

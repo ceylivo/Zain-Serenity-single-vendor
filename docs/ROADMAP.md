@@ -1,53 +1,54 @@
-# Product Roadmap
+# Product Roadmap and Scope
 
-This roadmap separates implementation already present on the current command-center branch from work that remains a deliberate product boundary or needs deployment-specific validation.
+This document describes the current product boundary and sensible follow-on work. It is not a release promise or a claim that unverified features are already implemented.
 
-## Implemented in the current change set
+## Current application foundation
 
-- First-party analytics event collection with opt-in consent, visitor/session summaries, event filtering and admin overview.
-- Analytics, visitor and report workspaces, including CSV report export.
-- Transactional email status auditing and an email activity page.
-- Booking-specific messaging, role-scoped read/send endpoints and notifications.
-- Guest and admin booking detail views.
-- Authenticated PDF invoice downloads.
-- Admin offline payment ledger with optimistic concurrency checks.
-- PWA manifest, service worker, public-page offline fallback and private-route exclusions.
-- Expanded technical docs, system diagrams, handbook PDF and attribution updates.
+The repository currently includes:
 
-These items are implemented in the pull-request branch. They still require the normal type/build/browser test gates and environment-specific SMTP/PWA acceptance before a production release claim.
+- Guest-facing property discovery, room catalogue/detail, reservation, account, booking history/detail, voucher, invoice and messaging journeys.
+- Protected property workspaces for dashboard/overview, bookings, rooms, housekeeping, cancellations, gallery, settings, enquiries, reviews, users, messages, payment ledger, email activity, audit history, analytics, visitors and reports.
+- Server-side booking validation, availability checks, saved price snapshots and constrained lifecycle transitions.
+- Checkout recovery with idempotent housekeeping and audit follow-up.
+- Fifteen Mongoose domain models and operational indexes.
+- Consent-gated first-party analytics with pseudonymous visitor/session summaries.
+- Tracked SMTP attempts, local PDF invoice generation and conservative PWA static/offline support.
+- STILL / SOLA design tokens, page-owned composition and theme behavior.
+- Unit, type, build and Playwright workflow coverage.
 
-## Next priorities
+## Recommended next validation priorities
 
-### P0 — release assurance
-- Finish typecheck/build/E2E fixes identified by CI.
-- Add end-to-end authorization tests for cross-guest message and invoice access.
-- Add analytics consent accept/revoke E2E tests and verify no event persistence without consent.
-- Validate email failure and success states using an isolated SMTP test account.
-- Verify invoice PDF with a PDF reader and test zero-decimal/two-decimal currencies.
-- Confirm service-worker cache excludes private routes after a login/booking session.
+### Release assurance
+- Keep authorization tests for cross-guest booking, invoice and message access.
+- Exercise concurrent reservation and checkout-retry paths against the configured MongoDB version.
+- Validate analytics accept/revoke behavior in a real browser and verify no persistence before consent.
+- Test SMTP success/failure handling with an isolated account.
+- Inspect invoice output for representative currencies and booking states.
+- Verify the service-worker cache after authenticated navigation and a full application update.
+- Exercise the deployed Vercel preview with isolated preview credentials before production promotion.
 
-### P1 — operations maturity
-- Add an explicit message unread-count badge to the admin sidebar and guest booking cards.
-- Add paginated message history and an efficient conversation list for high-volume installations.
-- Add booking-level payment ledger filters and CSV export by date range.
-- Add a safe email retry action with idempotency and attempt limits.
-- Add a consent audit/retention review workflow and visitor-data deletion tool.
-- Add property-specific notification preferences and email template preview.
+### Operational maturity
+- Review message pagination and unread-state discoverability as real property usage grows.
+- Evaluate report filters/export needs against actual staff workflows.
+- Add email retry only with explicit idempotency, permission and attempt-limit design.
+- Define operational retention/export/deletion procedures for visitor and guest records.
+- Add property-specific notification preferences only when supported by an actual settings model and workflow.
 
-### P2 — product polish
-- Audit keyboard navigation, focus handling and reduced-motion support across all admin pages.
-- Improve analytics comparisons and conversion funnel visualizations.
-- Add richer PDF styling, line-item breakdowns and optional property logo when verified asset dimensions are available.
-- Improve accessibility and install-prompt guidance for mobile devices.
-- Add performance budgets for hero video, image delivery, JavaScript and font loading.
+### Product quality
+- Continue keyboard, focus, contrast and reduced-motion checks across guest and admin states.
+- Review page performance budgets for hero video, image delivery, 3D assets and client-side bundles.
+- Expand test coverage where new persistent workflows are introduced.
+- Keep the design system, page-level styles and documentation synchronized with source changes.
 
-## Out of scope unless approved
+## Explicitly outside the current scope
+- Multi-tenant SaaS, tenant provisioning, subscriptions or platform billing.
+- Payment gateway integration, card capture, payout, settlement or automated refunds.
+- OTA/channel-manager distribution or marketplace discovery.
+- Cross-device identity resolution and person-level visitor surveillance.
+- Offline reservation creation or offline admin mutation.
+- Cloudflare Worker conversion or a replacement hosting architecture.
+- Paid external providers without an explicit product requirement.
 
-- A payment gateway, card capture, payment vault or automated refund provider.
-- Multi-tenant SaaS, subscription billing, organization/workspace provisioning.
-- A Cloudflare Worker migration or replacement deployment target.
-- New paid analytics, CRM, channel manager, OTA or booking engine integrations.
+## Definition of done
 
-## Release definition of done
-
-A change is complete only when its route handlers validate ownership and roles, durable data has a model/index plan, sensitive responses are shaped intentionally, tests cover failure and concurrency paths, docs reflect actual behaviour and the Vercel Node.js preview has been exercised. A green unit suite alone is not a complete production release.
+A feature is ready when the server enforces ownership and role boundaries, persisted data has a documented schema/index plan, concurrent and failure paths are handled, the UI has accessible loading/empty/error/success states, tests cover meaningful behavior, documentation matches the implementation and the relevant deployment environment has been exercised.

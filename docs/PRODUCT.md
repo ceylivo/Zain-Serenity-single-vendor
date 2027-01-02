@@ -2,48 +2,69 @@
 
 ## Product definition
 
-Zain's Serenity is a fictional single-property hospitality website and management demo. It showcases an end-to-end guest journey and a practical property operations workspace for a small hotel, guesthouse, resort or boutique stay. It is distributed under the repository's MIT license as a code template and portfolio demonstration.
+Zain's Serenity is a single-property hospitality website and property-operations application. It brings the public guest journey and the internal work of running a small hotel, guesthouse, resort or boutique stay into one Next.js application.
 
-It is not a live property, booking marketplace or multi-tenant SaaS platform.
+The repository is a fictional property showcase and MIT-licensed software template. It is not a live accommodation business, a multi-property marketplace or a multi-tenant SaaS product. The property identity, narrative, imagery, room inventory, rates, reviews, address and policies are sample content and must be verified before being used for a real property.
 
-## Primary audiences
+## Primary users
 
-### Prospective property owner / client
-Wants to see how the property brand, rooms, availability, enquiry handling, reservations and staff operations could work in one site.
+### Guest or traveller
 
-### Guest / traveller
-Needs a clear room catalogue, transparent reservation details, guest account, useful status updates, a direct communication channel and printable reservation documentation.
+Needs to discover rooms, understand dates and prices, request a stay, manage their booking, communicate with the property and retrieve reservation documents.
 
 ### Property administrator
-Needs a trustworthy place to manage rooms, enquiries, booking lifecycle, cancellations, housekeeping, reviews, email activity and manually recorded payments.
 
-### Developer / recruiter
-Needs evidence of practical full-stack engineering: TypeScript, Next.js, MongoDB schemas, authorization, server-side pricing, atomic updates, operational pages, data visualizations, tests, documentation and deployment awareness.
+Needs a protected workspace to manage bookings, rooms, guest enquiries, housekeeping, reviews, staff activity, recorded transactions and communication records.
 
-## Core product principles
+### Property owner or decision-maker
 
-1. **Single-property simplicity:** one deployment and one property database; no tenant switcher or subscription layer.
-2. **Guest-first clarity:** discovery and booking must work well on mobile before adding operational complexity.
-3. **Operational traceability:** staff actions, email attempts, messages and recorded transactions must be reviewable.
-4. **Privacy by design:** minimize analytics data, enforce owner/admin access, and avoid storing sensitive content in logs.
-5. **Honest payment state:** manual ledger records must never imply processor settlement.
-6. **Maintainability:** use the current stack and built-in services rather than introducing unnecessary paid providers.
-7. **Adaptability:** fictional content must be easy to replace with verified property information.
+Needs a view of operational activity and consent-based website trends without confusing pseudonymous traffic metrics with identified guests or manual ledger entries with payment settlement.
 
-## Success measures
+### Developer or technical reviewer
 
-- A visitor can find a room, understand terms and submit a reservation request.
-- A guest can see their own booking, request cancellation, download an invoice and message the property.
-- An admin can manage the reservation lifecycle, room status, housekeeping and enquiries.
-- Staff can inspect email-delivery attempts and administrative audit records.
-- The owner can view consent-based traffic and booking-conversion signals.
-- A developer can run tests, deploy on Vercel and understand the schema/API via docs.
+Needs a coherent full-stack example with server-side validation, access controls, a persistent data model, UI route coverage, documented operational boundaries and repeatable quality checks.
 
-## Out of scope
+## Product model
 
-- Multi-property tenant management and SaaS billing.
-- OTA/channel-manager distribution and marketplace discovery.
-- Card-present/card-not-present payment processing, payout or automated refund provider.
-- Real-time chat infrastructure or mobile push provider.
-- Identity resolution across browsers/devices.
-- Claims that the fictional location, awards, reviews or property operation are real.
+One deployment represents one property configuration and one MongoDB database. Room inventory, pricing, timezone, policies, property content and administrative settings belong to that installation. Separate properties require separately configured deployments and data stores.
+
+There is no tenant resolver, workspace switcher, subscription system or platform billing layer.
+
+## Core workflows
+
+1. A visitor explores the property and available rooms.
+2. A guest selects dates, guest count and optional services.
+3. The server validates stay dates and availability, calculates the price and creates a reservation record.
+4. The guest manages the booking through their account, including status, cancellation request, invoice and conversation.
+5. Staff review reservations, apply allowed status transitions and coordinate room readiness.
+6. Checkout triggers a durable housekeeping follow-up and auditable operational records.
+7. Staff record offline/external payment activity in the ledger; the application does not move funds.
+8. Optional analytics summarizes public website activity after consent.
+
+## Product principles
+
+- **Guest clarity:** room, date, price and reservation status should be understandable before and after a booking request.
+- **Operational accountability:** staff actions, housekeeping transitions, conversations, payment entries and email attempts have explicit records.
+- **Server authority:** price, ownership, authorization and lifecycle changes are validated at the server boundary.
+- **Privacy by design:** collect only the analytics properties required for aggregate insight; protect guest and staff records.
+- **Honest state:** a manually entered payment is not processor settlement; a notification attempt is not proof of inbox delivery.
+- **Maintainability:** keep business rules in shared server helpers and persistence in explicit domain models.
+- **Adaptable content:** make sample property details replaceable without treating fictional claims as factual.
+
+## Success criteria represented by the implementation
+
+- A visitor can discover a room and submit a reservation request.
+- A guest can retrieve their own booking, request cancellation, download a voucher/invoice and exchange booking-scoped messages.
+- An administrator can manage bookings, inventory, housekeeping, enquiries, reviews and operational records.
+- Staff can review message history, email attempts and administrative audit activity.
+- The application can present consent-based traffic and operational report summaries.
+- A developer can inspect route handlers, Mongoose models, tests, environment configuration and deployment guidance.
+
+## Explicitly out of scope
+
+- Multi-property tenant management, SaaS workspaces or subscription billing.
+- OTA/channel-manager distribution or public marketplace discovery.
+- Card processing, stored payment credentials, processor settlement, payouts or automatic refunds.
+- Real-time chat infrastructure or a separate mobile push service.
+- Cross-device visitor identity resolution or person-level surveillance.
+- Any assertion that the sample property's history, location, ratings, awards, facilities or reviews are real.

@@ -250,23 +250,32 @@ export default function Footer() {
         </motion.div>
       </div>
 
-      {/* Copyright + Developer Credit */}
+      {/* Distinct developer attribution and copyright */}
       <motion.div
-        className="footer-bottom border-t border-white/60 py-6 px-4"
+        className="footer-bottom"
         initial={{ opacity: 0, y: 10 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ delay: 0.4, duration: 0.5 }}
       >
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-          <p className="text-center md:text-left">
+        <div className="footer-bottom-inner">
+          <p className="footer-copyright">
             &copy; {new Date().getFullYear()} {property.propertyName}. All rights reserved.
           </p>
-          <p className="footer-credit">
-            <span>Designed &amp; Developed by</span>
-            <strong className="footer-author">Zain Shah</strong>
-          </p>
-          <a className="footer-credit-link" href="mailto:zainshahas110@gmail.com">zainshahas110@gmail.com</a>
-          <a className="footer-credit-link" href="https://github.com/zainshah3464" target="_blank" rel="noreferrer">GitHub profile</a>
+          <a
+            className="footer-developer-card"
+            href="https://github.com/zainshah3464/Zain-Serenity"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Designed and developed by Zain Shah. Open the developer's Zain's Serenity GitHub repository."
+          >
+            <span className="footer-developer-mark" aria-hidden="true">ZS</span>
+            <span className="footer-developer-copy">
+              <span className="footer-developer-eyebrow">DESIGNED &amp; DEVELOPED BY</span>
+              <strong className="footer-author">Zain Shah</strong>
+              <span className="footer-developer-repo">View developer repository <span aria-hidden="true">↗</span></span>
+            </span>
+            <span className="footer-developer-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </motion.div>
     </motion.footer>
@@ -408,42 +417,76 @@ export default function Footer() {
 .still-footer .newsletter label input { width:16px; height:16px; min-height:16px; margin-top:1px; padding:0; accent-color:var(--st-volt-citron); }
 .still-footer .footer-bottom {
   border-top:1px solid rgba(241,239,230,.14);
-  background:rgba(0,0,0,.12);
-  padding:18px var(--st-content-gutter,32px);
+  background:rgba(0,0,0,.18);
+  padding:22px var(--st-content-gutter,32px);
 }
-.still-footer .footer-bottom>div {
+.still-footer .footer-bottom-inner {
   display:flex;
   width:min(100%,1440px);
   align-items:center;
   justify-content:space-between;
-  gap:18px;
+  gap:22px;
   margin-inline:auto;
 }
-.still-footer .footer-bottom p {
+.still-footer .footer-copyright {
   margin:0;
-  color:rgba(241,239,230,.54);
-  font:9px/1.7 var(--st-mono);
-  letter-spacing:.1em;
-  text-transform:uppercase;
+  color:rgba(241,239,230,.68);
+  font:10px/1.7 var(--st-mono);
+  letter-spacing:.07em;
 }
-.still-footer .footer-credit {
+.still-footer .footer-developer-card {
   display:flex;
-  flex-wrap:wrap;
-  justify-content:flex-end;
-  align-items:baseline;
-  gap:7px;
-  margin:0;
-  color:rgba(241,239,230,.64);
-  font:10px/1.6 var(--st-mono);
-  letter-spacing:.06em;
-  text-align:right;
+  align-items:center;
+  gap:13px;
+  min-width:min(100%,310px);
+  padding:12px 15px;
+  border:1px solid rgba(217,251,98,.42);
+  border-radius:14px;
+  background:linear-gradient(120deg,rgba(217,251,98,.12),rgba(241,239,230,.035));
+  color:var(--st-warm-paper);
+  text-decoration:none;
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
 }
-.still-footer .footer-credit .footer-author {
-  color:#F1EFE6;
-  font-weight:600;
+.still-footer .footer-developer-card:hover,
+.still-footer .footer-developer-card:focus-visible {
+  border-color:var(--st-volt-citron);
+  background:rgba(217,251,98,.16);
+  transform:translateY(-2px);
 }
-.still-footer .footer-credit-link{color:rgba(241,239,230,.72);font:9px/1.7 var(--st-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--st-volt-citron);text-underline-offset:4px}
-.still-footer .footer-credit-link:hover{color:var(--st-volt-citron)}
+.still-footer .footer-developer-card:focus-visible { outline:2px solid var(--st-volt-citron); outline-offset:3px; }
+.still-footer .footer-developer-mark {
+  display:grid;
+  width:42px;
+  height:42px;
+  flex:none;
+  place-items:center;
+  border-radius:11px;
+  background:var(--st-volt-citron);
+  color:var(--st-deep-forest);
+  font:700 13px/1 var(--st-mono);
+  letter-spacing:-.06em;
+}
+.still-footer .footer-developer-copy { display:grid; gap:2px; min-width:0; }
+.still-footer .footer-developer-eyebrow {
+  color:var(--st-moss-mineral);
+  font:8px/1.4 var(--st-mono);
+  letter-spacing:.13em;
+}
+.still-footer .footer-developer-copy .footer-author {
+  color:var(--st-warm-paper);
+  font:600 15px/1.25 var(--st-ui);
+}
+.still-footer .footer-developer-repo {
+  color:rgba(241,239,230,.7);
+  font:9px/1.5 var(--st-mono);
+}
+.still-footer .footer-developer-arrow {
+  margin-left:auto;
+  color:var(--st-volt-citron);
+  font-size:18px;
+  transition:transform .2s ease;
+}
+.still-footer .footer-developer-card:hover .footer-developer-arrow { transform:translate(2px,-2px); }
 .still-footer :where(a,button) { -webkit-tap-highlight-color:transparent; }
 @media(max-width:1180px) {
   .still-footer .footer-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -459,8 +502,8 @@ export default function Footer() {
   }
   .still-footer .footer-grid>:first-child { grid-column:1/-1; }
   .still-footer .footer-bottom { padding:18px; }
-  .still-footer .footer-bottom>div { flex-direction:column; text-align:center; gap:9px; }
-  .still-footer .footer-credit { justify-content:center; text-align:center; }
+  .still-footer .footer-bottom-inner { flex-direction:column; text-align:center; gap:14px; }
+  .still-footer .footer-developer-card { width:min(100%,360px); text-align:left; }
 }
 @media(max-width:420px) {
   .still-footer .footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 14px; }

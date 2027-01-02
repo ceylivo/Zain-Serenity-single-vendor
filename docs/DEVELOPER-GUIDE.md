@@ -4,74 +4,69 @@
 
 ```text
 src/
-  app/
-    (public pages and layouts)
-    admin/
-      (private)/        protected admin workspaces
-    api/                Next.js route handlers
-  components/            guest/admin UI components
-  lib/                   domain helpers and service adapters
-  models/                Mongoose schemas and indexes
+  app/       App Router pages, layouts, route handlers and API endpoints
+  components/ Public and admin UI components
+  lib/       Domain helpers, integrations and shared services
+  models/    Mongoose schemas and indexes
 public/
-  images/                local brand/media assets
-  sw.js                  public-scope service worker
-  offline.html            offline fallback page
-scripts/                  bootstrap and demo seed tools
-tests/                    Node unit and Playwright E2E tests
-docs/                     product and engineering documentation
+  brand/     STILL identity, theme and PWA assets
+  images/    Property imagery and route screenshots
+  videos/    Homepage hero video
+  models/    3D room concept model
+  sw.js      Public-scope service worker
+  offline.html  Generic offline fallback
+scripts/     Admin bootstrap, demo seed and index setup
+tests/       Node unit tests
+e2e/         Playwright browser workflows
+docs/        Product and engineering documentation
 ```
 
-## Request handler pattern
+## Route handler pattern
 
-1. Resolve NextAuth session where required.
-2. Confirm role/booking ownership before reading or writing private data.
-3. Parse JSON in a try/catch; return a bounded 400 response for malformed input.
-4. Validate ObjectIds, enums, date ranges, strings, amount precision and collection sizes.
-5. Connect using `dbConnect`.
+1. Resolve the NextAuth session where required.
+2. Confirm the administrator role or booking ownership before private reads/writes.
+3. Parse request JSON safely and return bounded validation errors.
+4. Validate ObjectIds, enums, dates, amounts, strings and collection sizes.
+5. Connect using the shared `dbConnect` helper.
 6. Query using a narrow projection or stable DTO.
-7. Use atomic/conditional updates for booking lifecycle, payment ledger and room status.
-8. Record an admin audit event for sensitive staff actions.
-9. Return no-store/private headers for personal, financial and operational responses.
+7. Use atomic/conditional updates for booking lifecycle, payment ledger and room state.
+8. Record administrative audit activity for sensitive staff operations.
+9. Use private/no-store response handling for personal, financial and operational data.
 
 ## Working with models
 
-Use the existing Mongoose model compilation pattern:
+Use the existing Mongoose model reuse pattern:
 
 ```ts
 const Entity =
   mongoose.models.Entity || mongoose.model<IEntity>("Entity", EntitySchema);
 ```
 
-Add indexes based on query patterns. Document retention, PII, deletion and migration considerations. Avoid returning Mongoose documents wholesale to the public client.
+Add indexes based on actual query patterns. Document retention, ownership, deletion and migration considerations. Avoid returning full Mongoose documents to public client components.
 
 ## Building admin interfaces
 
-- Add the route below `src/app/admin/(private)/`.
+- Add protected routes under `src/app/admin/(private)/`.
 - Add navigation in `src/components/admin/AdminSidebar.tsx`.
-- Protect the route through the existing private admin layout and protect every API endpoint independently.
-- Include loading, error, empty and success states.
-- Keep colours, spacing and iconography consistent with the current cyan/ocean design.
-- Make tables usable on narrow screens and ensure controls have labels and keyboard focus.
+- Protect each API endpoint independently; the private layout alone is not authorization.
+- Include loading, error, empty, success and validation states.
+- Keep the STILL / SOLA visual tokens and accessible interaction patterns consistent.
+- Keep page-specific layout and visual decisions with the owning route/component.
+- Make data tables usable on narrow screens and ensure visible keyboard focus.
 
-## Adding analytics events
+## Analytics and email
 
-Use `trackAnalyticsEvent` from `src/lib/analyticsClient.ts` in a client interaction. The analytics component sends events only after consent. Event name must be part of the allow-listed event set or use `custom`; custom properties must use approved keys. Never send PII, messages or arbitrary URL/query strings.
+Use `trackAnalyticsEvent` from `src/lib/analyticsClient.ts` for client events. Event names and properties must be allow-listed. Never send personally identifying data, free-form message content or arbitrary query strings.
 
-## Adding an email notification
+Use `sendTrackedEmail` from `src/lib/sendTrackedEmail.ts` rather than creating a new Nodemailer transport. This centralizes EmailLog attempts. Keep message bodies and authentication links out of email audit metadata.
 
-Use `sendTrackedEmail` from `src/lib/sendTrackedEmail.ts` rather than opening a new Nodemailer transport. This centralizes the `EmailLog` attempt. Pass a short template key, booking ID and actor ID where relevant. Do not put the full message body in email log metadata. The helper sends from the configured `EMAIL_USER`; the SMTP sender identity remains server-side.
+## Booking conversations and financial records
 
-## Booking conversations
+Use `BookingMessage` and the booking-scoped messages route. Enforce owner/admin access at the API boundary. Invoices are generated by `createInvoicePdf` from persisted booking/settings/ledger values. Ledger entries describe manually recorded external transactions; do not label them as gateway settlement.
 
-Use `BookingMessage` and `/api/bookings/:id/messages`. Keep access checks at route level. The conversation page should not use user-supplied booking IDs as proof of ownership. Keep the message body out of analytics, email logs and audit metadata.
+## PWA
 
-## Invoice and payment boundaries
-
-Invoices are generated by `createInvoicePdf` and served from the authenticated invoice route. Any new invoice field must be sourced from a persisted booking/settings/payment snapshot. Payment entries are offline ledger events; do not label them "gateway paid" or imply settlement.
-
-## PWA boundaries
-
-Only register the worker from public UI. Cache safe public documents/assets and the offline explanation page. Never cache API, sign-in, admin, guest profile, booking, payment or messaging responses. Keep service-worker version names explicit so a release can invalidate stale static caches.
+Register the service worker from the public UI. Cache safe static assets and the generic offline fallback only. Never cache API, sign-in, admin, guest profile, booking, payment or messaging responses.
 
 ## Local commands
 
@@ -84,4 +79,4 @@ npm run build
 npm run dev
 ```
 
-Node 22 is the current CI runtime. See [Testing](./TESTING.md) for test expectations.
+Node.js 22 is the current CI runtime. See [Testing](./TESTING.md) and [Deployment](./DEPLOYMENT.md).

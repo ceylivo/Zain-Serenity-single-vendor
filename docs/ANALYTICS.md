@@ -1,85 +1,63 @@
 # First-Party Analytics Guide
 
-## Overview
+## Purpose
 
-The application includes a first-party analytics event engine backed by MongoDB. It measures aggregate public website sessions and selected booking-funnel events. Analytics are optional and are not required for login, reservations or property operations.
+The application includes a first-party event collector backed by MongoDB. It summarizes public website activity and selected booking-funnel events. Analytics are optional and are not required for authentication, reservations or property operations.
 
 ## Consent lifecycle
 
-The browser reads the `analytics_consent=accepted` preference. Until that cookie is present:
-- it does not create or persist visitor/session IDs in browser storage;
+The browser checks the `analytics_consent=accepted` preference. Until that preference exists:
+
+- visitor/session identifiers are not created or persisted for analytics;
 - the analytics component does not submit first-party events;
-- the event API returns HTTP 204 without writing an event;
-- optional GA4 analytics storage remains denied.
+- the event API does not persist an event without the consent cookie;
+- optional GA4 storage remains denied.
 
-When consent is accepted, the browser creates a random visitor ID in localStorage and a tab-scoped session ID in sessionStorage. A session expires after approximately 30 minutes of inactivity. On withdrawal, IDs are cleared from those browser storage keys and further events are not sent.
+After consent, the browser creates a random visitor identifier in local storage and a tab-scoped session identifier in session storage. A session uses an approximately 30-minute inactivity boundary. Withdrawing consent clears the relevant browser identifiers and stops further event submission.
 
-Consent must be changed through the existing Cookie Preferences interface. The UI should emit `analytics-consent-change` after saving the cookie so the analytics component can start/stop immediately without a full reload.
+Use the existing Cookie Preferences interface to change consent. The UI emits the consent-change event after saving so analytics can start or stop without requiring a full reload.
 
 ## Event catalogue
 
-| Event | Trigger |
-| --- | --- |
-| `session_start` | First accepted page view in a new tab session |
-| `page_view` | Public route navigation after analytics consent |
-| `page_exit` | Browser page is hidden/unloaded; includes bounded engagement duration |
-| `room_view` | Public room detail is viewed |
-| `booking_started` | Guest begins submitting a reservation |
-| `booking_created` | Reservation API returns success |
-| `booking_cancel_requested` | Guest cancellation journey is accepted, where wired |
-| `contact_submitted` | Contact enquiry is accepted |
-| `newsletter_subscribed` | Newsletter opt-in succeeds |
-| `login` | Successful sign-in (when wired by the auth UI) |
-| `registration_completed` | Successful registration |
-| `site_search` | Public room/search interaction (when wired) |
-| `pwa_installed` | Browser reports app installation |
-| `custom` | A bounded, explicitly named UI business action |
+The model allow-list includes event types for session start, page view/exit, room view, booking start/create/cancellation request, contact submission, newsletter subscription, login, registration, site search, PWA installation and bounded custom events. The exact event names are defined in `src/models/AnalyticsEvent.ts`.
 
-## Event payload and data minimization
+## Payload and minimization
 
-The event API accepts visitor/session IDs, an allow-listed event name, a normalized path, an optional page title/referrer origin, device/browser/OS hints, a bounded engagement duration and a small allow-list of custom properties.
+The event API accepts pseudonymous visitor/session IDs, an allow-listed event name, a normalized public path, optional title/referrer origin, device/browser/OS hints, bounded engagement duration and approved custom properties.
 
-Allowed custom property keys are defined in `src/lib/analyticsProperties.ts`: `roomId`, `bookingId`, `currency`, `value`, `source`, `resultCount`, `durationMs`, `installPlatform`, `searchCategory` and `success`.
+Allowed custom property keys are defined in `src/lib/analyticsProperties.ts`. The server rejects:
 
-The API rejects:
-- /admin and /api paths;
+- admin and API paths;
 - query strings, fragments, protocol-relative paths, backslashes and control characters;
-- invalid visitor/session IDs and event names;
-- unknown property keys, non-finite numbers and long string values.
+- malformed visitor/session IDs and unknown event names;
+- unknown property keys, non-finite numbers and oversized strings.
 
-Do not send a guest name, email address, phone number, account ID, special request, contact message, booking message or authentication token as an analytics property. Room/booking identifiers are operational IDs and should be included only when needed to evaluate a particular conversion path.
+Do not send guest names, email addresses, phone numbers, account IDs, special requests, contact message text, booking message content or authentication tokens.
 
-Raw IP addresses are not stored in AnalyticsEvent documents. The application may compute a keyed SHA-256 digest using NEXTAUTH_SECRET for rate-limit/abuse analysis; if the secret is absent, no IP digest is stored. Protect the secret and never expose the digest to guest endpoints.
+Raw IP addresses are not stored in AnalyticsEvent documents. A keyed SHA-256 digest may be computed using the server secret for rate-limit/abuse context; if the secret is absent, no digest is stored. Never expose this digest to guest endpoints.
 
 ## Persistence and retention
 
-Events are stored in `AnalyticsEvent` with:
-- `visitorId`, `sessionId`, `eventName`, `path`, `createdAt`, `expiresAt`;
-- title/referrer origin, device/browser/OS and duration;
-- allow-listed custom properties;
-- optional non-selected IP hash.
+Event records contain visitor/session IDs, event name, normalized path, timestamps, optional page/referrer/device metadata, engagement duration and allow-listed custom properties. A TTL index expires records according to the 365-day `expiresAt` policy. MongoDB TTL deletion is asynchronous.
 
-The TTL index expires records approximately 365 days after their `expiresAt` timestamp. MongoDB TTL deletion is asynchronous. The admin visitors view is pseudonymous; it is not an identified-user CRM.
+The visitor workspace displays pseudonymous sessions, not identified people or a cross-device CRM.
 
-## Admin dashboards
+## Admin reporting surfaces
 
-- **Analytics:** visitors, sessions, page views, booking starts/creates, traffic trend, pages, sources, devices and event mix.
+- **Analytics:** visitors, sessions, page views, booking starts/creates, traffic trends, top pages, sources, devices and event mix.
 - **Visitors:** recent pseudonymous sessions, entry page, device/browser/OS, page count and last-seen time.
-- **Reports:** aggregate booking statuses, confirmed reservation value by currency, recorded payment ledger status, traffic and contact enquiries.
+- **Reports:** booking statuses, confirmed reservation value by currency, recorded payment ledger status, traffic and contact enquiries.
 
-All three endpoints require an admin session and return no-store data.
+These admin endpoints require an admin session and return private/no-store data.
 
-## Development and validation
+## Development checks
 
-Use `trackAnalyticsEvent` from `src/lib/analyticsClient.ts` for client interactions. Event names must match the model's allow-list. Avoid dispatching events with free-form input values.
-
-Validate:
-1. No browser IDs are persisted before consent.
+1. No browser analytics identifiers are persisted before consent.
 2. No event is stored without the server-side consent cookie.
-3. Accepting/revoking consent takes effect immediately.
+3. Accepting or withdrawing consent takes effect immediately.
 4. Query parameters and private paths are rejected.
-5. Unsafe properties and invalid IDs are rejected.
-6. New installation analytics endpoints return stable empty summaries.
-7. Admin endpoints reject non-admin requests.
+5. Unsafe properties and malformed IDs are rejected.
+6. A new installation returns stable empty summaries.
+7. Admin analytics endpoints reject non-admin requests.
 
 See [Security](./SECURITY.md), [API Reference](./API-REFERENCE.md) and [Testing](./TESTING.md).

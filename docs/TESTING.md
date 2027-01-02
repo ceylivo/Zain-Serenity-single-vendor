@@ -1,6 +1,6 @@
-# Testing Guide
+# Testing and Quality Guide
 
-The repository uses Node's built-in test runner, TypeScript checks, ESLint and Playwright browser tests in GitHub Actions. CI provisions MongoDB 7 and Node.js 22 so database-backed flows can run against an isolated fixture database.
+The repository uses Node's built-in test runner, TypeScript checks, ESLint and Playwright browser workflows in GitHub Actions. The quality workflow uses Node.js 22 and provisions MongoDB 7 for database-backed browser fixtures.
 
 ## Local validation
 
@@ -12,83 +12,71 @@ npm run lint
 npm run build
 ```
 
-The lint command is available as a local quality tool. The existing quality workflow treats its legacy ESLint audit step as non-blocking; a green workflow therefore does not mean every legacy lint warning has been resolved.
+The lint command is available locally. The workflow's legacy lint audit is configured as non-blocking; a green aggregate workflow does not mean every legacy lint warning has been eliminated.
 
 ## Test layers
 
 ### Unit tests
 
 Current unit coverage includes:
-- Booking date/guest input validation.
-- Email template escaping and generated branded markup.
-- Pricing and configurable add-on calculations.
-- Rate-limit primitives, key/window handling and IP extraction.
-- Currency formatting and other small domain helpers.
-- First-party analytics path filtering, safe-property allow-listing and ID validation.
-- Invoice PDF envelope and the explicit external-settlement disclaimer.
 
-Unit tests should avoid depending on external SMTP, Cloudinary or Google OAuth accounts.
+- Booking date and guest-input validation.
+- Email template escaping and generated markup.
+- Pricing and optional-service calculations.
+- Rate-limit primitives and request IP extraction.
+- Currency and stay-date formatting.
+- Property timezone and local-time handling.
+- Analytics path filtering, safe property allow-listing and identifier validation.
+- Invoice PDF response envelope and external-settlement disclaimer.
+- Operational idempotency and domain helper behavior.
 
-### Type and production-build checks
+### Type and production build
 
-The workflow runs `tsc --noEmit` and creates a production Next.js build. New route handlers must use the repository's existing Next.js route-context signatures and avoid importing client-only APIs into server modules.
+The quality workflow runs `tsc --noEmit` and creates a production Next.js build. New route handlers must follow the installed Next.js route-context signatures and keep client-only APIs out of server modules.
 
-### Browser tests
+### Browser workflows
 
-Playwright coverage exercises public routes and important end-to-end admin/guest journeys such as protected booking creation, property-setting changes, housekeeping maintenance transitions, cancellation approval, check-in/check-out guards, review moderation, newsletter consent and safe room archival. New workflows should be added to E2E tests where database state and session roles matter.
+Playwright tests cover public route smoke paths, theme behavior, guest booking journeys and admin workflows. The admin workflow suite exercises actions such as booking state changes, settings, housekeeping, cancellations, moderation, newsletter consent and room operations.
 
-## Test cases to add/maintain for new work
+## Regression expectations
 
-### Analytics
-- Anonymous visitor has no persisted event before analytics consent.
-- Accepting consent starts a session and records public page events.
-- Admin/API/private paths and query strings are rejected.
-- Invalid IDs, event names and unsafe property keys are rejected.
-- Rate limits and TTL timestamps are applied.
-- Aggregations return an empty, stable response for a new installation.
+### Authorization
+- Guest A cannot read or message Guest B's booking.
+- Admin endpoints reject unauthenticated and non-admin sessions.
+- Invoice access is limited to the booking owner or admin.
 
-### Email delivery
-- Successful SMTP delivery is recorded as sent with a message ID.
-- Missing SMTP settings and provider errors become failed logs.
-- Email bodies and reset tokens are never stored.
-- Contact email retains reply-to behaviour.
-- A notification delivery failure does not roll back a persisted enquiry or reservation lifecycle action.
+### Booking and operations
+- Invalid dates, capacity and room availability are rejected.
+- Concurrent requests cannot both acquire the same active room lease.
+- Booking totals are derived by the server and snapshots remain stable.
+- Invalid lifecycle transitions are rejected.
+- Check-in/out obey property-local rules and room readiness.
+- Checkout retry does not create duplicate housekeeping or audit records.
 
-### Booking conversations
-- Guest A cannot read or send messages on Guest B's booking.
-- Admin can read and reply to an authorized booking.
-- Empty/oversized messages and request floods are rejected.
-- Read timestamps update only for the counterpart's unread messages.
-- Notification failure does not erase the stored conversation message.
+### Analytics and email
+- Events are not persisted before consent.
+- Private paths, query strings and unsafe properties are rejected.
+- Email delivery failure does not erase a persisted enquiry or booking change.
+- Email audit records never contain full message bodies or authentication links.
 
-### Invoice and payment ledger
-- Guest can download only their own invoice; admin can download any valid booking invoice.
-- Invalid/nonexistent booking IDs return safe errors.
-- PDF uses the saved booking price snapshot and configured currency.
-- Payment amount cannot exceed the outstanding due amount.
-- Refund record cannot exceed net recorded paid balance.
-- Concurrent compare-and-set updates return a conflict rather than overwrite another transaction.
-- Invoice clearly distinguishes recorded entries from processor settlement.
+### Payment ledger and invoices
+- Payment amounts cannot exceed outstanding recorded due.
+- Refund entries cannot exceed the net amount recorded paid.
+- Concurrent ledger updates return a conflict rather than silently overwriting.
+- Invoice output uses the saved booking price snapshot and configured currency.
+- Invoice text distinguishes manual/external records from processor settlement.
 
 ### PWA
-- Manifest route returns valid metadata and existing icons.
-- Service worker installs without a missing static asset.
-- Public pages may be cached.
-- Auth, account, booking, admin, payment, messaging and API responses are not cached.
+- Manifest metadata and referenced icons resolve.
+- The service worker installs with existing static assets.
+- Private account, booking, admin and API responses are not cached.
 
 ## CI workflow
 
-The authoritative workflow is `.github/workflows/quality.yml`. It runs on pushes and pull requests targeting main, with npm install, unit tests, TypeScript, dependency audit, production build and Playwright checks. Inspect the specific run's job summaries and logs rather than assuming that a green aggregate status validates an external service that CI cannot access.
+The authoritative quality workflow is `.github/workflows/quality.yml`. It runs on pushes and pull requests targeting the main branch. Inspect the specific run's job summaries and logs rather than inferring a result from source configuration alone.
 
 ## Release evidence
 
-Record the commit SHA, CI run link, test suite result, known environment-only checks and any external SMTP/Cloudinary/OAuth test results in the pull request. Do not claim a production environment has been verified unless it was actually deployed and exercised.
+For a release, record the commit SHA, workflow URL, actual test result, known environment-only checks and any SMTP/Cloudinary/OAuth acceptance evidence. Do not claim that a production environment has been verified unless it was deployed and exercised.
 
-
-## Engineering regression additions
-
-The suite now includes checkout retry/deduplication, offline payment request idempotency and concurrent balance conflicts, gallery delete failure-state retention, verify-user input validation, lazy room-viewer initialization, and a mocked database reconnect/reuse test.
-
-Operational idempotency index installation is run in CI before E2E fixture seeding. Deployments must run `npm run ensure:operational-indexes` against the target database before serving the updated routes; see `docs/OPERATIONAL-IDEMPOTENCY.md`.
-
-The repository still installs Playwright transiently in CI and does not yet declare a locked local Playwright development dependency. Local `npm ci` reproducibility for E2E therefore remains an explicit follow-up until a genuine npm-generated lockfile update is available.
+Local Playwright availability is not guaranteed by the root package manifest; follow the workflow's setup or add a properly locked development dependency before treating a local E2E command as reproducible.

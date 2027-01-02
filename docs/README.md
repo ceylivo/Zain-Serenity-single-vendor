@@ -1,59 +1,79 @@
-# Zain's Serenity — Technical Documentation
+# Zain's Serenity — Project Documentation
 
-This documentation set describes the single-property hospitality demo, its guest experience, administration workflows, implementation boundaries and deployment practices.
+This documentation set describes the implemented single-property hospitality application: its guest journeys, protected property workspaces, server routes, persistence model, security boundaries, design system, deployment shape and verification approach.
 
-**Project author:** Zain Shah  
-**Maintained by:** Ceylivo Studio  
+**Project author and developer:** [Zain Shah](https://github.com/zainshah3464/Zain-Serenity)  
+**Source repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)  
 **License:** MIT  
-**Application:** Next.js App Router on Node.js, deployed on Vercel.
+**Application runtime:** Next.js App Router on Node.js
 
-## Documentation map
+## Read by topic
 
-| Guide | Use it for |
+| Guide | Purpose |
 | --- | --- |
-| [Product](./PRODUCT.md) | Product intent, audience, boundaries and operating assumptions |
-| [Features](./FEATURES.md) | Guest, property operations, analytics and PWA capabilities |
-| [Architecture](./ARCHITECTURE.md) | Runtime layers, request flow and system diagram |
-| [API reference](./API-REFERENCE.md) | Route handlers, methods, access and request examples |
-| [Database](./DATABASE.md) | MongoDB models, relationships, retention and indexes |
-| [Security](./SECURITY.md) | Authentication, authorization, data handling and operational safeguards |
-| [Analytics](./ANALYTICS.md) | Consent, session model, event catalogue and reporting |
-| [Deployment](./DEPLOYMENT.md) | Local setup, Vercel configuration and release checklist |
-| [Testing](./TESTING.md) | Unit, type, build, browser and acceptance tests |
-| [Developer guide](./DEVELOPER-GUIDE.md) | Repository conventions, local workflow and extension points |
-| [Contributing](./CONTRIBUTING.md) | Pull-request and contribution workflow |
-| [Code of conduct](./CODE-OF-CONDUCT.md) | Community behaviour expectations |
-| [Troubleshooting](./TROUBLESHOOTING.md) | Common setup and runtime issues |
-| [FAQ](./FAQ.md) | Scope, integrations, payments and common questions |
-| [Changelog](./CHANGELOG.md) | Release-level changes and compatibility notes |
-| [Roadmap](./ROADMAP.md) | Completed work, next priorities and deferred scope |
+| [Product brief](./PRODUCT.md) | Product definition, audiences and explicit scope |
+| [Feature catalogue](./FEATURES.md) | Guest, property operations, analytics, messaging and PWA capabilities |
+| [Architecture](./ARCHITECTURE.md) | Runtime boundaries, request flow and architecture diagram |
+| [API reference](./API-REFERENCE.md) | Implemented HTTP route handlers and access expectations |
+| [Database guide](./DATABASE.md) | Mongoose models, relationships, indexes and retention |
+| [Security guide](./SECURITY.md) | Sessions, authorization, data minimization and deployment controls |
+| [Analytics guide](./ANALYTICS.md) | Consent lifecycle, event model and visitor summaries |
+| [Deployment guide](./DEPLOYMENT.md) | Local configuration, Vercel deployment and release preparation |
+| [Testing guide](./TESTING.md) | Unit, type, build, browser and acceptance test layers |
+| [Developer guide](./DEVELOPER-GUIDE.md) | Source organization and implementation conventions |
+| [Admin workspace guide](./ADMIN-22-PAGE-REDESIGN-PLAN.md) | Protected operational screen inventory and interaction constraints |
+| [UI implementation reference](./STILL-SOLA-UI-UX-AUDIT.md) | Guest/admin route inventory and presentation ownership |
+| [STILL / SOLA design system](./STILL-SOLA-DESIGN-SYSTEM.md) | Palette, typography, motion, themes and brand assets |
+| [Style ownership](./STYLE-OWNERSHIP.md) | Shared stylesheets and page-owned styling rules |
+| [Contributing](./CONTRIBUTING.md) and [code of conduct](./CODE-OF-CONDUCT.md) | Contribution quality and community expectations |
+| [Troubleshooting](./TROUBLESHOOTING.md) and [FAQ](./FAQ.md) | Common setup and product questions |
+| [Changelog](./CHANGELOG.md) and [roadmap](./ROADMAP.md) | Scope notes, release context and validation priorities |
+| [Operational idempotency](./OPERATIONAL-IDEMPOTENCY.md) | Unique indexes and safe checkout/payment retry behavior |
+| [Hero video optimization](./VIDEO-OPTIMIZATION.md) | Source inspection and safe rendition workflow |
 
-## Visual diagrams
+## Visual system map
 
-The diagrams below are embedded as inline SVG previews. Open each SVG in a new tab to zoom or download the original vector.
+### Complete product surface
 
-### System architecture
+![Product overview](./product-at-a-glance.svg)
 
-![Zain's Serenity system architecture](./system-architecture.svg)
+### Runtime architecture
 
-### Reservation lifecycle
+![System architecture](./system-architecture.svg)
 
-![Reservation lifecycle and operational transitions](./booking-lifecycle.svg)
+### Reservation integrity and staff handoff
 
-### First-party analytics flow
+![Reservation lifecycle](./booking-lifecycle.svg)
 
-![Consent-aware first-party analytics flow](./analytics-data-flow.svg)
+### Consent-aware measurement
 
-[Download the project handbook PDF](./PROJECT-HANDBOOK.pdf)
+![First-party analytics flow](./analytics-data-flow.svg)
 
-## Documentation conventions
+### Illustrated workflow animation
 
-- Route and model names are repository paths, not separate hosted API products.
-- Optional integrations are controlled by environment values; missing credentials do not imply that a provider is configured.
-- Payment ledger entries describe staff-recorded external transactions. They do not represent gateway settlement.
-- The default property is fictional. Replace all sample names, claims, policies, room content, imagery and contact details before adapting the template for a real property.
-- Read the security and deployment guides before exposing an installation to real guests.
+![Hospitality workflow overview](./assets/serenity-workflow-overview.svg)
 
-## Maintainers and attribution
+The workflow GIF is an explanatory vector-style sequence, not recorded application footage. The repository also contains the [full screenshot collection](../serenity-screenshots.pdf).
 
-The project was authored by **Zain Shah** and is maintained as a software development showcase by **Ceylivo Studio**. See the root README and MIT license for repository-level information.
+## PDF references
+
+- [README presentation PDF](../README.pdf)
+- [Project and engineering handbook](./PROJECT-HANDBOOK.pdf)
+- [Application screenshots](../serenity-screenshots.pdf)
+
+## Reading conventions and capability boundaries
+
+- Paths in the API reference describe same-origin Next.js route handlers, not a separately hosted API service.
+- Environment-based integrations are optional until their server credentials and provider settings are configured.
+- The application represents one property per installation. It does not include multi-tenant workspace provisioning or SaaS billing.
+- Payment records are staff-entered ledger records for offline or externally processed transactions. They do not confirm processor settlement and do not initiate charges or refunds.
+- Analytics identifiers are pseudonymous, not authenticated identities. Optional event collection is consent-gated.
+- The default property profile and its content are fictional. Replace illustrative claims with verified client-owned details before a live launch.
+
+## Author and source
+
+The application was designed and developed by [Zain Shah](https://github.com/zainshah3464/Zain-Serenity). Use the [developer's project repository](https://github.com/zainshah3464/Zain-Serenity) as the source entry point.
+
+## License
+
+MIT. See the repository root [LICENSE](../LICENSE).
