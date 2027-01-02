@@ -69,24 +69,6 @@ export default function CancellationRequestsPage() {
 
   useEffect(() => {
     const task = window.setTimeout(() => void refresh(), 0);
-    const requestAgeBreakdown = [
-    {
-      label: "Last 24 hours",
-      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() <= 86_400_000).length,
-    },
-    {
-      label: "1–7 days",
-      value: items.filter((item) => {
-        const age = ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime();
-        return ageReferenceTime > 0 && age > 86_400_000 && age <= 7 * 86_400_000;
-      }).length,
-    },
-    {
-      label: "Over 7 days",
-      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() > 7 * 86_400_000).length,
-    },
-  ];
-
   return () => window.clearTimeout(task);
   }, [refresh]);
 
@@ -138,6 +120,24 @@ export default function CancellationRequestsPage() {
       setBusy("");
     }
   }
+
+  const requestAgeBreakdown = [
+    {
+      label: "Last 24 hours",
+      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() <= 86_400_000).length,
+    },
+    {
+      label: "1–7 days",
+      value: items.filter((item) => {
+        const age = ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime();
+        return ageReferenceTime > 0 && age > 86_400_000 && age <= 7 * 86_400_000;
+      }).length,
+    },
+    {
+      label: "Over 7 days",
+      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() > 7 * 86_400_000).length,
+    },
+  ];
 
   if (loading && items.length === 0) return <AdminPageSkeleton />;
 
