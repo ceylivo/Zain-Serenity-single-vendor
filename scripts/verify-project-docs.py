@@ -16,7 +16,7 @@ OUTPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist" / "project-do
 
 PDF_SPECS = [
     (OUTPUT / "README.pdf", 3, ("Zain's Serenity", "Project at a glance")),
-    (OUTPUT / "docs" / "PROJECT-HANDBOOK.pdf", 12, ("Executive brief", "CEO / property owner", "Engineering architecture")),
+    (OUTPUT / "docs" / "PROJECT-HANDBOOK.pdf", 12, ("Executive brief", "CEO / property owner", "System architecture")),
     (OUTPUT / "docs" / "DEVELOPER-HANDOFF.pdf", 5, ("Handoff summary", "Clone and start", "Final handoff")),
 ]
 
