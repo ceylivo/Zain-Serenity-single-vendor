@@ -519,10 +519,11 @@ export default function Footer() {
 @media(prefers-reduced-motion:reduce) {
   .still-footer :where(*,*::before,*::after) { transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
-`}.still-footer .footer-developer-links { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
+.still-footer .footer-developer-links { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
 .still-footer .footer-developer-links a { color:rgba(241,239,230,.72); font:10px/1.5 var(--st-mono); text-decoration:none; overflow-wrap:anywhere; transition:color .18s ease; }
 .still-footer .footer-developer-links a:hover,
 .still-footer .footer-developer-links a:focus-visible { color:var(--st-volt-citron); }
+`}
 </style>
     </>
   );
