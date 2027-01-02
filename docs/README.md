@@ -1,78 +1,73 @@
-# Zain's Serenity — Project Documentation
+# Zain's Serenity — Documentation and Delivery Index
 
-This documentation set describes the implemented single-property hospitality application: its guest journeys, protected property workspaces, server routes, persistence model, security boundaries, design system, deployment shape and verification approach.
+This documentation set describes the actual single-property hospitality application: guest journeys, 22 protected operations workspaces, 44 same-origin API route files, 15 Mongoose models, server-side booking integrity, analytics/privacy, security, design system, deployment and template adoption.
 
-**Project author and developer:** [Zain Shah](https://github.com/zainshah3464/Zain-Serenity)  
-**Source repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)  
+**Designed and developed by [Zain Shah](https://github.com/zainshah3464/Zain-Serenity)**  
+**Developer source:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)  
 **License:** MIT  
-**Application runtime:** Next.js App Router on Node.js
+**Runtime:** Next.js App Router on Node.js
 
-## Read by topic
+## Read by audience
 
-| Guide | Purpose |
-| --- | --- |
-| [Product brief](./PRODUCT.md) | Product definition, audiences and explicit scope |
-| [Feature catalogue](./FEATURES.md) | Guest, property operations, analytics, messaging and PWA capabilities |
-| [Architecture](./ARCHITECTURE.md) | Runtime boundaries, request flow and architecture diagram |
-| [API reference](./API-REFERENCE.md) | Implemented HTTP route handlers and access expectations |
-| [Database guide](./DATABASE.md) | Mongoose models, relationships, indexes and retention |
-| [Security guide](./SECURITY.md) | Sessions, authorization, data minimization and deployment controls |
-| [Analytics guide](./ANALYTICS.md) | Consent lifecycle, event model and visitor summaries |
-| [Deployment guide](./DEPLOYMENT.md) | Local configuration, Vercel deployment and release preparation |
-| [Testing guide](./TESTING.md) | Unit, type, build, browser and acceptance test layers |
-| [Developer guide](./DEVELOPER-GUIDE.md) | Source organization and implementation conventions |
-| [Admin workspace guide](./ADMIN-22-PAGE-REDESIGN-PLAN.md) | Protected operational screen inventory and interaction constraints |
-| [UI implementation reference](./STILL-SOLA-UI-UX-AUDIT.md) | Guest/admin route inventory and presentation ownership |
-| [STILL / SOLA design system](./STILL-SOLA-DESIGN-SYSTEM.md) | Palette, typography, motion, themes and brand assets |
-| [Style ownership](./STYLE-OWNERSHIP.md) | Shared stylesheets and page-owned styling rules |
-| [Contributing](./CONTRIBUTING.md) and [code of conduct](./CODE-OF-CONDUCT.md) | Contribution quality and community expectations |
-| [Troubleshooting](./TROUBLESHOOTING.md) and [FAQ](./FAQ.md) | Common setup and product questions |
-| [Changelog](./CHANGELOG.md) and [roadmap](./ROADMAP.md) | Scope notes, release context and validation priorities |
-| [Operational idempotency](./OPERATIONAL-IDEMPOTENCY.md) | Unique indexes and safe checkout/payment retry behavior |
-| [Hero video optimization](./VIDEO-OPTIMIZATION.md) | Source inspection and safe rendition workflow |
+| Reader | Start here |
+|---|---|
+| CEO / property owner | [Project Handbook](./PROJECT-HANDBOOK.pdf), [Product](./PRODUCT.md), [Template adoption](./PROJECT-HANDBOOK.md#12-deployment-and-template-adoption). |
+| HR / recruiter | [Executive README](../README.pdf), [Project Handbook](./PROJECT-HANDBOOK.pdf), [README](../README.md). |
+| CTO / engineering leader | [Architecture](./ARCHITECTURE.md), [API reference](./API-REFERENCE.md), [Database](./DATABASE.md), [Security](./SECURITY.md), [Testing](./TESTING.md). |
+| Product / design leader | [Feature catalogue](./FEATURES.md), [STILL / SOLA design system](./STILL-SOLA-DESIGN-SYSTEM.md), [Admin workspace guide](./ADMIN-22-PAGE-REDESIGN-PLAN.md). |
+| Incoming developer | [Developer Handoff PDF](./DEVELOPER-HANDOFF.pdf), [Developer Handoff source](./DEVELOPER-HANDOFF.md), [Developer Guide](./DEVELOPER-GUIDE.md). |
+| DevOps / release owner | [Deployment](./DEPLOYMENT.md), [Packaging](./PACKAGING.md), [Testing](./TESTING.md), [Operational idempotency](./OPERATIONAL-IDEMPOTENCY.md). |
 
-## Visual system map
+## Engineering references
 
-### Complete product surface
+- [Product brief](./PRODUCT.md) and [feature catalogue](./FEATURES.md)
+- [Project & Engineering Handbook](./PROJECT-HANDBOOK.md) and [Developer Handoff](./DEVELOPER-HANDOFF.md)
+- [Architecture](./ARCHITECTURE.md) and [API reference](./API-REFERENCE.md)
+- [Database](./DATABASE.md), [security](./SECURITY.md), [analytics](./ANALYTICS.md)
+- [Deployment](./DEPLOYMENT.md), [packaging](./PACKAGING.md), [testing](./TESTING.md)
+- [STILL / SOLA design system](./STILL-SOLA-DESIGN-SYSTEM.md), [style ownership](./STYLE-OWNERSHIP.md)
+- [Admin workspace guide](./ADMIN-22-PAGE-REDESIGN-PLAN.md), [UI implementation reference](./STILL-SOLA-UI-UX-AUDIT.md)
+- [Developer guide](./DEVELOPER-GUIDE.md), [contributing](./CONTRIBUTING.md), [code of conduct](./CODE-OF-CONDUCT.md)
+- [FAQ](./FAQ.md), [troubleshooting](./TROUBLESHOOTING.md), [roadmap](./ROADMAP.md), [changelog](./CHANGELOG.md)
 
-![Product overview](./product-at-a-glance.svg)
+## Visual system
 
-### Runtime architecture
+### Product map
+![Product map](./assets/product-at-a-glance.svg)
 
-![System architecture](./system-architecture.svg)
+### Application architecture
+![System architecture](./assets/system-architecture.svg)
 
-### Reservation integrity and staff handoff
+### Reservation lifecycle
+![Booking lifecycle](./assets/booking-lifecycle.svg)
 
-![Reservation lifecycle](./booking-lifecycle.svg)
+### Data and privacy
+![Analytics data flow](./assets/analytics-data-flow.svg)
 
-### Consent-aware measurement
+### Persistence domains
+![Mongoose model map](./assets/domain-model-map.svg)
 
-![First-party analytics flow](./analytics-data-flow.svg)
+### Product workflow animation
+![Application workflow](./assets/serenity-workflow-overview.gif)
 
-### Illustrated workflow animation
+## PDF deliverables
 
-![Hospitality workflow overview](./assets/serenity-workflow-overview.svg)
+- [Executive README PDF](../README.pdf)
+- [Project & Engineering Handbook](./PROJECT-HANDBOOK.pdf)
+- [Developer Handoff](./DEVELOPER-HANDOFF.pdf)
+- [Existing screenshot collection](../serenity-screenshots.pdf)
 
-The workflow GIF is an explanatory vector-style sequence, not recorded application footage. The repository also contains the [full screenshot collection](../serenity-screenshots.pdf).
+The three generated PDFs are built from committed Markdown sources by .github/workflows/build-project-deliverables.yml after a successful main quality run. The source Markdown remains authoritative and editable.
 
-## PDF references
+## Reading conventions
 
-- [README presentation PDF](../README.pdf)
-- [Application screenshots](../serenity-screenshots.pdf)
+- Paths in the API reference are same-origin Next.js route handlers, not a separately deployed API server.
+- Environment-based integrations are optional until provider credentials are configured.
+- One deployment represents one property. There is no tenant provisioning or SaaS subscription layer.
+- Payment-ledger entries record external/offline transactions and do not move money.
+- Analytics identifiers are pseudonymous and consent-gated; they are not verified guest identities.
+- The example property is fictional until replaced with property-owner-approved details.
 
-## Reading conventions and capability boundaries
+## Source and license
 
-- Paths in the API reference describe same-origin Next.js route handlers, not a separately hosted API service.
-- Environment-based integrations are optional until their server credentials and provider settings are configured.
-- The application represents one property per installation. It does not include multi-tenant workspace provisioning or SaaS billing.
-- Payment records are staff-entered ledger records for offline or externally processed transactions. They do not confirm processor settlement and do not initiate charges or refunds.
-- Analytics identifiers are pseudonymous, not authenticated identities. Optional event collection is consent-gated.
-- The default property profile and its content are fictional. Replace illustrative claims with verified client-owned details before a live launch.
-
-## Author and source
-
-The application was designed and developed by [Zain Shah](https://github.com/zainshah3464/Zain-Serenity). Use the [developer's project repository](https://github.com/zainshah3464/Zain-Serenity) as the source entry point.
-
-## License
-
-MIT. See the repository root [LICENSE](../LICENSE).
+Designed and developed by [Zain Shah](https://github.com/zainshah3464/Zain-Serenity). Distributed under the MIT License; see the repository root LICENSE file.

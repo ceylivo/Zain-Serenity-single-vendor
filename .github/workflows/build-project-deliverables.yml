@@ -38,11 +38,12 @@ jobs:
           python -m venv .venv
           . .venv/bin/activate
           python -m pip install --upgrade pip
-          python -m pip install "weasyprint==68.0" "pypdf==5.9.0"
+          python -m pip install "weasyprint==68.0" "pypdf==5.9.0" "pillow==12.0.0"
 
       - name: Build and verify PDFs
         run: |
           . .venv/bin/activate
+          python scripts/build-project-assets.py
           python scripts/build-project-docs.py
           python scripts/verify-project-docs.py dist/project-docs
 
@@ -64,7 +65,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.pdf docs/PROJECT-HANDBOOK.pdf docs/DEVELOPER-HANDOFF.pdf
+          git add README.pdf docs/PROJECT-HANDBOOK.pdf docs/DEVELOPER-HANDOFF.pdf docs/assets/*.svg docs/assets/*.gif
           if git diff --cached --quiet; then
             echo "Generated PDFs are already current."
             exit 0
