@@ -43,6 +43,7 @@ export default function CancellationRequestsPage() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [ageReferenceTime, setAgeReferenceTime] = useState(0);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -55,6 +56,7 @@ export default function CancellationRequestsPage() {
       if (!response.ok) {
         throw new Error(data.error || "Unable to load requests.");
       }
+      setAgeReferenceTime(Date.now());
       setItems(Array.isArray(data) ? data : []);
     } catch (cause) {
       setError(
@@ -67,7 +69,25 @@ export default function CancellationRequestsPage() {
 
   useEffect(() => {
     const task = window.setTimeout(() => void refresh(), 0);
-    return () => window.clearTimeout(task);
+    const requestAgeBreakdown = [
+    {
+      label: "Last 24 hours",
+      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() <= 86_400_000).length,
+    },
+    {
+      label: "1–7 days",
+      value: items.filter((item) => {
+        const age = ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime();
+        return ageReferenceTime > 0 && age > 86_400_000 && age <= 7 * 86_400_000;
+      }).length,
+    },
+    {
+      label: "Over 7 days",
+      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() > 7 * 86_400_000).length,
+    },
+  ];
+
+  return () => window.clearTimeout(task);
   }, [refresh]);
 
   async function decide(id: string, decision: "approve" | "reject") {
@@ -281,11 +301,7 @@ export default function CancellationRequestsPage() {
             { label: "Guest contacts", value: items.filter((item) => Boolean(item.guest?.email)).length, detail: "Requests with an email contact" },
           ]}
           breakdownTitle="Request age"
-          breakdown={[
-            { label: "Last 24 hours", value: items.filter((item) => Date.now() - new Date(item.cancellationRequest.requestedAt).getTime() <= 86_400_000).length },
-            { label: "1–7 days", value: items.filter((item) => { const age = Date.now() - new Date(item.cancellationRequest.requestedAt).getTime(); return age > 86_400_000 && age <= 7 * 86_400_000; }).length },
-            { label: "Over 7 days", value: items.filter((item) => Date.now() - new Date(item.cancellationRequest.requestedAt).getTime() > 7 * 86_400_000).length },
-          ]}
+          breakdown={requestAgeBreakdown}
         />
 
         {/* Request list                                                  */}
