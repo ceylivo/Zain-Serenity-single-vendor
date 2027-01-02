@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { StatusBadge } from "@/components/admin/DashboardComponents";
 
 import { useEffect, useState } from "react";
@@ -347,7 +348,27 @@ export default function AdminRooms() {
           </section>
         )}
 
-        {/* Filters */}
+{stats && <AdminAtAGlance
+          title="Inventory health"
+          description="Live room availability and readiness from the existing inventory summary endpoint."
+          metrics={[
+            { label: "Total rooms", value: stats.total, detail: "Rooms in the inventory" },
+            { label: "Available", value: stats.availableRooms, detail: "Ready for booking", tone: "positive" },
+            { label: "Booked now", value: stats.booked, detail: "Currently occupied" },
+            { label: "Needs attention", value: stats.maintenance + stats.inactive, detail: "Maintenance or inactive", tone: stats.maintenance + stats.inactive ? "attention" : "neutral" },
+          ]}
+          breakdownTitle="Room readiness"
+          breakdown={[
+            { label: "Active", value: stats.active },
+            { label: "Booked", value: stats.booked },
+            { label: "Available", value: stats.availableRooms },
+            { label: "Maintenance", value: stats.maintenance },
+            { label: "Inactive", value: stats.inactive },
+            { label: "Featured", value: stats.featured },
+          ]}
+        />}
+
+                {/* Filters */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
